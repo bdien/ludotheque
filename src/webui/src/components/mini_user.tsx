@@ -11,6 +11,7 @@ import Menu from "@mui/material/Menu";
 import MenuItem from "@mui/material/MenuItem";
 import Modal from "@mui/material/Modal";
 import Paper from "@mui/material/Paper";
+import Tooltip from "@mui/material/Tooltip";
 import Typography from "@mui/material/Typography";
 import { differenceInDays, formatDistanceToNow, isToday } from "date-fns";
 import { fr } from "date-fns/locale";
@@ -74,29 +75,38 @@ export function MiniUser(props: MiniUserProps) {
             variant="h5"
             fontWeight={500}
             sx={{
-              mb: 0.5,
+              mb: 0.1,
               textDecoration: props.user.enabled ? "" : "line-through",
+              display: "flex",
+              alignItems: "center",
             }}
           >
             {props.user.name}
 
             {/* Icone admin/bureau */}
             {props.user.role === "admin" && (
-              <Icon fontSize="small" sx={{ ml: 0.3 }}>
-                star
-              </Icon>
+              <Tooltip title="Administrateur">
+                <Icon sx={{ ml: 0.3 }}>star</Icon>
+              </Tooltip>
             )}
 
             {/* Icone bénévole */}
             {props.user.role === "benevole" && (
-              <Icon fontSize="small" sx={{ ml: 0.3 }}>
-                star_half
-              </Icon>
+              <Tooltip title="Bénévole">
+                <Icon sx={{ ml: 0.3 }}>star_half</Icon>
+              </Tooltip>
+            )}
+
+            {/* Icone association */}
+            {props.user.role === "association" && (
+              <Tooltip title="Association">
+                <Icon sx={{ ml: 0.5 }}>group</Icon>
+              </Tooltip>
             )}
 
             {/* Icone désactivé */}
             {!props.user.enabled && (
-              <Icon fontSize="small" color="warning" sx={{ ml: 0.3 }}>
+              <Icon color="warning" sx={{ ml: 0.3 }}>
                 cancel
               </Icon>
             )}

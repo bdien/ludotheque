@@ -15,7 +15,7 @@ export function ShortUser({ user_id }: { user_id: number }) {
   return (
     <Link href={`/users/${user.id}`} style={{ textDecoration: "none" }}>
       <Typography
-        color="primary"
+        color={user.enabled ? "primary" : "warning"}
         component="span"
         sx={{
           cursor: "pointer",
@@ -23,16 +23,14 @@ export function ShortUser({ user_id }: { user_id: number }) {
           lineHeight: "inherit",
           fontWeight: "inherit",
           textDecoration: user.enabled ? "" : "line-through",
+          display: "flex",
+          alignItems: "center",
         }}
       >
         {user.name}
-        {user.role === "admin" && <Icon sx={{ fontSize: "1em", ml: 0.1 }}>star</Icon>}
-        {user.role === "benevole" && <Icon sx={{ fontSize: "1em", ml: 0.1 }}>star_half</Icon>}
-        {!user.enabled && (
-          <Icon color="warning" sx={{ fontSize: "1em", ml: 0.5 }}>
-            cancel
-          </Icon>
-        )}
+        {user.role === "admin" && <Icon sx={{ fontSize: "1em", ml: 0.2 }}>star</Icon>}
+        {user.role === "benevole" && <Icon sx={{ fontSize: "1em", ml: 0.2 }}>star_half</Icon>}
+        {user.role === "association" && <Icon sx={{ fontSize: "1em", ml: 0.3 }}>group</Icon>}
       </Typography>
     </Link>
   );
