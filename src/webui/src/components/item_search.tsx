@@ -1,6 +1,7 @@
 import Autocomplete from "@mui/material/Autocomplete";
 import Box from "@mui/material/Box";
 import Icon from "@mui/material/Icon";
+import InputAdornment from "@mui/material/InputAdornment";
 import TextField from "@mui/material/TextField";
 import { debounce } from "@mui/material/utils";
 import { useEffect, useState } from "react";
@@ -31,47 +32,63 @@ export function ItemSearch(props: ItemSearchProps) {
   }, [itemInput, props.excludesIds, props.includeLoaned]);
 
   return (
-    <Box sx={{ width: "100%", display: "flex", alignItems: "flex-end" }}>
-      <Icon sx={{ mr: 1, my: "auto" }}>search</Icon>
-      <Autocomplete
-        disablePortal
-        key={completeKey}
-        options={itemChoices}
-        noOptionsText={itemInput ? "Pas d'objet trouvé" : "Entrez un nom pour chercher"}
-        getOptionLabel={(option: ItemModel) => option.name}
-        renderOption={({ key, ...optionProps }, option) => (
-          <li key={key} {...optionProps}>
-            <Box
-              sx={{
-                borderRadius: 1,
-                textAlign: "center",
-                px: 0.5,
-                width: "3em",
-                border: "1px solid lightgrey",
-                backgroundColor: ageColors(option.age)[0],
-                color: ageColors(option.age)[1],
-                mr: 1,
-              }}
-            >
-              {option.id}
-            </Box>
-            {option.name}
-          </li>
-        )}
-        sx={{ flexGrow: 1 }}
-        isOptionEqualToValue={(option, value) => option.id === value.id}
-        filterOptions={(x) => x}
-        renderInput={(params) => <TextField {...params} placeholder="Chercher un jeu" />}
-        onChange={async (_event, newValue: ItemModel | null) => {
-          if (newValue) {
-            props.setItem(newValue);
-            setCompleteKey(`${Math.random()}`);
-          }
-        }}
-        onInputChange={debounce((_event, newInputValue) => {
-          setItemInput(newInputValue);
-        }, 250)}
-      />
-    </Box>
+    <Autocomplete
+      disablePortal
+      key={completeKey}
+      options={itemChoices}
+      noOptionsText={itemInput ? "Pas d'objet trouvé" : "Entrez un nom pour chercher"}
+      getOptionLabel={(option: ItemModel) => option.name}
+      renderOption={({ key, ...optionProps }, option) => (
+        <li key={key} {...optionProps}>
+          <Box
+            sx={{
+              borderRadius: 1,
+              textAlign: "center",
+              px: 0.5,
+              width: "3em",
+              border: "1px solid lightgrey",
+              backgroundColor: ageColors(option.age)[0],
+              color: ageColors(option.age)[1],
+              mr: 1,
+            }}
+          >
+            {option.id}
+          </Box>
+          {option.name}
+        </li>
+      )}
+      sx={{ flexGrow: 1 }}
+      isOptionEqualToValue={(option, value) => option.id === value.id}
+      filterOptions={(x) => x}
+      renderInput={(params) => (
+        <TextField
+          {...params}
+          placeholder="Chercher un jeu"
+          slotProps={{
+            ...params.slotProps,
+            input: {
+              ...params.slotProps.input,
+              startAdornment: (
+                <>
+                  <InputAdornment position="start" disablePointerEvents>
+                    <Icon aria-hidden="true">search</Icon>
+                  </InputAdornment>
+                  {params.slotProps.input.startAdornment}
+                </>
+              ),
+            },
+          }}
+        />
+      )}
+      onChange={async (_event, newValue: ItemModel | null) => {
+        if (newValue) {
+          props.setItem(newValue);
+          setCompleteKey(`${Math.random()}`);
+        }
+      }}
+      onInputChange={debounce((_event, newInputValue) => {
+        setItemInput(newInputValue);
+      }, 250)}
+    />
   );
 }

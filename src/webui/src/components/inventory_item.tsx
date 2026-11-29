@@ -57,13 +57,17 @@ export function InventoryItem(props: InventoryItemProps) {
 
       <Box
         sx={{
-          display: "flex",
           mt: 1,
           maxWidth: "95vw",
-          height: "clamp(200px, 35vh, 550px)",
+          height: "clamp(200px, 45vh, 550px)",
+          justifyContent: "center",
         }}
       >
-        <img src={`/storage/img/${picture}`} alt="Affiche du jeu" />
+        <img
+          style={{ objectFit: "contain", height: "100%", width: "100%" }}
+          src={`/storage/img/${picture}`}
+          alt="Affiche du jeu"
+        />
       </Box>
     </>
   );

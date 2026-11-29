@@ -219,15 +219,17 @@ export function Loan() {
 
       {loanResult && (
         <Box>
-          <Typography sx={{ mb: 1 }}>
-            Retour pour le{" "}
-            {new Date(loanResult.stop_date).toLocaleString("fr-FR", {
-              weekday: "long",
-              day: "numeric",
-              month: "long",
-            })}
-            {info?.summer_mode && " (Mode été 🌞)"}
-          </Typography>
+          {info?.summer_mode && (
+            <Typography sx={{ mb: 1 }}>
+              Retour pour le{" "}
+              {new Date(loanResult.stop_date).toLocaleString("fr-FR", {
+                weekday: "long",
+                day: "numeric",
+                month: "long",
+              })}
+              {info?.summer_mode && " (Mode été 🌞)"}
+            </Typography>
+          )}
           <Typography variant="h5" sx={{ mb: 0 }}>
             Total
           </Typography>

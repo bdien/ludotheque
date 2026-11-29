@@ -59,7 +59,9 @@ export function LoanItemTable(props: LoanItemTableProps) {
     <List sx={{ mt: 1, bgcolor: "background.paper" }} component={Paper} ref={parent}>
       {props.items.map((i, idx) => (
         <ListItem key={i.name} disableGutters divider={idx < props.items.length - 1}>
-          <ListItemIcon sx={{ justifyContent: "center" }}>{iconForId(i.id, i.age)}</ListItemIcon>
+          <ListItemIcon sx={{ justifyContent: "center", mx: 1 }}>
+            {iconForId(i.id, i.age)}
+          </ListItemIcon>
           <ListItemText sx={{ display: "flex", alignItems: "center" }}>
             <Stack
               direction="row"
