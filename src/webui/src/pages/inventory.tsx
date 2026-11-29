@@ -32,42 +32,39 @@ export function Inventory() {
   return (
     <>
       <Typography variant="h5" sx={{ py: 1 }}>
-        Inventaire jeu par jeu
+        Entrez le numéro du jeu
       </Typography>
-
-      <Box>
-        <a href="https://docs.google.com/spreadsheets/d/1G8smBWLbcLIQwFoR6EiAawQDAAPJjQQIdLczJ1gcPN8">
-          <b>{items.length}</b> jeux
-        </a>{" "}
-        n'ont pas été vus depuis 1 an
-        <hr />
-      </Box>
 
       <Box
         sx={{
-          display: "inline",
+          mt: 0,
+          display: "flex",
+          alignItems: "center",
         }}
       >
-        <h3>Entrez le numéro du jeu</h3>
         <TextField
           inputRef={inputRef}
           style={{ width: "8em" }}
           type="number"
           onChange={debounce((e) => setItemId(parseInt(e.target.value, 10)), 400)}
         />
-      </Box>
 
-      {itemId ? (
-        <>
-          <Button sx={{ m: 1 }} variant="contained" onClick={onClick}>
+        {itemId ? (
+          <Button
+            sx={{ mx: 2, flexGrow: 1 }}
+            variant="contained"
+            color="success"
+            size="large"
+            onClick={onClick}
+          >
             Marquer comme vu
           </Button>
-          <br />
-          <InventoryItem id={itemId} />
-        </>
-      ) : (
-        ""
-      )}
+        ) : (
+          ""
+        )}
+      </Box>
+
+      {itemId ? <InventoryItem id={itemId} /> : ""}
     </>
   );
 }

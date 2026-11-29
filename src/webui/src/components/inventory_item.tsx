@@ -31,16 +31,11 @@ export function InventoryItem(props: InventoryItemProps) {
   return (
     <>
       <Box sx={{ mt: 1 }}>
-        <Typography variant="h5">
+        <Typography variant="h6">
           <Link sx={{ mr: 1 }} href={`/items/${item.id}`}>
             {item.name} ({item.id})
           </Link>
           <AgeChip age={item.age} />
-          {item.status === "out" && (
-            <Icon fontSize="small" color="secondary" sx={{ opacity: 0.7, pt: 0.2, ml: 1 }}>
-              logout
-            </Icon>
-          )}
           {!item.enabled && (
             <Icon fontSize="small" color="error" sx={{ opacity: 0.7, pt: 0.2, ml: 1 }}>
               construction

@@ -48,7 +48,7 @@ export function InventoryRev() {
 
   return (
     <>
-      <Typography variant="h5" sx={{ py: 1, mb: 2 }}>
+      <Typography variant="h5" sx={{ py: 1, mb: 1 }}>
         Trouve le jeu
       </Typography>
 
@@ -77,26 +77,27 @@ export function InventoryRev() {
           display: "inline",
         }}
       >
-        <h3>Jeu à trouver</h3>
         <Box
           sx={{
             display: "flex",
             justifyContent: "space-around",
-            mb: 2,
+            my: 2,
           }}
         >
           <Button
-            sx={{ width: "45%" }}
+            sx={{ flexGrow: 1, mx: 1, p: 2 }}
             variant="contained"
             color="success"
+            size="large"
             onClick={() => onClick(true)}
           >
             Trouvé
           </Button>
           <Button
-            sx={{ width: "45%" }}
+            sx={{ flexGrow: 1, mx: 1, p: 2 }}
             variant="contained"
             color="error"
+            size="large"
             onClick={() => onClick(false)}
           >
             Passer

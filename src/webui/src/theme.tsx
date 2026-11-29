@@ -18,6 +18,9 @@ const theme = createTheme({
     background: {
       default: "#F1F3F5",
     },
+    error: {
+      main: "#e91313",
+    },
   },
 });
 
