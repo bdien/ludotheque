@@ -36,7 +36,12 @@ export function MiniItemHistory(props: MiniItemHistoryProps) {
           />
         </div>
         <div style={{ width: "60%", marginLeft: "10px" }}>
-          <Typography component="div" fontWeight={600}>
+          <Typography
+            component="div"
+            sx={{
+              fontWeight: 600,
+            }}
+          >
             Jeu supprimé ({props.loan.item})
           </Typography>
         </div>
@@ -80,12 +85,22 @@ export function MiniItemHistory(props: MiniItemHistoryProps) {
       <div style={{ width: "60%", marginLeft: "10px" }}>
         {item ? (
           <>
-            <Typography component="div" fontWeight={600}>
+            <Typography
+              component="div"
+              sx={{
+                fontWeight: 600,
+              }}
+            >
               <Link href={`/items/${props.loan.item}`} style={{ textDecoration: "none" }}>
                 {item.name} ({props.loan.item})
               </Link>
             </Typography>
-            <Typography variant="subtitle2" color="text.secondary">
+            <Typography
+              variant="subtitle2"
+              sx={{
+                color: "text.secondary",
+              }}
+            >
               {new Date(props.loan.start).toLocaleDateString(undefined, {
                 year: "numeric",
                 month: "short",

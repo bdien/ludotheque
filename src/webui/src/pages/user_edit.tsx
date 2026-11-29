@@ -156,7 +156,14 @@ export function UserEdit(props: UserEditProps) {
           alignItems: "flex-start",
         }}
       >
-        <Typography variant="h5" color="primary.main" sx={{ pb: 2, flexGrow: 1 }}>
+        <Typography
+          variant="h5"
+          sx={{
+            color: "primary.main",
+            pb: 2,
+            flexGrow: 1,
+          }}
+        >
           {user.id ? `Edition d'un adhérent (${user.id})` : "Nouvel adhérent"}
         </Typography>
 
@@ -323,9 +330,9 @@ export function UserEdit(props: UserEditProps) {
               defaultValue={user.credit}
               type="number"
               {...register("credit")}
-              InputProps={{
-                inputProps: { min: 0, max: 100, step: 0.5 },
-                endAdornment: <InputAdornment position="end">€</InputAdornment>,
+              slotProps={{
+                htmlInput: { min: 0, max: 100, step: 0.5 },
+                input: { endAdornment: <InputAdornment position="end">€</InputAdornment> },
               }}
             />
           </Alert>

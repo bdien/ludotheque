@@ -136,7 +136,7 @@ export function Ledger() {
         const total = ledgersDay.reduce((sum, e) => sum + e.money, 0);
 
         return (
-          <Accordion TransitionProps={{ unmountOnExit: true }} key={date}>
+          <Accordion slotProps={{ transition: { unmountOnExit: true } }} key={date}>
             <AccordionSummary expandIcon={<Icon>expand_more</Icon>} sx={{ px: 1, display: "flex" }}>
               <Typography
                 variant="subtitle1"

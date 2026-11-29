@@ -275,7 +275,14 @@ export function SideMenu(props: SideMenuProps) {
       {/* Version at the bottom of the sidebar */}
       {info?.version && (
         <Box>
-          <Typography color="text.disabled" fontSize="0.75em" sx={{ m: 2, opacity: 0.3 }}>
+          <Typography
+            sx={{
+              color: "text.disabled",
+              fontSize: "0.75em",
+              m: 2,
+              opacity: 0.3,
+            }}
+          >
             Version {info.version} / DEVDEV
           </Typography>
         </Box>

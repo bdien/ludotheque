@@ -68,13 +68,19 @@ export function MiniUser(props: MiniUserProps) {
 
   return (
     <>
-      <Box component={Paper} display="flex" sx={{ p: "1em" }}>
+      <Box
+        component={Paper}
+        sx={{
+          display: "flex",
+          p: "1em",
+        }}
+      >
         <Box sx={{ flexGrow: 1 }}>
           <Typography
             component="span"
             variant="h5"
-            fontWeight={500}
             sx={{
+              fontWeight: 500,
               mb: 0.1,
               textDecoration: props.user.enabled ? "" : "line-through",
               display: "flex",
@@ -124,7 +130,13 @@ export function MiniUser(props: MiniUserProps) {
             {(props.display_loans ?? true) && props.user?.loans ? (
               <Box sx={{ mr: 1, display: "flex" }}>
                 <Icon sx={{ mr: "0.15em" }}>local_offer</Icon>
-                <Typography component="span" fontWeight={500} sx={{ mr: "0.6ch" }}>
+                <Typography
+                  component="span"
+                  sx={{
+                    fontWeight: 500,
+                    mr: "0.6ch",
+                  }}
+                >
                   {props.user?.loans?.length}
                 </Typography>
                 emprunt
@@ -137,7 +149,13 @@ export function MiniUser(props: MiniUserProps) {
             {/* Credit sur la carte */}
             <Box sx={{ mr: 1, display: "flex" }}>
               <Icon sx={{ mr: "0.15em" }}>savings</Icon>
-              <Typography component="span" fontWeight={500} sx={{ mr: "0.6ch" }}>
+              <Typography
+                component="span"
+                sx={{
+                  fontWeight: 500,
+                  mr: "0.6ch",
+                }}
+              >
                 {props.user?.credit}€
               </Typography>
             </Box>
@@ -276,7 +294,13 @@ export function MiniUser(props: MiniUserProps) {
               <Box sx={{ whiteSpace: "pre-wrap" }}>{props.user?.informations}</Box>
             </>
           )}
-          <Grid container justifyContent="flex-end" sx={{ mt: 3 }}>
+          <Grid
+            container
+            sx={{
+              justifyContent: "flex-end",
+              mt: 3,
+            }}
+          >
             <Button onClick={() => setModalOpen(false)}>Fermer</Button>
           </Grid>
         </Paper>

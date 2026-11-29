@@ -46,8 +46,8 @@ function nameDisplay(item: ItemListEntry, info: Info) {
       <Stack
         direction="row"
         spacing={0.5}
-        alignItems="center"
         sx={{
+          alignItems: "center",
           color: "primary.main",
           fontSize: 14,
           fontWeight: "500",

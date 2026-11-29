@@ -102,7 +102,13 @@ function App() {
   }
 
   return (
-    <Box display="flex" sx={{ mx: "auto", maxWidth: 1700 }}>
+    <Box
+      sx={{
+        display: "flex",
+        mx: "auto",
+        maxWidth: 1700,
+      }}
+    >
       <TopBar width={225} />
 
       <Box
@@ -182,7 +188,11 @@ function App() {
           </Switch>
 
           {/* Only way I found to keep some space at the very bottom */}
-          <Box height="10px"></Box>
+          <Box
+            sx={{
+              height: "10px",
+            }}
+          ></Box>
         </ErrorBoundary>
       </Box>
 

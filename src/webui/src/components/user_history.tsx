@@ -66,11 +66,24 @@ export function UserHistory(props: UserHistoryProps) {
 
       {Array.from(grouped.keys()).map((startdate) => (
         <span key={startdate}>
-          <Typography variant="overline" fontSize="1.2rem" color="primary">
+          <Typography
+            variant="overline"
+            color="primary"
+            sx={{
+              fontSize: "1.2rem",
+            }}
+          >
             {startdate}
           </Typography>
 
-          <Box display="flex" flexWrap="wrap" width="100%" sx={{ pt: 1 }}>
+          <Box
+            sx={{
+              display: "flex",
+              flexWrap: "wrap",
+              width: "100%",
+              pt: 1,
+            }}
+          >
             {grouped.get(startdate).map((obj: APILoan) => (
               <MiniItemHistory key={obj.id} loan={obj} />
             ))}

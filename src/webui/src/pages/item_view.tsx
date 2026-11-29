@@ -205,7 +205,13 @@ function StatusBadge({ item }: { item: ItemModel }) {
   else if (item?.status === "out") label = "Emprunté";
 
   return (
-    <Stack direction="row" alignItems="center" spacing={0.5}>
+    <Stack
+      direction="row"
+      spacing={0.5}
+      sx={{
+        alignItems: "center",
+      }}
+    >
       <Icon sx={{ fontSize: "1rem", color }}>{icon}</Icon>
       <Typography variant="body2" sx={{ fontWeight: 600, fontSize: "0.8rem", color }}>
         {label}
@@ -217,12 +223,30 @@ function StatusBadge({ item }: { item: ItemModel }) {
 /* ── Quick‑stat item for the metadata row ────────────────────── */
 function QuickStat({ icon, value, label }: { icon: string; value: string; label: string }) {
   return (
-    <Stack alignItems="center" spacing={0.25} sx={{ minWidth: 56 }}>
+    <Stack
+      spacing={0.25}
+      sx={{
+        alignItems: "center",
+        minWidth: 56,
+      }}
+    >
       <Icon sx={{ fontSize: "1.3rem", color: "primary.main" }}>{icon}</Icon>
-      <Typography variant="body2" fontWeight={700} lineHeight={1}>
+      <Typography
+        variant="body2"
+        sx={{
+          fontWeight: 700,
+          lineHeight: 1,
+        }}
+      >
         {value}
       </Typography>
-      <Typography variant="caption" color="text.secondary" lineHeight={1}>
+      <Typography
+        variant="caption"
+        sx={{
+          color: "text.secondary",
+          lineHeight: 1,
+        }}
+      >
         {label}
       </Typography>
     </Stack>
@@ -367,11 +391,18 @@ export function Item(props: ItemProps) {
       >
         {/* Title + Status */}
         <Box sx={{ px: { xs: 2, sm: 3 }, pt: { xs: 2, sm: 2.5 }, pb: 1 }}>
-          <Stack direction="row" alignItems="center" spacing={1} flexWrap="nowrap">
+          <Stack
+            direction="row"
+            spacing={1}
+            sx={{
+              alignItems: "center",
+              flexWrap: "nowrap",
+            }}
+          >
             <Typography
               variant={desktop ? "h4" : "h5"}
-              fontWeight={800}
               sx={{
+                fontWeight: 800,
                 lineHeight: 1.2,
                 letterSpacing: "-0.02em",
                 color: "primary.dark",
@@ -383,24 +414,51 @@ export function Item(props: ItemProps) {
           </Stack>
           <Stack
             direction="row"
-            alignItems="center"
-            justifyContent="space-between"
-            sx={{ mt: 0.5 }}
+            sx={{
+              alignItems: "center",
+              justifyContent: "space-between",
+              mt: 0.5,
+            }}
           >
             <StatusBadge item={item} />
             {itemScore !== null && (
-              <Stack direction="row" alignItems="center" spacing={0.5}>
+              <Stack
+                direction="row"
+                spacing={0.5}
+                sx={{
+                  alignItems: "center",
+                }}
+              >
                 <Rating value={itemScore} precision={0.5} size="small" readOnly />
-                <Typography variant="caption" color="text.secondary" sx={{ fontWeight: 600 }}>
+                <Typography
+                  variant="caption"
+                  sx={{
+                    color: "text.secondary",
+                    fontWeight: 600,
+                  }}
+                >
                   {itemScore.toFixed(1)}
                 </Typography>
               </Stack>
             )}
           </Stack>
           {ownLoans.length > 0 && (
-            <Stack direction="row" alignItems="center" spacing={0.5} sx={{ mt: 0.75 }}>
+            <Stack
+              direction="row"
+              spacing={0.5}
+              sx={{
+                alignItems: "center",
+                mt: 0.75,
+              }}
+            >
               <Icon sx={{ fontSize: "0.95rem", color: "info.main" }}>info_outline</Icon>
-              <Typography variant="caption" color="info.main" sx={{ fontWeight: 500 }}>
+              <Typography
+                variant="caption"
+                sx={{
+                  color: "info.main",
+                  fontWeight: 500,
+                }}
+              >
                 Vous avez emprunté ce jeu {formatRelativeTime(ownLoans[0].start)}
               </Typography>
             </Stack>
@@ -409,7 +467,13 @@ export function Item(props: ItemProps) {
 
         {/* Quick stats strip */}
         <Divider />
-        <Stack direction="row" justifyContent="space-evenly" sx={{ py: 1.5 }}>
+        <Stack
+          direction="row"
+          sx={{
+            justifyContent: "space-evenly",
+            py: 1.5,
+          }}
+        >
           <QuickStat icon="people_alt" value={displayPlayersText(item)} label="joueurs" />
           {item.gametime ? (
             <QuickStat icon="schedule" value={`${item.gametime}`} label="minutes" />
@@ -541,9 +605,12 @@ export function Item(props: ItemProps) {
             <Divider />
             <Stack
               direction="row"
-              flexWrap="wrap"
-              gap={0.75}
-              sx={{ px: { xs: 2, sm: 3 }, py: 1.5 }}
+              sx={{
+                flexWrap: "wrap",
+                gap: 0.75,
+                px: { xs: 2, sm: 3 },
+                py: 1.5,
+              }}
             >
               {bgg_link?.extra?.complexity && renderComplexityChip(bgg_link.extra.complexity)}
               {item.links?.map((lnk) => renderItemLink(lnk))}
@@ -577,11 +644,23 @@ export function Item(props: ItemProps) {
             border: "1px solid rgba(85,108,214,0.12)",
           }}
         >
-          <Stack direction="row" spacing={1} alignItems="flex-start">
+          <Stack
+            direction="row"
+            spacing={1}
+            sx={{
+              alignItems: "flex-start",
+            }}
+          >
             <Icon sx={{ color: "primary.main", fontSize: "1.15rem", mt: "3px" }}>
               sticky_note_2
             </Icon>
-            <Typography variant="body2" color="text.secondary" sx={{ lineHeight: 1.6 }}>
+            <Typography
+              variant="body2"
+              sx={{
+                color: "text.secondary",
+                lineHeight: 1.6,
+              }}
+            >
               {item.notes}
             </Typography>
           </Stack>
@@ -593,7 +672,12 @@ export function Item(props: ItemProps) {
         <StyledAccordion>
           <AccordionSummary expandIcon={<Icon>expand_more</Icon>}>
             <Icon sx={{ color: "text.secondary", fontSize: "1.2rem" }}>inventory_2</Icon>
-            <Typography fontWeight={600} variant="body2">
+            <Typography
+              variant="body2"
+              sx={{
+                fontWeight: 600,
+              }}
+            >
               Contenu du jeu
             </Typography>
           </AccordionSummary>
@@ -623,7 +707,12 @@ export function Item(props: ItemProps) {
         <StyledAccordion>
           <AccordionSummary expandIcon={<Icon>expand_more</Icon>}>
             <Icon sx={{ color: "text.secondary", fontSize: "1.2rem" }}>history</Icon>
-            <Typography fontWeight={600} variant="body2">
+            <Typography
+              variant="body2"
+              sx={{
+                fontWeight: 600,
+              }}
+            >
               {account.role === "admin" ? (
                 <>Emprunts ({nb_loans_percent(item, 365)}% du temps cette année)</>
               ) : (

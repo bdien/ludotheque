@@ -40,9 +40,11 @@ export function LateEmail(props: LateEmailProps) {
         <CardContent>
           <Typography
             variant="body2"
-            color="text.secondary"
             dangerouslySetInnerHTML={{
               __html: email.body,
+            }}
+            sx={{
+              color: "text.secondary",
             }}
           ></Typography>
         </CardContent>

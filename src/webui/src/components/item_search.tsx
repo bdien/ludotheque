@@ -39,8 +39,8 @@ export function ItemSearch(props: ItemSearchProps) {
         options={itemChoices}
         noOptionsText={itemInput ? "Pas d'objet trouvé" : "Entrez un nom pour chercher"}
         getOptionLabel={(option: ItemModel) => option.name}
-        renderOption={(props, option) => (
-          <li {...props}>
+        renderOption={({ key, ...optionProps }, option) => (
+          <li key={key} {...optionProps}>
             <Box
               sx={{
                 borderRadius: 1,

@@ -29,16 +29,27 @@ export class ErrorBoundary extends Component<Props, State> {
     if (this.state.hasError) {
       return (
         <Box
-          display="flex"
-          flexDirection="column"
-          alignItems="center"
-          justifyContent="center"
-          sx={{ height: "60vh", textAlign: "center", px: 2 }}
+          sx={{
+            display: "flex",
+            flexDirection: "column",
+            alignItems: "center",
+            justifyContent: "center",
+            height: "60vh",
+            textAlign: "center",
+            px: 2,
+          }}
         >
           <Typography variant="h4" color="error" gutterBottom>
             Une erreur est survenue
           </Typography>
-          <Typography variant="body1" color="text.secondary" sx={{ mb: 2, maxWidth: 500 }}>
+          <Typography
+            variant="body1"
+            sx={{
+              color: "text.secondary",
+              mb: 2,
+              maxWidth: 500,
+            }}
+          >
             {this.state.error?.message || "Erreur inconnue"}
           </Typography>
           <Button variant="contained" onClick={() => window.location.reload()}>

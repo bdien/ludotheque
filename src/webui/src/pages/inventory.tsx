@@ -43,7 +43,11 @@ export function Inventory() {
         <hr />
       </Box>
 
-      <Box display="inline">
+      <Box
+        sx={{
+          display: "inline",
+        }}
+      >
         <h3>Entrez le numéro du jeu</h3>
         <TextField
           inputRef={inputRef}

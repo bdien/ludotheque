@@ -36,7 +36,15 @@ export function MiniItem(props: MiniItemProps) {
         p: 0.5,
       }}
     >
-      <Box sx={{ width: "35%", mr: 2 }} display="flex" justifyContent="center" alignItems="center">
+      <Box
+        sx={{
+          display: "flex",
+          justifyContent: "center",
+          alignItems: "center",
+          width: "35%",
+          mr: 2,
+        }}
+      >
         {item ? (
           <Link href={`/items/${item.id}`} style={{ height: "100%", width: "100%" }}>
             <img
@@ -57,9 +65,18 @@ export function MiniItem(props: MiniItemProps) {
           <Skeleton sx={{ bgcolor: "grey.200" }} variant="rounded" width="100%" height="100%" />
         )}
       </Box>
-      <Box width="65%">
+      <Box
+        sx={{
+          width: "65%",
+        }}
+      >
         {item ? (
-          <Typography component="div" fontWeight={600}>
+          <Typography
+            component="div"
+            sx={{
+              fontWeight: 600,
+            }}
+          >
             <Link href={`/items/${item.id}`} style={{ textDecoration: "none" }}>
               <Box
                 sx={{
@@ -81,7 +98,7 @@ export function MiniItem(props: MiniItemProps) {
         {item ? (
           <>
             {props.subtext && (
-              <Typography variant="subtitle2" color={props.late ? "red" : "text.secondary"}>
+              <Typography variant="subtitle2" color={props.late ? "error" : "textSecondary"}>
                 {props.subtext}
               </Typography>
             )}

@@ -113,8 +113,12 @@ export function Account() {
         {user.created_at && (
           <Typography
             variant="body2"
-            color="text.secondary"
-            sx={{ display: "flex", alignItems: "center", gap: 1 }}
+            sx={{
+              color: "text.secondary",
+              display: "flex",
+              alignItems: "center",
+              gap: 1,
+            }}
           >
             <Icon fontSize="small">event</Icon>
             Compte ouvert le{" "}
@@ -144,8 +148,13 @@ export function Account() {
         {user.credit > 0 && (
           <Typography
             variant="body2"
-            color="text.secondary"
-            sx={{ display: "flex", alignItems: "center", gap: 1, mt: 0.5 }}
+            sx={{
+              color: "text.secondary",
+              display: "flex",
+              alignItems: "center",
+              gap: 1,
+              mt: 0.5,
+            }}
           >
             <Icon fontSize="small">savings</Icon> {user.credit}€ sur la carte, soit {nbJeux} jeu
             {nbJeux !== 1 ? "x" : ""}.
@@ -169,7 +178,13 @@ export function Account() {
           <Icon fontSize="small" color="primary">
             contact_mail
           </Icon>
-          <Typography variant="subtitle1" fontWeight={600} color="primary.dark">
+          <Typography
+            variant="subtitle1"
+            sx={{
+              fontWeight: 600,
+              color: "primary.dark",
+            }}
+          >
             Coordonnées
           </Typography>
         </Box>
@@ -189,8 +204,12 @@ export function Account() {
           ) : (
             <Typography
               variant="body2"
-              color="text.secondary"
-              sx={{ display: "flex", alignItems: "center", gap: 1 }}
+              sx={{
+                color: "text.secondary",
+                display: "flex",
+                alignItems: "center",
+                gap: 1,
+              }}
             >
               <Icon fontSize="small">mail</Icon> Aucun email enregistré
             </Typography>
@@ -279,7 +298,13 @@ export function Account() {
           <Icon fontSize="small" color="primary">
             tune
           </Icon>
-          <Typography variant="subtitle1" fontWeight={600} color="primary.dark">
+          <Typography
+            variant="subtitle1"
+            sx={{
+              fontWeight: 600,
+              color: "primary.dark",
+            }}
+          >
             Préférences
           </Typography>
         </Box>
@@ -347,7 +372,13 @@ export function Account() {
           <Icon fontSize="small" color="primary">
             security
           </Icon>
-          <Typography variant="subtitle1" fontWeight={600} color="primary.dark">
+          <Typography
+            variant="subtitle1"
+            sx={{
+              fontWeight: 600,
+              color: "primary.dark",
+            }}
+          >
             Sécurité
           </Typography>
         </Box>
@@ -360,7 +391,14 @@ export function Account() {
           >
             Changer mon mot de passe
           </Button>
-          <Typography variant="caption" color="text.secondary" display="block" sx={{ mt: 1 }}>
+          <Typography
+            variant="caption"
+            sx={{
+              color: "text.secondary",
+              display: "block",
+              mt: 1,
+            }}
+          >
             Un email de réinitialisation sera envoyé à{" "}
             {authUser?.email || user.emails?.[0] || "votre adresse"}.
           </Typography>

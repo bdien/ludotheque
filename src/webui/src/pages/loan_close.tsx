@@ -55,7 +55,12 @@ export function LoanClose(props: LoanCloseProps) {
 
   return (
     <>
-      <Typography variant="h5" color="primary.main">
+      <Typography
+        variant="h5"
+        sx={{
+          color: "primary.main",
+        }}
+      >
         Retour de jeu
       </Typography>
 
@@ -76,7 +81,14 @@ export function LoanClose(props: LoanCloseProps) {
           src={`/storage/img/${picture}`}
         />
       )}
-      <Typography variant="h5" textAlign="center" fontWeight="bold" sx={{ p: 2 }}>
+      <Typography
+        variant="h5"
+        sx={{
+          textAlign: "center",
+          fontWeight: "bold",
+          p: 2,
+        }}
+      >
         {item.name} ({item.id})
       </Typography>
 
@@ -90,13 +102,21 @@ export function LoanClose(props: LoanCloseProps) {
       )}
 
       <Box sx={{ pt: 2 }}>
-        <Typography fontWeight={500}>Merci de vérifier le contenu du jeu</Typography>
+        <Typography
+          sx={{
+            fontWeight: 500,
+          }}
+        >
+          Merci de vérifier le contenu du jeu
+        </Typography>
         {item?.content && (
           <Typography
-            color="text.secondary"
             component="div"
             style={{ whiteSpace: "pre-line" }}
-            sx={{ p: 0 }}
+            sx={{
+              color: "text.secondary",
+              p: 0,
+            }}
           >
             <ul>
               {item.content.map((row, idx) => (

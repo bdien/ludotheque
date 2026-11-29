@@ -155,14 +155,35 @@ export function UserList() {
                         display: "flex",
                       }}
                     >
-                      <Box flexGrow={1} my="auto">
-                        <Typography fontWeight={500}>
+                      <Box
+                        sx={{
+                          flexGrow: 1,
+                          my: "auto",
+                        }}
+                      >
+                        <Typography
+                          sx={{
+                            fontWeight: 500,
+                          }}
+                        >
                           <ShortUser user_id={row.id} />
                         </Typography>
-                        <Box display={displaysm}>{row.emails?.join(", ")}</Box>
+                        <Box
+                          sx={{
+                            display: displaysm,
+                          }}
+                        >
+                          {row.emails?.join(", ")}
+                        </Box>
                       </Box>
 
-                      <Box flexGrow={0.3} sx={{ textAlign: "right", my: "auto" }}>
+                      <Box
+                        sx={{
+                          flexGrow: 0.3,
+                          textAlign: "right",
+                          my: "auto",
+                        }}
+                      >
                         {row?.loans ? `${row?.loans} jeu` : ""}
                         {row?.loans && (row?.loans as unknown as number) > 1 ? "x" : ""}
                       </Box>

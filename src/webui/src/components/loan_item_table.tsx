@@ -61,7 +61,13 @@ export function LoanItemTable(props: LoanItemTableProps) {
         <ListItem key={i.name} disableGutters divider={idx < props.items.length - 1}>
           <ListItemIcon sx={{ justifyContent: "center" }}>{iconForId(i.id, i.age)}</ListItemIcon>
           <ListItemText sx={{ display: "flex", alignItems: "center" }}>
-            <Stack direction="row" spacing={0.5} alignItems="center">
+            <Stack
+              direction="row"
+              spacing={0.5}
+              sx={{
+                alignItems: "center",
+              }}
+            >
               <span>{i.name}</span>
               {i.is_extension && (
                 <Icon aria-label="Extension" fontSize="small">
@@ -70,7 +76,13 @@ export function LoanItemTable(props: LoanItemTableProps) {
               )}
             </Stack>
           </ListItemText>
-          <Stack direction="row" spacing={0} alignItems="center">
+          <Stack
+            direction="row"
+            spacing={0}
+            sx={{
+              alignItems: "center",
+            }}
+          >
             {i.offered ? (
               <Chip size="small" label="0€" color="success" />
             ) : (

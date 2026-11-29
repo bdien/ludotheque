@@ -56,11 +56,23 @@ function SectionCard({
 }) {
   return (
     <Paper sx={{ p: { xs: 2, sm: 2.5 }, overflow: "hidden" }} variant="outlined">
-      <Stack direction="row" alignItems="center" spacing={1} sx={{ mb: 2 }}>
+      <Stack
+        direction="row"
+        spacing={1}
+        sx={{
+          alignItems: "center",
+          mb: 2,
+        }}
+      >
         <Icon color="primary" sx={{ fontSize: 20 }}>
           {icon}
         </Icon>
-        <Typography variant="subtitle1" fontWeight={600}>
+        <Typography
+          variant="subtitle1"
+          sx={{
+            fontWeight: 600,
+          }}
+        >
           {title}
         </Typography>
       </Stack>
@@ -159,7 +171,14 @@ export function Config() {
 
   return (
     <Container maxWidth="md" sx={{ py: { xs: 2, sm: 3 }, px: { xs: 1.5, sm: 2 } }}>
-      <Stack direction="row" alignItems="center" spacing={1.5} sx={{ mb: 2.5 }}>
+      <Stack
+        direction="row"
+        spacing={1.5}
+        sx={{
+          alignItems: "center",
+          mb: 2.5,
+        }}
+      >
         <Icon sx={{ fontSize: 28, color: "primary.main" }}>settings</Icon>
         <Typography variant="h6">Configuration</Typography>
       </Stack>
@@ -172,7 +191,14 @@ export function Config() {
 
       <Stack spacing={2.5}>
         <SectionCard icon="swap_horiz" title="Emprunt">
-          <Stack direction="row" alignItems="center" spacing={1} sx={{ mb: 2 }}>
+          <Stack
+            direction="row"
+            spacing={1}
+            sx={{
+              alignItems: "center",
+              mb: 2,
+            }}
+          >
             <Switch
               checked={values.summer_mode}
               onChange={(e) => update("summer_mode", e.target.checked)}

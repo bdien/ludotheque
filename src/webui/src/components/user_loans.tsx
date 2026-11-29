@@ -72,7 +72,13 @@ export function UserLoans(props: UserLoansProps) {
     );
 
   return (
-    <Box display="flex" flexWrap="wrap" ref={parent}>
+    <Box
+      ref={parent}
+      sx={{
+        display: "flex",
+        flexWrap: "wrap",
+      }}
+    >
       {props.loans?.map((obj) => {
         const objstop = new Date(obj.stop);
         return (

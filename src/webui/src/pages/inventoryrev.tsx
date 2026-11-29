@@ -72,9 +72,19 @@ export function InventoryRev() {
         </Select>
       </FormControl>
 
-      <Box display="inline">
+      <Box
+        sx={{
+          display: "inline",
+        }}
+      >
         <h3>Jeu à trouver</h3>
-        <Box display="flex" sx={{ justifyContent: "space-around", mb: 2 }}>
+        <Box
+          sx={{
+            display: "flex",
+            justifyContent: "space-around",
+            mb: 2,
+          }}
+        >
           <Button
             sx={{ width: "45%" }}
             variant="contained"

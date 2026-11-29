@@ -14,7 +14,13 @@ export function Documents() {
 
       <Box sx={{ p: 2 }}>
         <Link href="/docs/ludo_fiche_adherent.pdf">
-          <Stack alignItems="center" direction="row" gap={1}>
+          <Stack
+            direction="row"
+            sx={{
+              alignItems: "center",
+              gap: 1,
+            }}
+          >
             <Icon fontSize="large">description</Icon>
             Fiche nouvel adhérent
           </Stack>
@@ -23,7 +29,13 @@ export function Documents() {
 
       <Box sx={{ p: 2 }}>
         <Link href="/docs/ludo_location_jeux_surdim.pdf">
-          <Stack alignItems="center" direction="row" gap={1}>
+          <Stack
+            direction="row"
+            sx={{
+              alignItems: "center",
+              gap: 1,
+            }}
+          >
             <Icon fontSize="large">description</Icon>
             Location de Jeux Surdimensionnés
           </Stack>
@@ -32,7 +44,13 @@ export function Documents() {
 
       <Box sx={{ p: 2 }}>
         <Link href="/docs/ludo_accueil_arrivants.pdf">
-          <Stack alignItems="center" direction="row" gap={1}>
+          <Stack
+            direction="row"
+            sx={{
+              alignItems: "center",
+              gap: 1,
+            }}
+          >
             <Icon fontSize="large">description</Icon>
             Accueil Nouvel adhérents
           </Stack>
@@ -41,7 +59,13 @@ export function Documents() {
 
       <Box sx={{ p: 2 }}>
         <Link href="https://docs.google.com/spreadsheets/d/1G8smBWLbcLIQwFoR6EiAawQDAAPJjQQIdLczJ1gcPN8">
-          <Stack alignItems="center" direction="row" gap={1}>
+          <Stack
+            direction="row"
+            sx={{
+              alignItems: "center",
+              gap: 1,
+            }}
+          >
             <Icon fontSize="large">grid_on</Icon>
             Listes des Adhérents et Jeux
           </Stack>

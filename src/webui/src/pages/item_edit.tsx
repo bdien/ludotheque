@@ -189,7 +189,14 @@ export function ItemEdit(props: ItemEditProps) {
           alignItems: "flex-start",
         }}
       >
-        <Typography variant="h5" color="primary.main" sx={{ pb: 2, flexGrow: 1 }}>
+        <Typography
+          variant="h5"
+          sx={{
+            color: "primary.main",
+            pb: 2,
+            flexGrow: 1,
+          }}
+        >
           {item.id ? `Edition d'un jeu (${item.id})` : "Nouveau jeu"}
         </Typography>
 
@@ -289,7 +296,7 @@ export function ItemEdit(props: ItemEditProps) {
                   <TextField
                     fullWidth
                     label="Nom"
-                    inputProps={{ maxLength: 128 }}
+                    slotProps={{ htmlInput: { maxLength: 128 } }}
                     defaultValue={item.name}
                     spellCheck={true}
                     {...register("name")}
@@ -413,9 +420,9 @@ export function ItemEdit(props: ItemEditProps) {
                     sx={{ minWidth: "200px" }}
                     label="Durée de jeu"
                     type="number"
-                    InputProps={{
-                      inputProps: { min: 0, max: 360 },
-                      endAdornment: <InputAdornment position="end">min</InputAdornment>,
+                    slotProps={{
+                      htmlInput: { min: 0, max: 360 },
+                      input: { endAdornment: <InputAdornment position="end">min</InputAdornment> },
                     }}
                     {...register("gametime")}
                   />

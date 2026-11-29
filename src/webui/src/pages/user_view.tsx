@@ -70,12 +70,14 @@ export function UserView(props: UserViewProps) {
                   Ajouter au calendrier
                 </Button>
                 <Box
-                  sx={{ mt: 2 }}
                   component={Paper}
-                  p={2}
                   elevation={1}
                   hidden={!calInfoShown}
                   style={{ textAlign: "justify" }}
+                  sx={{
+                    p: 2,
+                    mt: 2,
+                  }}
                 >
                   Le lien a été copié dans votre presse-papier.
                   <br />

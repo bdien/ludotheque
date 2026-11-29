@@ -173,7 +173,12 @@ export function Loan() {
             </Alert>
           )}
 
-        <Box display="flex" sx={{ mb: 1.5 }}>
+        <Box
+          sx={{
+            display: "flex",
+            mb: 1.5,
+          }}
+        >
           <ItemSearch setItem={addItem} excludesIds={items.map((i) => i.id)} />
 
           <Button onClick={menuAddLoanOpen}>

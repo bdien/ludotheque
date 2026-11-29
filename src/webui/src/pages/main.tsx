@@ -85,7 +85,12 @@ export function Main() {
               borderRadius: "8px",
             }}
           >
-            <Typography variant="overline" fontSize="1rem">
+            <Typography
+              variant="overline"
+              sx={{
+                fontSize: "1rem",
+              }}
+            >
               Dernières arrivées
             </Typography>
             <Box
