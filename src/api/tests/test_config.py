@@ -37,7 +37,7 @@ def test_get_config_pricing_default():
 
 
 def test_get_config_unknown_key_returns_none():
-    with pytest.raises(ValueError, match="has no field"):
+    with pytest.raises(ValueError, match="validation error"):
         api.config.does_not_exist = 1
 
 

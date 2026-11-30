@@ -3,7 +3,8 @@ import json
 from typing import Annotated, Any
 
 from fastapi import APIRouter, Body, Depends, HTTPException
-from pydantic_settings import BaseSettings
+from pydantic import ValidationError
+from pydantic_settings import BaseSettings, SettingsConfigDict
 
 from api.pwmodels import System, db
 from api.system import auth_user_required
@@ -34,6 +35,8 @@ class PricingBig(BaseSettings):
 
 
 class Config(BaseSettings):
+    model_config = SettingsConfigDict(extra="ignore", validate_assignment=True)
+
     @classmethod
     def settings_customise_sources(
         cls,
@@ -71,7 +74,13 @@ class Config(BaseSettings):
 
 @functools.cache
 def get_config() -> Config:
-    return Config()
+    try:
+        return Config()
+    except ValidationError:
+        # Reset configuration
+        with db:
+            System.delete().where(System.key == "config").execute()
+        return Config()
 
 
 router = APIRouter()
