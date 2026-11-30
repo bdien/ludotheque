@@ -8,6 +8,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.middleware.gzip import GZipMiddleware
 
+import api.bigloans
 import api.gsheets
 import api.internalconfig
 import api.items
@@ -124,3 +125,4 @@ app.include_router(api.loans.router)
 app.include_router(api.system.router)
 app.include_router(api.ledger.router)
 app.include_router(api.webcalendar.router)
+app.include_router(api.bigloans.router)

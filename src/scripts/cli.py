@@ -155,7 +155,7 @@ class Ludotheque:
         self._session.headers.update(
             {"Authorization": f"Bearer {self._tokens['access']}"}
         )
-        self.__loginfunc = functools.partial(self.auth_interactive, self)
+        self.__loginfunc = functools.partial(self.auth_interactive, self)  # ty: ignore[too-many-positional-arguments]
         return True
 
     def auth_apikey(self, apikey: str) -> None:

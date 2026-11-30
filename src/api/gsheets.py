@@ -1,3 +1,5 @@
+# ty: ignore[unresolved-attribute]
+
 import datetime
 import json
 import os

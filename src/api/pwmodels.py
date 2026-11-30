@@ -38,6 +38,7 @@ def create_all_tables(drop=False):
         Category,
         ItemCategory,
         ItemExtension,
+        BigLoan,
         Loan,
         Ledger,
         Rating,
@@ -141,30 +142,25 @@ class ItemExtension(BaseModel):
         primary_key = peewee.CompositeKey("extension", "base")
 
 
-# class BigLoan(BaseModel):
-#     """Loan of games marked "big" (Surdimensionné).
+class BigLoan(BaseModel):
+    """Loan of games marked "big" (Surdimensionné).
 
-#     Lifecycle: request (Demande) -> out (En cours) -> in (Clôturée).
-#     """
+    Lifecycle: request (Demande) -> out (En cours) -> in (Clôturée).
+    """
 
-#     id = peewee.AutoField()
-#     user = peewee.ForeignKeyField(model=User, null=True)  # null = anonymous borrower
-#     name = peewee.CharField()  # Borrower name (free text if not a member)
-#     phone = peewee.CharField(null=True)
-#     items = JSONField(default=list) # List of items_ids
-#     start = peewee.DateField(default=date.today)  # Pickup date
-#     stop = peewee.DateField(null=True)  # Planned return date
-#     start_admin = peewee.ForeignKeyField(
-#         model=User, null=True
-#     )
-#     stop_admin = peewee.ForeignKeyField(
-#         model=User, null=True
-#     )
-#     deposit = peewee.FloatField(default=0)
-#     cost = peewee.FloatField(null=True)
-#     comment_start = peewee.TextField(null=True)
-#     comment_return = peewee.TextField(null=True)
-#     status = peewee.CharField(default="request", index=True)
+    id = peewee.AutoField()
+    user = peewee.ForeignKeyField(model=User, null=True)  # null = anonymous borrower
+    name = peewee.CharField()  # Borrower name (free text if not a member)
+    phone = peewee.CharField(null=True)
+    items = JSONField(default=list)  # List of items_ids
+    start = peewee.DateTimeField(default=datetime.now)  # Pickup date
+    stop = peewee.DateTimeField(null=True)  # Planned return date
+    start_admin = peewee.ForeignKeyField(model=User, null=True)
+    stop_admin = peewee.ForeignKeyField(model=User, null=True)
+    deposit = peewee.FloatField(default=0)
+    cost = peewee.FloatField(null=True)
+    comments = peewee.TextField(null=True)
+    status = peewee.CharField(default="request", index=True)
 
 
 class Loan(BaseModel):

@@ -1,27 +1,7 @@
 {
   "version": 0,
   "files": {
-    "src/api/__init__.py": [
-      {
-        "rule": "unresolved-reference",
-        "startColumn": 31,
-        "endColumn": 34,
-        "lineCount": 1
-      }
-    ],
     "src/api/bigloans.py": [
-      {
-        "rule": "import-not-found",
-        "startColumn": 25,
-        "endColumn": 32,
-        "lineCount": 1
-      },
-      {
-        "rule": "import-not-found",
-        "startColumn": 34,
-        "endColumn": 45,
-        "lineCount": 1
-      },
       {
         "rule": "missing-argument",
         "startColumn": 37,
@@ -38,110 +18,6 @@
         "rule": "unresolved-attribute",
         "startColumn": 20,
         "endColumn": 32,
-        "lineCount": 1
-      },
-      {
-        "rule": "unresolved-attribute",
-        "startColumn": 12,
-        "endColumn": 24,
-        "lineCount": 1
-      },
-      {
-        "rule": "invalid-argument-type",
-        "startColumn": 35,
-        "endColumn": 42,
-        "lineCount": 1
-      }
-    ],
-    "src/api/gsheets.py": [
-      {
-        "rule": "unresolved-attribute",
-        "startColumn": 16,
-        "endColumn": 25,
-        "lineCount": 1
-      },
-      {
-        "rule": "unresolved-attribute",
-        "startColumn": 28,
-        "endColumn": 32,
-        "lineCount": 1
-      },
-      {
-        "rule": "unresolved-attribute",
-        "startColumn": 34,
-        "endColumn": 40,
-        "lineCount": 1
-      },
-      {
-        "rule": "unresolved-attribute",
-        "startColumn": 43,
-        "endColumn": 47,
-        "lineCount": 1
-      },
-      {
-        "rule": "unresolved-attribute",
-        "startColumn": 17,
-        "endColumn": 31,
-        "lineCount": 1
-      },
-      {
-        "rule": "unresolved-attribute",
-        "startColumn": 36,
-        "endColumn": 50,
-        "lineCount": 1
-      },
-      {
-        "rule": "unresolved-attribute",
-        "startColumn": 58,
-        "endColumn": 72,
-        "lineCount": 1
-      },
-      {
-        "rule": "unresolved-attribute",
-        "startColumn": 16,
-        "endColumn": 26,
-        "lineCount": 1
-      },
-      {
-        "rule": "unresolved-attribute",
-        "startColumn": 17,
-        "endColumn": 33,
-        "lineCount": 1
-      },
-      {
-        "rule": "unresolved-attribute",
-        "startColumn": 38,
-        "endColumn": 54,
-        "lineCount": 1
-      },
-      {
-        "rule": "unresolved-attribute",
-        "startColumn": 16,
-        "endColumn": 25,
-        "lineCount": 1
-      },
-      {
-        "rule": "unresolved-attribute",
-        "startColumn": 18,
-        "endColumn": 26,
-        "lineCount": 1
-      },
-      {
-        "rule": "unresolved-attribute",
-        "startColumn": 18,
-        "endColumn": 26,
-        "lineCount": 1
-      },
-      {
-        "rule": "unresolved-attribute",
-        "startColumn": 54,
-        "endColumn": 63,
-        "lineCount": 1
-      },
-      {
-        "rule": "unresolved-attribute",
-        "startColumn": 25,
-        "endColumn": 40,
         "lineCount": 1
       }
     ],
@@ -379,14 +255,6 @@
         "lineCount": 1
       }
     ],
-    "src/api/tst_settings.py": [
-      {
-        "rule": "import-not-found",
-        "startColumn": 29,
-        "endColumn": 35,
-        "lineCount": 1
-      }
-    ],
     "src/api/users.py": [
       {
         "rule": "missing-argument",
@@ -478,12 +346,6 @@
         "rule": "unsupported-operator",
         "startColumn": 11,
         "endColumn": 64,
-        "lineCount": 1
-      },
-      {
-        "rule": "too-many-positional-arguments",
-        "startColumn": 68,
-        "endColumn": 72,
         "lineCount": 1
       }
     ]
