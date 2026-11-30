@@ -1,39 +1,7 @@
 {
   "version": 0,
   "files": {
-    "src/api/bigloans.py": [
-      {
-        "rule": "missing-argument",
-        "startColumn": 37,
-        "endColumn": 58,
-        "lineCount": 1
-      },
-      {
-        "rule": "invalid-argument-type",
-        "startColumn": 49,
-        "endColumn": 57,
-        "lineCount": 1
-      },
-      {
-        "rule": "unresolved-attribute",
-        "startColumn": 20,
-        "endColumn": 32,
-        "lineCount": 1
-      }
-    ],
     "src/api/item_stats.py": [
-      {
-        "rule": "missing-argument",
-        "startColumn": 16,
-        "endColumn": 52,
-        "lineCount": 1
-      },
-      {
-        "rule": "invalid-argument-type",
-        "startColumn": 34,
-        "endColumn": 51,
-        "lineCount": 1
-      },
       {
         "rule": "unresolved-attribute",
         "startColumn": 58,
@@ -85,18 +53,6 @@
         "lineCount": 1
       },
       {
-        "rule": "missing-argument",
-        "startColumn": 32,
-        "endColumn": 60,
-        "lineCount": 1
-      },
-      {
-        "rule": "invalid-argument-type",
-        "startColumn": 47,
-        "endColumn": 59,
-        "lineCount": 1
-      },
-      {
         "rule": "invalid-assignment",
         "startColumn": 12,
         "endColumn": 33,
@@ -139,24 +95,6 @@
         "lineCount": 1
       },
       {
-        "rule": "missing-argument",
-        "startColumn": 42,
-        "endColumn": 69,
-        "lineCount": 1
-      },
-      {
-        "rule": "invalid-argument-type",
-        "startColumn": 63,
-        "endColumn": 68,
-        "lineCount": 1
-      },
-      {
-        "rule": "missing-argument",
-        "startColumn": 16,
-        "endColumn": 64,
-        "lineCount": 1
-      },
-      {
         "rule": "invalid-return-type",
         "startColumn": 15,
         "endColumn": 70,
@@ -183,18 +121,6 @@
         "lineCount": 1
       },
       {
-        "rule": "missing-argument",
-        "startColumn": 23,
-        "endColumn": 57,
-        "lineCount": 1
-      },
-      {
-        "rule": "invalid-argument-type",
-        "startColumn": 51,
-        "endColumn": 56,
-        "lineCount": 1
-      },
-      {
         "rule": "not-iterable",
         "startColumn": 45,
         "endColumn": 53,
@@ -215,32 +141,6 @@
         "lineCount": 1
       }
     ],
-    "src/api/pwmodels.py": [
-      {
-        "rule": "invalid-attribute-override",
-        "startColumn": 10,
-        "endColumn": 14,
-        "lineCount": 1
-      },
-      {
-        "rule": "invalid-attribute-override",
-        "startColumn": 10,
-        "endColumn": 14,
-        "lineCount": 1
-      },
-      {
-        "rule": "invalid-attribute-override",
-        "startColumn": 10,
-        "endColumn": 14,
-        "lineCount": 1
-      },
-      {
-        "rule": "invalid-attribute-override",
-        "startColumn": 10,
-        "endColumn": 14,
-        "lineCount": 1
-      }
-    ],
     "src/api/system.py": [
       {
         "rule": "unresolved-attribute",
@@ -256,18 +156,6 @@
       }
     ],
     "src/api/users.py": [
-      {
-        "rule": "missing-argument",
-        "startColumn": 28,
-        "endColumn": 55,
-        "lineCount": 1
-      },
-      {
-        "rule": "invalid-argument-type",
-        "startColumn": 45,
-        "endColumn": 54,
-        "lineCount": 1
-      },
       {
         "rule": "unresolved-attribute",
         "startColumn": 25,
@@ -299,18 +187,6 @@
         "lineCount": 1
       },
       {
-        "rule": "missing-argument",
-        "startColumn": 19,
-        "endColumn": 46,
-        "lineCount": 1
-      },
-      {
-        "rule": "invalid-argument-type",
-        "startColumn": 36,
-        "endColumn": 45,
-        "lineCount": 1
-      },
-      {
         "rule": "unresolved-attribute",
         "startColumn": 42,
         "endColumn": 56,
@@ -326,18 +202,6 @@
         "rule": "unresolved-attribute",
         "startColumn": 19,
         "endColumn": 31,
-        "lineCount": 1
-      },
-      {
-        "rule": "missing-argument",
-        "startColumn": 35,
-        "endColumn": 61,
-        "lineCount": 1
-      },
-      {
-        "rule": "invalid-argument-type",
-        "startColumn": 54,
-        "endColumn": 60,
         "lineCount": 1
       }
     ],

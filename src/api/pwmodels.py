@@ -1,3 +1,4 @@
+# ty: ignore[invalid-attribute-override]
 import os
 import re
 import uuid

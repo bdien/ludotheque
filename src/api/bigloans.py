@@ -353,11 +353,11 @@ async def update_bigloan(
                 pass
 
             # Sync the regular loan rows with a modified return date
-            new_stop = updates.get("date_stop")
-            if bigloan.status == "out" and new_stop:
-                Loan.update(stop=new_stop).where(
-                    Loan.bigloan == bigloan_id, Loan.status == "out"
-                ).execute()
+            # new_stop = updates.get("date_stop")
+            # if bigloan.status == "out" and new_stop:
+            #     Loan.update(stop=new_stop).where(
+            #         Loan.bigloan == bigloan_id, Loan.status == "out"
+            #     ).execute()
 
         fresh = BigLoan.get_by_id(bigloan_id)
         result = {
