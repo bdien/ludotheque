@@ -115,7 +115,7 @@ if os.getenv("SENTRY_ENABLED") == "true":
         dsn="https://710788b421039580e66670882d5ff003@o4510192818454528.ingest.de.sentry.io/4510192825598032",
     )
 
-app = FastAPI(root_path="/api", lifespan=lifespan)
+app = FastAPI(lifespan=lifespan)
 app.add_middleware(CORSMiddleware, allow_origins="*")
 app.add_middleware(GZipMiddleware, minimum_size=1000)
 app.include_router(api.users.router)

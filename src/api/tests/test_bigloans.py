@@ -42,7 +42,7 @@ def test_bigloan_create_member_simulation(bigitems):
     "Create a big loan for a registered member: name is taken from the user"
 
     response = client.post(
-        "/api/bigloans",
+        "/bigloans",
         json={
             "user_id": bigitems["user"].id,
             "items": [bigitems["big1"].id],
@@ -63,7 +63,7 @@ def test_bigloan_create_member(bigitems):
     "Create a big loan for a registered member: name is taken from the user"
 
     response = client.post(
-        "/api/bigloans",
+        "/bigloans",
         json=loan_payload(bigitems["user"].id, [bigitems["big1"].id]),
         headers=AUTH_ADMIN,
     )
@@ -91,7 +91,7 @@ def test_bigloan_create_missingfields(bigitems):
         "user_id": bigitems["user"].id,
         "items": [bigitems["big1"].id],
     }
-    response = client.post("/api/bigloans", json=req, headers=AUTH_ADMIN)
+    response = client.post("/bigloans", json=req, headers=AUTH_ADMIN)
     # Should fail (Missing start,stop dates and phone number)
     assert response.status_code >= 400
 
@@ -99,7 +99,7 @@ def test_bigloan_create_missingfields(bigitems):
 def test_bigloan_delete(bigitems):
     # Create bigloan
     response = client.post(
-        "/api/bigloans",
+        "/bigloans",
         json=loan_payload(bigitems["user"].id, [bigitems["big1"].id]),
         headers=AUTH_ADMIN,
     )
@@ -108,7 +108,7 @@ def test_bigloan_delete(bigitems):
     bigloan_id = result["id"]
 
     # Delete bigloan
-    response = client.delete(f"/api/bigloans/{bigloan_id}", headers=AUTH_ADMIN)
+    response = client.delete(f"/bigloans/{bigloan_id}", headers=AUTH_ADMIN)
     assert response.status_code == 200
     result = response.json()
     assert result["status"] == "OK"

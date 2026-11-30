@@ -57,8 +57,8 @@ exclude = [ "src/api/tests" ]
 
 [tool.taskipy.tasks]
 build = "cd src/webui && pnpm run build"
-api = "cd src/api && uvicorn main:app --reload"
-api_prod = "cd src/api && uvicorn main:app --uds /tmp/uvicorn.sock"
+api = "cd src/api && uvicorn main:app --root-path /api --reload"
+api_prod = "cd src/api && uvicorn main:app --root-path /api --uds /tmp/uvicorn.sock"
 webui = "cd src/webui && pnpm run dev --host 0.0.0.0"
 weblint = "cd src/webui && pnpm run lint"
 restore = "rm -rf storage/img storage/thumb storage/ludotheque.db; curl -H \"Authorization: Bearer $LUDOTHEQUE_APIKEY\" -s https://ludotheque.fly.dev/api/backup | tar x"
@@ -67,7 +67,6 @@ restore = "rm -rf storage/img storage/thumb storage/ludotheque.db; curl -H \"Aut
 dev = [
     "ruff>=0.16.0",
     "pytest>=8.3.4",
-    "httpx>=0.28.1",
     "pytest-cov>=6.0.0",
     "mypy>=1.13.0",
     "freezegun>=1.5.1",
@@ -77,4 +76,5 @@ dev = [
     "diskcache>=5.6.3",
     "prek>=0.5.7",
     "ty>=0.0.99",
+    "httpx2>=2.16.2",
 ]
