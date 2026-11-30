@@ -38,7 +38,7 @@ function itemsCountLastLoan(items: ItemModel[]) {
   // Count each element in items by the difference in months between item.LastLoan and now
   const now = new Date();
   return items.reduce((counts: Record<number, number>, item: ItemModel) => {
-    if (item.enabled && !item.big && !item.outside) {
+    if (item.enabled && !item.big) {
       const nbmonths =
         6 * Math.ceil(Math.max(0.01, differenceInMonths(now, item.loanstop || "")) / 6);
       counts[nbmonths] = (counts[nbmonths] || 0) + 1;
