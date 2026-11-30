@@ -13,7 +13,7 @@ from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.responses import PlainTextResponse
 from playhouse.shortcuts import model_to_dict
 
-from api.config import get_config_int
+import api
 from api.models import APILoan, APISendMailResult, APIUser
 from api.pwmodels import EMail, Item, Loan, User, db
 from api.system import (
@@ -213,7 +213,7 @@ def search_user(
 
     with db:
         return list(
-            User.select(User.id, User.name)
+            User.select(User.id, User.name, User.role)
             .where(User.name.regexp(re_acc(q)) | (User.id ** f"%{q}%"))
             .where(User.enabled)
             .order_by(User.name)
@@ -369,9 +369,11 @@ def send_late_email(user_id: int, send: bool | None = True) -> APISendMailResult
         raise HTTPException(400, "No such user")
     if not user.email_optin:
         raise HTTPException(400, "Emails disabled by user preference")
-    if user.last_warning and (
-        datetime.date.today() - user.last_warning
-    ).days < get_config_int("email_minperiod"):
+    if (
+        user.last_warning
+        and (datetime.date.today() - user.last_warning).days
+        < api.config.email_minperiod
+    ):
         raise HTTPException(400, "Too frequent emails")
 
     emails = [i.email for i in EMail.select().where(EMail.user == user_id)]
@@ -421,10 +423,10 @@ def _users_to_notify_lateloand() -> list[int]:
     "Get all users with late loans that haven't been notified in N days"
 
     last_warning_limit = datetime.date.today() - datetime.timedelta(
-        get_config_int("email_minperiod")
+        api.config.email_minperiod
     )
     loan_stop_mindate = datetime.date.today() - datetime.timedelta(
-        get_config_int("email_minlate")
+        api.config.email_minlate
     )
 
     query = (

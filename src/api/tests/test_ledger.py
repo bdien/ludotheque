@@ -10,11 +10,16 @@ app.dependency_overrides[auth_user] = fake_auth_user
 
 PRICING = {
     "regular": 0.5,
-    "big": 5,
-    "big_associations": 7,
     "card": 12,
     "card_value": 14,
     "yearly": 10,
+}
+PRICING_BIG = {
+    "regular": 5,
+    "associations": 7,
+    "deposit_single": 80,
+    "deposit_base": 50,
+    "deposit_per_game": 50,
 }
 
 
@@ -32,8 +37,8 @@ def test_ledger_nocredit():
 
     # Check in DB
     with db:
-        assert Ledger.get(item_id=item_big.id).cost == PRICING["big"]
-        assert Ledger.get(item_id=item_big.id).money == PRICING["big"]
+        assert Ledger.get(item_id=item_big.id).cost == PRICING_BIG["regular"]
+        assert Ledger.get(item_id=item_big.id).money == PRICING_BIG["regular"]
         assert Ledger.get(item_id=item_reg.id).cost == PRICING["regular"]
         assert Ledger.get(item_id=item_reg.id).money == PRICING["regular"]
 
@@ -95,8 +100,8 @@ def test_ledger_partialcredit():
 
     # Check in DB
     with db:
-        assert Ledger.get(item_id=item_b1.id).cost == PRICING["big"]
-        assert Ledger.get(item_id=item_b1.id).money == PRICING["big"] - 2
+        assert Ledger.get(item_id=item_b1.id).cost == PRICING_BIG["regular"]
+        assert Ledger.get(item_id=item_b1.id).money == PRICING_BIG["regular"] - 2
         assert Ledger.get(item_id=item_r2.id).cost == PRICING["regular"]
         assert Ledger.get(item_id=item_r2.id).money == PRICING["regular"]
 

@@ -14,11 +14,16 @@ app.dependency_overrides[auth_user] = fake_auth_user
 
 PRICING = {
     "regular": 0.5,
-    "big": 5,
-    "big_associations": 7,
     "card": 12,
     "card_value": 14,
     "yearly": 10,
+}
+PRICING_BIG = {
+    "regular": 5,
+    "associations": 7,
+    "deposit_single": 80,
+    "deposit_base": 50,
+    "deposit_per_game": 50,
 }
 LOAN_EXTEND_MAX = 1
 LOAN_EXTEND_WEEKS = 3
@@ -317,11 +322,13 @@ def test_loan_cost():
 
     # Check costs
 
-    assert response["cost"] == PRICING["big"] + PRICING["regular"]
+    assert response["cost"] == PRICING_BIG["regular"] + PRICING["regular"]
 
     # Check in DB
     with db:
-        assert User.get(id=user).credit == 10 - PRICING["big"] - PRICING["regular"]
+        assert (
+            User.get(id=user).credit == 10 - PRICING_BIG["regular"] - PRICING["regular"]
+        )
 
 
 def test_loan_subscription():
@@ -464,16 +471,16 @@ def test_loan_fillcard_plus_item():
 
     del response["stop_date"]
     assert response == {
-        "cost": PRICING["big"] + PRICING["card"],
-        "items_cost": [PRICING["big"], PRICING["card"]],
-        "topay": {"credit": PRICING["big"], "real": PRICING["card"]},
-        "new_credit": 1 + PRICING["card_value"] - PRICING["big"],
+        "cost": PRICING_BIG["regular"] + PRICING["card"],
+        "items_cost": [PRICING_BIG["regular"], PRICING["card"]],
+        "topay": {"credit": PRICING_BIG["regular"], "real": PRICING["card"]},
+        "new_credit": 1 + PRICING["card_value"] - PRICING_BIG["regular"],
         "loans": [],
     }
 
     with db:
         newuser = User.get(name="Bob")
-        assert newuser.credit == 1 + PRICING["card_value"] - PRICING["big"]
+        assert newuser.credit == 1 + PRICING["card_value"] - PRICING_BIG["regular"]
 
 
 def test_loan_fillcard_benevole():

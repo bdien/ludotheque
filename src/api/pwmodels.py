@@ -1,4 +1,3 @@
-import contextlib
 import os
 import re
 import uuid
@@ -30,22 +29,6 @@ def regexp(expr, s):
     return re.search(expr, s, re.IGNORECASE) is not None
 
 
-def _migrate_preferences_columns():
-    # Idempotent migration for existing SQLite files (Fly.io)
-    try:
-        db.execute_sql("SELECT newsletter_optin FROM user LIMIT 1")
-    except Exception:
-        with contextlib.suppress(Exception):
-            db.execute_sql(
-                "ALTER TABLE user ADD COLUMN newsletter_optin INTEGER DEFAULT 1"
-            )
-    try:
-        db.execute_sql("SELECT email_optin FROM user LIMIT 1")
-    except Exception:
-        with contextlib.suppress(Exception):
-            db.execute_sql("ALTER TABLE user ADD COLUMN email_optin INTEGER DEFAULT 1")
-
-
 def create_all_tables(drop=False):
     tbls = [
         User,
@@ -58,15 +41,12 @@ def create_all_tables(drop=False):
         Loan,
         Ledger,
         Rating,
-        Config,
+        System,
         Log,
     ]
     if drop:
         db.drop_tables(tbls)
     db.create_tables(tbls)
-    # Ensure new columns exist even if table already existed
-    with contextlib.suppress(Exception):
-        _migrate_preferences_columns()
 
 
 class BaseModel(peewee.Model):
@@ -79,9 +59,9 @@ class BaseModel(peewee.Model):
 
 
 def today_plus_loantime():
-    from api.config import get_config_int
+    from api.internalconfig import get_config
 
-    return date.today() + timedelta(days=get_config_int("loan_weeks") * 7)
+    return date.today() + timedelta(days=get_config().loan_weeks * 7)
 
 
 class User(BaseModel):
@@ -161,6 +141,32 @@ class ItemExtension(BaseModel):
         primary_key = peewee.CompositeKey("extension", "base")
 
 
+# class BigLoan(BaseModel):
+#     """Loan of games marked "big" (Surdimensionné).
+
+#     Lifecycle: request (Demande) -> out (En cours) -> in (Clôturée).
+#     """
+
+#     id = peewee.AutoField()
+#     user = peewee.ForeignKeyField(model=User, null=True)  # null = anonymous borrower
+#     name = peewee.CharField()  # Borrower name (free text if not a member)
+#     phone = peewee.CharField(null=True)
+#     items = JSONField(default=list) # List of items_ids
+#     start = peewee.DateField(default=date.today)  # Pickup date
+#     stop = peewee.DateField(null=True)  # Planned return date
+#     start_admin = peewee.ForeignKeyField(
+#         model=User, null=True
+#     )
+#     stop_admin = peewee.ForeignKeyField(
+#         model=User, null=True
+#     )
+#     deposit = peewee.FloatField(default=0)
+#     cost = peewee.FloatField(null=True)
+#     comment_start = peewee.TextField(null=True)
+#     comment_return = peewee.TextField(null=True)
+#     status = peewee.CharField(default="request", index=True)
+
+
 class Loan(BaseModel):
     id = peewee.AutoField()
     user = peewee.ForeignKeyField(model=User, null=True)
@@ -195,7 +201,7 @@ class Rating(BaseModel):
         indexes = ((("item", "source", "user"), True),)
 
 
-class Config(BaseModel):
+class System(BaseModel):
     id = peewee.AutoField()
     key = peewee.CharField(unique=True)
     value = JSONField()

@@ -5,7 +5,7 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, HTTPException, Request
 from playhouse.shortcuts import model_to_dict
 
-from api.config import get_config, get_config_int
+import api
 from api.pwmodels import Item, ItemExtension, Ledger, Loan, User, db
 from api.system import AuthUser, auth_user_required, get_next_saturday, is_holiday
 
@@ -39,9 +39,7 @@ def calculate_loan_stop_date(summer_mode: bool = False) -> datetime.date:
 
     today = datetime.date.today()
     loan_duration_weeks = (
-        get_config_int("loan_weeks_summer")
-        if summer_mode
-        else get_config_int("loan_weeks")
+        api.config.loan_weeks_summer if summer_mode else api.config.loan_weeks
     )
     theorical_date = today + datetime.timedelta(days=7 * loan_duration_weeks)
 
@@ -58,14 +56,12 @@ def calculate_loan_stop_date(summer_mode: bool = False) -> datetime.date:
     return adjusted
 
 
-def __get_item_price(
-    item: Item, pricing: dict, summer_mode: bool = False
-) -> float | int:
+def __get_item_price(item: Item) -> float:
     if item.big:
-        return pricing["big"]
-    if summer_mode:
-        return pricing["regular_summer"]
-    return pricing["regular"]
+        return api.config.pricing_big.regular
+    if api.config.summer_mode:
+        return api.config.pricing.regular_summer
+    return api.config.pricing.regular
 
 
 @router.post("/loans", tags=["loans"])
@@ -94,19 +90,18 @@ async def create_loan(
         )
 
         # Final stop date
-        summer_mode: bool = get_config("summer_mode")
+        summer_mode: bool = api.config.summer_mode
         loan_stop_date = calculate_loan_stop_date(summer_mode)
 
         # Will contains the final prices for all items + subscription + card
         final_prices = body["items"].copy()
 
-        pricing: dict[str, float] = get_config("pricing")
         # Special cases (Yearly subscription (-1) / Fill loan card (-2))
         if subscription := -1 in body["items"]:
-            final_prices[final_prices.index(-1)] = pricing["yearly"]
+            final_prices[final_prices.index(-1)] = api.config.pricing.yearly
             body["items"].remove(-1)
         if fillcard := -2 in body["items"]:
-            final_prices[final_prices.index(-2)] = pricing["card"]
+            final_prices[final_prices.index(-2)] = api.config.pricing.card
             body["items"].remove(-2)
         simulation = body.get("simulation", False)
 
@@ -122,15 +117,15 @@ async def create_loan(
             raise HTTPException(400, "Some items are already borrowed by the same user")
 
         # Money to pay from "real" money in any case
-        topay_realmoney = pricing["yearly"] if subscription else 0
+        topay_realmoney = api.config.pricing.yearly if subscription else 0
         if fillcard:
-            topay_realmoney += pricing["card"]
+            topay_realmoney += api.config.pricing.card
 
             # Simulate new user card
-            user.credit += pricing["card_value"]
+            user.credit += api.config.pricing.card_value
 
         # Now calculate how much is taken from the card and how much is remaining
-        cost_items = [__get_item_price(i, pricing, summer_mode) for i in items]
+        cost_items = [__get_item_price(i) for i in items]
         # Extensions borrowed together with one of their base games are free
         # (direct link only, same cart only)
         if items:
@@ -203,8 +198,8 @@ async def create_loan(
                     operator_id=auth.id,
                     user_id=user.id,
                     item_id=-1,
-                    cost=pricing["yearly"],
-                    money=pricing["yearly"],
+                    cost=api.config.pricing.yearly,
+                    money=api.config.pricing.yearly,
                 )
                 user.subscription = max(
                     datetime.date.today(), user.subscription
@@ -215,8 +210,8 @@ async def create_loan(
                     operator_id=auth.id,
                     user_id=user.id,
                     item_id=-2,
-                    cost=pricing["card"],
-                    money=pricing["card"],
+                    cost=api.config.pricing.card,
+                    money=api.config.pricing.card,
                 )
 
             user.save()
@@ -287,7 +282,7 @@ def extend_loan(loan_id: int, auth: Annotated[AuthUser, Depends(auth_user_requir
             raise HTTPException(404, "Loan not found")
         if loan.status != "out":
             raise HTTPException(400, "Already closed")
-        if loan.extended >= get_config_int("loan_extend_max"):
+        if loan.extended >= api.config.loan_extend_max:
             raise HTTPException(400, "Maximum number of extensions reached")
         # Regular user can only handle his loans
         if not auth.has_right("loan_manage") and loan.user.id != auth.id:
@@ -295,7 +290,7 @@ def extend_loan(loan_id: int, auth: Annotated[AuthUser, Depends(auth_user_requir
 
         # Take the most recent date (today or current stop), add the extension
         # duration (in weeks) and adjust it to the next opening saturday
-        extend_weeks = get_config_int("loan_extend_weeks")
+        extend_weeks = api.config.loan_extend_weeks
         theorical_date = max(datetime.date.today(), loan.stop) + datetime.timedelta(
             days=7 * extend_weeks
         )

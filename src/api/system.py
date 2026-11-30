@@ -16,6 +16,7 @@ from jours_feries_france import JoursFeries
 from starlette.background import BackgroundTask
 from vacances_scolaires_france import SchoolHolidayDates
 
+import api
 import api.gsheets
 from api.pwmodels import EMail, Item, Loan, Log, User, db
 
@@ -78,10 +79,8 @@ def __check_role(role: str, minrole: str = "user") -> bool:
 
 def __validate_token(authorization: str) -> str | None:
     "Validate token, fetch user info and extract email"
-    from api.config import get_config
-
     r = requests.get(
-        f"https://{get_config('auth_domain')}/userinfo",
+        f"https://{api.config.auth_domain}/userinfo",
         headers={"Authorization": authorization},
         timeout=60,
     )
@@ -101,9 +100,7 @@ def auth_user(
 
     # API-Key ?
     user = None
-    from api.config import get_config
-
-    if f" {get_config('apikey_prefix')}" in authorization.lower():
+    if f" {api.config.apikey_prefix}" in authorization.lower():
         with db:
             # Remove Bearer
             apikey = authorization.split(" ", 1)[1]
@@ -316,27 +313,29 @@ def get_next_saturday(today: datetime.date) -> datetime.date:
 def info():
     "Return global information about the system"
 
-    from api.config import get_config_all
-
     with db:
-        cfg = get_config_all()
         return {
             "nbitems": Item.select().where(Item.enabled).count(),
-            "domain": cfg.get("auth_domain"),
-            "pricing": cfg.get("pricing"),
-            "next_opening": get_next_opening().isoformat(),
-            "summer_mode": cfg.get("summer_mode"),
-            "loan": {
-                "maxitems": cfg.get("loan_maxitems"),
-                "weeks": cfg.get("loan_weeks"),
-                "weeks_summer": cfg.get("loan_weeks_summer"),
-                "extend_max": cfg.get("loan_extend_max"),
+            "domain": api.config.auth_domain,
+            "pricing": api.config.pricing.model_dump()
+            | {
+                "big": api.config.pricing_big.regular,
+                "big_associations": api.config.pricing_big.associations,
             },
-            "image_max": cfg.get("image_max_dim"),
-            "email_minperiod": cfg.get("email_minperiod"),
-            "email_minlate": cfg.get("email_minlate"),
-            "item_new_days": cfg.get("item_new_days"),
-            "planning_url": cfg.get("planning_url"),
+            "pricing_big": api.config.pricing_big.model_dump(),
+            "next_opening": get_next_opening().isoformat(),
+            "summer_mode": api.config.summer_mode,
+            "loan": {
+                "maxitems": api.config.loan_maxitems,
+                "weeks": api.config.loan_weeks,
+                "weeks_summer": api.config.loan_weeks_summer,
+                "extend_max": api.config.loan_extend_max,
+            },
+            "image_max": api.config.image_max_dim,
+            "email_minperiod": api.config.email_minperiod,
+            "email_minlate": api.config.email_minlate,
+            "item_new_days": api.config.item_new_days,
+            "planning_url": api.config.planning_url,
             "version": "DEVDEV",
         }
 
@@ -348,19 +347,18 @@ def send_email(recipients: list[str], subject: str, body: str):
         print("No SMTP password, not sending email")
         return {"sent": False, "error": "Envoi d'EMail désactivé"}
 
-    from api.config import get_config
-
     try:
         html_message = MIMEText(body, "html")
         html_message["Subject"] = subject
-        html_message["From"] = get_config("email_sender")
+        html_message["From"] = api.config.email_sender
         html_message["To"] = ", ".join(recipients)
 
-        recipients.append(get_config("email_cc"))
+        if api.config.email_cc:
+            recipients.append(api.config.email_cc)
         with smtplib.SMTP_SSL("smtp.gmail.com", 465) as server:
-            server.login(get_config("email_sender"), os.environ["SMTP_PASSWORD"])
+            server.login(api.config.email_sender, os.environ["SMTP_PASSWORD"])
             server.sendmail(
-                get_config("email_sender"), recipients, html_message.as_string()
+                api.config.email_sender, recipients, html_message.as_string()
             )
 
         return {"sent": True}

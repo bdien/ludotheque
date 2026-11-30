@@ -13,6 +13,7 @@ class Ludotheque:
         self._session = requests.Session()
         self.__info = self.get_info()
         self._tokens = {}
+        self.__loginfunc = None
 
     def __check_auth(self):
         if self._tokens.get("apikey"):

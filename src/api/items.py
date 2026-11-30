@@ -24,7 +24,7 @@ _ALLOWED_IMAGE_FORMATS = {"PNG", "JPEG", "WEBP", "AVIF", "GIF"}
 _MAX_PICTURE_B64_LEN = 16 * 1024 * 1024
 from playhouse.shortcuts import model_to_dict
 
-from api.config import get_config_int
+import api
 from api.models import APICategory, APIItem
 from api.pwmodels import (
     Category,
@@ -236,7 +236,9 @@ def get_items_nbloans(auth: Annotated[AuthUser, Depends(auth_user_required)]):
 
 
 @router.get("/items/search", tags=["items"])
-def search_item(q: str | None = None, include_loaned: bool = False):
+def search_item(
+    q: str | None = None, include_loaned: bool = False, big_only: bool = False
+):
     "Return a list of max 10 items matching filter (excluding loaned ones by default)"
 
     with db:
@@ -247,6 +249,8 @@ def search_item(q: str | None = None, include_loaned: bool = False):
             .order_by(Item.id)
             .limit(10)
         )
+        if big_only:
+            query = query.where(Item.big)
         if not include_loaned:
             loaned_items = Loan.select(Loan.item).where(Loan.status == "out")
             query = query.where(Item.id.not_in(loaned_items))
@@ -453,7 +457,7 @@ def modif_pictures(
             img.load()
         except (UnidentifiedImageError, Image.DecompressionBombError) as e:
             raise HTTPException(400, "Invalid or oversized image") from e
-        image_max_dim = get_config_int("image_max_dim")
+        image_max_dim = api.config.image_max_dim
         if (img.width > image_max_dim) or (img.height > image_max_dim):
             img.thumbnail((image_max_dim, image_max_dim))
 
@@ -462,7 +466,7 @@ def modif_pictures(
         filename = f"jeu_{item_id:05d}_{hash}.webp"
         if filename not in newpictures:
             img.save(f"{LUDO_STORAGE}/img/{filename}")
-            img.thumbnail((get_config_int("thumb_dim"), get_config_int("thumb_dim")))
+            img.thumbnail((api.config.thumb_dim, api.config.thumb_dim))
             img.save(f"{LUDO_STORAGE}/thumb/{filename}")
             newpictures.append(filename)
 
