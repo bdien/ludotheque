@@ -334,7 +334,8 @@ def info():
             "image_max": api.config.image_max_dim,
             "email_minperiod": api.config.email_minperiod,
             "email_minlate": api.config.email_minlate,
-            "item_new_days": api.config.item_new_days,
+            "item_new_days": api.config.item_new,  # TODO: Remove after Jan 1st, 2027
+            "item_new": api.config.item_new,
             "planning_url": api.config.planning_url,
             "version": "DEVDEV",
         }

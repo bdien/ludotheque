@@ -188,9 +188,9 @@ export function useUsers() {
   };
 }
 
-export function useLoansLate(mindays = 0) {
+export function useLoansLate(minweeks = 0) {
   const { data, error, isLoading } = useSWR<APILoanWithUser[]>(
-    `${SERVER_URL}/loans/late?mindays=${mindays}`,
+    `${SERVER_URL}/loans/late?mindays=${minweeks * 7}`,
     fetcher,
     { revalidateOnFocus: false },
   );

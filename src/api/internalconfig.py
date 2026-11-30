@@ -58,9 +58,9 @@ class Config(BaseSettings):
     thumb_dim: int = 200
     email_sender: str = "laludodupoissonlune@gmail.com"
     email_cc: str | None = None
-    email_minperiod: int = 21
-    email_minlate: int = 14
-    item_new_days: int = 60
+    email_minperiod: int = 3
+    email_minlate: int = 2
+    item_new: int = 8
     summer_mode: bool = False
     planning_url: str | None = None
 

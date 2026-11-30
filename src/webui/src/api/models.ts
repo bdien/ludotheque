@@ -22,7 +22,7 @@ export interface Info {
   image_max: number;
   email_minperiod: number;
   email_minlate: number;
-  item_new_days: number;
+  item_new: number;
   planning_url: string;
 }
 

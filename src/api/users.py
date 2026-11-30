@@ -369,10 +369,8 @@ def send_late_email(user_id: int, send: bool | None = True) -> APISendMailResult
         raise HTTPException(400, "No such user")
     if not user.email_optin:
         raise HTTPException(400, "Emails disabled by user preference")
-    if (
-        user.last_warning
-        and (datetime.date.today() - user.last_warning).days
-        < api.config.email_minperiod
+    if user.last_warning and (datetime.date.today() - user.last_warning).days < (
+        api.config.email_minperiod * 7
     ):
         raise HTTPException(400, "Too frequent emails")
 
@@ -423,10 +421,10 @@ def _users_to_notify_lateloand() -> list[int]:
     "Get all users with late loans that haven't been notified in N days"
 
     last_warning_limit = datetime.date.today() - datetime.timedelta(
-        api.config.email_minperiod
+        api.config.email_minperiod * 7
     )
     loan_stop_mindate = datetime.date.today() - datetime.timedelta(
-        api.config.email_minlate
+        api.config.email_minlate * 7
     )
 
     query = (

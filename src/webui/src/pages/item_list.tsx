@@ -80,7 +80,7 @@ function nameDisplay(item: ItemListEntry, info: Info) {
             construction
           </Icon>
         )}
-        {differenceInDays(new Date(), item.created_at) <= info.item_new_days && (
+        {differenceInDays(new Date(), item.created_at) <= info.item_new * 7 && (
           <span
             style={{
               padding: "0.2em 4px",

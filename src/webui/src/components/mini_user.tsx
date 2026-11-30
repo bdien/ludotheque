@@ -63,7 +63,7 @@ export function MiniUser(props: MiniUserProps) {
   const today = new Date();
   const late_loans = props.user?.loans?.filter((i) => differenceInDays(today, i.stop) > 0).length;
   const verylate_loans = props.user?.loans?.filter(
-    (i) => differenceInDays(today, i.stop) >= (info?.email_minlate ?? 15),
+    (i) => differenceInDays(today, i.stop) >= (info?.email_minlate ?? 2) * 7,
   ).length;
 
   return (

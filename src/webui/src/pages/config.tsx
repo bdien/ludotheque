@@ -39,7 +39,7 @@ interface ConfigFormValues {
   email_minlate: number;
   email_sender: string;
   email_cc: string;
-  item_new_days: number;
+  item_new: number;
   summer_mode: boolean;
   planning_url: string;
   pricing: PricingFields;
@@ -97,11 +97,11 @@ export function Config() {
         loan_maxitems: (data.loan_maxitems as number) ?? 8,
         loan_extend_max: (data.loan_extend_max as number) ?? 1,
         loan_extend_weeks: (data.loan_extend_weeks as number) ?? 3,
-        email_minperiod: (data.email_minperiod as number) ?? 21,
-        email_minlate: (data.email_minlate as number) ?? 14,
+        email_minperiod: (data.email_minperiod as number) ?? 3,
+        email_minlate: (data.email_minlate as number) ?? 2,
         email_sender: (data.email_sender as string) ?? "",
         email_cc: (data.email_cc as string) ?? "",
-        item_new_days: (data.item_new_days as number) ?? 60,
+        item_new: (data.item_new as number) ?? 8,
         summer_mode: (data.summer_mode as boolean) ?? false,
         planning_url: (data.planning_url as string) ?? "",
         pricing: {
@@ -285,7 +285,7 @@ export function Config() {
                 value={values.email_minlate}
                 onChange={(e) => update("email_minlate", Number(e.target.value))}
                 slotProps={{
-                  input: { endAdornment: <InputAdornment position="end">jours</InputAdornment> },
+                  input: { endAdornment: <InputAdornment position="end">semaines</InputAdornment> },
                 }}
                 fullWidth
               />
@@ -298,7 +298,7 @@ export function Config() {
                 value={values.email_minperiod}
                 onChange={(e) => update("email_minperiod", Number(e.target.value))}
                 slotProps={{
-                  input: { endAdornment: <InputAdornment position="end">jours</InputAdornment> },
+                  input: { endAdornment: <InputAdornment position="end">semaines</InputAdornment> },
                 }}
                 fullWidth
               />
@@ -333,10 +333,10 @@ export function Config() {
             label="Nouveauté"
             type="number"
             size="small"
-            value={values.item_new_days}
-            onChange={(e) => update("item_new_days", Number(e.target.value))}
+            value={values.item_new}
+            onChange={(e) => update("item_new", Number(e.target.value))}
             slotProps={{
-              input: { endAdornment: <InputAdornment position="end">jours</InputAdornment> },
+              input: { endAdornment: <InputAdornment position="end">semaines</InputAdornment> },
             }}
             helperText="Durée pendant laquelle un jeu est 'nouveau'"
             fullWidth
