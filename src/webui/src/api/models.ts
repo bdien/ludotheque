@@ -13,6 +13,13 @@ export interface Info {
     card: number;
     card_value: number;
   };
+  pricing_big: {
+    regular: number;
+    associations: number;
+    deposit_single: number;
+    deposit_base: number;
+    deposit_per_game: number;
+  };
   loan: {
     maxitems: number;
     weeks: number;
@@ -61,7 +68,6 @@ export interface ItemListEntry {
   players_max: number;
   players_min: number;
   age: number;
-  big: boolean;
   outside: boolean;
   status: string;
   created_at: string;
@@ -83,7 +89,6 @@ export interface ItemModel {
   players_min?: number;
   gametime?: number;
   age?: number;
-  big?: boolean;
   outside?: boolean;
   content?: string[];
   notes?: string;

@@ -135,13 +135,16 @@ export function Main() {
               <li>
                 Jeux surdimensionnés:
                 <ul>
-                  <li>{info.pricing.big}€ pour les adhérents</li>
-                  <li>{info.pricing.big_associations}€ pour les associations</li>
+                  <li>{info.pricing_big.regular}€ pour les adhérents</li>
+                  <li>{info.pricing_big.associations}€ pour les associations</li>
                   <li>
                     Caution (non-encaissée):
                     <ul>
-                      <li>1 Jeu: 80€</li>
-                      <li>2 Jeux et plus: 50€ + 50€/jeu</li>
+                      <li>1 Jeu: {info.pricing_big.deposit_single}€</li>
+                      <li>
+                        2 Jeux et plus: {info.pricing_big.deposit_base}€ +{" "}
+                        {info.pricing_big.deposit_per_game}€/jeu
+                      </li>
                     </ul>
                   </li>
                 </ul>

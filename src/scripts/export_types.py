@@ -5,14 +5,15 @@ from typing import override
 
 from pydantic.json_schema import GenerateJsonSchema
 
-from api.bigitems import BigItemResponse
+from api.bigitems import ApiBigItem, ApiBigItemResponse
 from api.bigloans import BigLoanCreation, BigLoanResponse, BigLoanStartClose
 from api.users import UserPreferences
 
 # Add response models here as they are adopted by the WebUI.
 RESPONSE_MODELS = (
     UserPreferences,
-    BigItemResponse,
+    ApiBigItemResponse,
+    ApiBigItem,
     BigLoanResponse,
     BigLoanCreation,
     BigLoanStartClose,
@@ -26,16 +27,20 @@ class TypeScriptSchemaGenerator(GenerateJsonSchema):
 
 
 def main() -> None:
-    print(
-        json.dumps(
-            {
-                model.__name__: model.model_json_schema(
-                    mode="serialization", schema_generator=TypeScriptSchemaGenerator
-                )
-                for model in RESPONSE_MODELS
-            }
+
+    # Build types
+    alltypes = {
+        model.__name__.removeprefix("Api"): model.model_json_schema(
+            mode="serialization", schema_generator=TypeScriptSchemaGenerator
         )
-    )
+        for model in RESPONSE_MODELS
+    }
+    # Remove prefix "Api" from model names
+    for k, v in alltypes.items():
+        v["title"] = v["title"].removeprefix("Api")
+        alltypes[k] = v
+
+    print(json.dumps(alltypes))
 
 
 if __name__ == "__main__":

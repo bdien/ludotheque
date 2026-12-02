@@ -1,7 +1,7 @@
 import { Button, FormControl, InputLabel, MenuItem, Select, Typography } from "@mui/material";
 import Box from "@mui/material/Box";
 import { format } from "date-fns";
-import { useEffect, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import { mutate as mutateSwr } from "swr";
 import { updateItem } from "../api/calls";
 import { type ItemLastseenEntry, useItemsLastseen } from "../api/hooks";
@@ -17,6 +17,7 @@ export function InventoryRev() {
   const [filterAge, setFilterAge] = useState<number>(-1);
   const { items, mutate } = useItemsLastseen();
   const [itemId, setItemId] = useState<number>(0);
+  const ageFilterForm = useId();
 
   useEffect(() => {
     if (!items || items.length === 0) return;
@@ -53,9 +54,9 @@ export function InventoryRev() {
       </Typography>
 
       <FormControl fullWidth>
-        <InputLabel id="demo-simple-select-label">Filtrer sur l'age</InputLabel>
+        <InputLabel id={ageFilterForm}>Filtrer sur l'age</InputLabel>
         <Select
-          labelId="demo-simple-select-label"
+          labelId={ageFilterForm}
           value={filterAge}
           label="Filtrer sur l'age"
           onChange={(i) => setFilterAge(i.target.value)}

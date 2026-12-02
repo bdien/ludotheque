@@ -74,6 +74,14 @@ export async function deleteItem(itemId: number) {
   });
 }
 
+// Big Item
+// -------------------
+
+export async function exportBigItems(): Promise<string> {
+  const response = await fetchWithToken(`${SERVER_URL}/bigitems/export`);
+  return response.text();
+}
+
 // Loan
 // -------------------
 

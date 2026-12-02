@@ -22,11 +22,14 @@ import { useGlobalStore } from "../hooks/global_store";
 interface PricingFields {
   regular: number;
   regular_summer: number;
-  big: number;
-  big_associations: number;
   card: number;
   card_value: number;
   yearly: number;
+}
+
+interface PricingBigFields {
+  regular: number;
+  associations: number;
 }
 
 interface ConfigFormValues {
@@ -43,6 +46,7 @@ interface ConfigFormValues {
   summer_mode: boolean;
   planning_url: string;
   pricing: PricingFields;
+  pricing_big: PricingBigFields;
 }
 
 function SectionCard({
@@ -107,11 +111,13 @@ export function Config() {
         pricing: {
           regular: (data.pricing as PricingFields)?.regular ?? 0,
           regular_summer: (data.pricing as PricingFields)?.regular_summer ?? 1,
-          big: (data.pricing as PricingFields)?.big ?? 0,
-          big_associations: (data.pricing as PricingFields)?.big_associations ?? 0,
           card: (data.pricing as PricingFields)?.card ?? 0,
           card_value: (data.pricing as PricingFields)?.card_value ?? 0,
           yearly: (data.pricing as PricingFields)?.yearly ?? 0,
+        },
+        pricing_big: {
+          regular: (data.pricing_big as PricingBigFields)?.regular ?? 0,
+          associations: (data.pricing_big as PricingBigFields)?.associations ?? 0,
         },
       };
       setValues(parsed);
@@ -128,6 +134,12 @@ export function Config() {
 
   function updatePricing<K extends keyof PricingFields>(key: K, value: number) {
     setValues((prev) => (prev ? { ...prev, pricing: { ...prev.pricing, [key]: value } } : prev));
+  }
+
+  function updatePricingBig<K extends keyof PricingBigFields>(key: K, value: number) {
+    setValues((prev) =>
+      prev ? { ...prev, pricing_big: { ...prev.pricing_big, [key]: value } } : prev,
+    );
   }
 
   async function onSubmit() {
@@ -395,8 +407,8 @@ export function Config() {
                   htmlInput: { step: 0.1 },
                   input: { endAdornment: <InputAdornment position="end">€</InputAdornment> },
                 }}
-                value={values.pricing.big}
-                onChange={(e) => updatePricing("big", Number(e.target.value))}
+                value={values.pricing_big.regular}
+                onChange={(e) => updatePricingBig("regular", Number(e.target.value))}
                 fullWidth
               />
             </Grid>
@@ -409,7 +421,8 @@ export function Config() {
                   htmlInput: { step: 0.1 },
                   input: { endAdornment: <InputAdornment position="end">€</InputAdornment> },
                 }}
-                value={values.pricing.big_associations}
+                value={values.pricing_big.associations}
+                onChange={(e) => updatePricingBig("associations", Number(e.target.value))}
                 fullWidth
               />
             </Grid>

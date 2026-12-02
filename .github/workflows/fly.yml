@@ -1,8 +1,9 @@
 name: Fly Deploy
 
 on:
+  workflow_dispatch:
   workflow_run:
-    workflows: ["Lint and Tests"]
+    workflows: [Tests]
     branches: [master]
     types:
       - completed

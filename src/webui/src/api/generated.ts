@@ -9,14 +9,35 @@ export interface UserPreferences {
 export interface BigItemResponse {
   id: number;
   name: string;
+  description?: string | null;
   enabled?: boolean;
   players_min: number | null;
   players_max: number | null;
   created_at: string;
   lastseen?: string | null;
   loanstop?: string | null;
+  content?: string[] | null;
+  pictures?: string[] | null;
   status: "out" | "in";
   return_date?: string | null;
+  notes?: string | null;
+}
+
+export interface BigItem {
+  id: number;
+  name: string;
+  description?: string | null;
+  enabled?: boolean;
+  players_min: number | null;
+  players_max: number | null;
+  created_at: string;
+  lastseen?: string | null;
+  loanstop?: string | null;
+  content?: string[] | null;
+  pictures?: string[] | null;
+  status: "out" | "in";
+  return_date?: string | null;
+  notes?: string | null;
 }
 
 export interface BigLoanResponse {

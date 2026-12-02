@@ -45,11 +45,13 @@ export function SideMenu(props: SideMenuProps) {
             alt="Logo de la ludothèque"
           />
         </ListItem>
+
+        {/* Listes des Jeux */}
         <ListItem
           component={Link}
           to="/items"
           onClick={() => {
-            window.umami?.track("SideBar: Liste des Jeux");
+            window.umami?.track("SideBar: Liste des jeux");
             props.setIsDrawerOpen(false);
           }}
           sx={{ ...styleUrl("/items") }}
@@ -58,6 +60,20 @@ export function SideMenu(props: SideMenuProps) {
             <Icon>list</Icon>
           </ListItemIcon>
           <ListItemText primary="Liste des jeux" />
+        </ListItem>
+        <ListItem
+          component={Link}
+          to="/bigitems"
+          onClick={() => {
+            window.umami?.track("SideBar: Grands jeux");
+            props.setIsDrawerOpen(false);
+          }}
+          sx={{ ...styleUrl("/bigitems") }}
+        >
+          <ListItemIcon sx={{ color: "inherit" }}>
+            <Icon>local_shipping</Icon>
+          </ListItemIcon>
+          <ListItemText primary="Grands jeux" />
         </ListItem>
 
         {account?.rights.includes("loan_create") && (

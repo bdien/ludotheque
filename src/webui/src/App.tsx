@@ -5,9 +5,11 @@ import { Route, Switch } from "wouter";
 import { getAccount, setToken } from "./api/calls";
 import { useInfo } from "./api/hooks";
 import { TopBar } from "./components/topbar";
+import { BigItemList } from "./pages/bigitem_list";
+import { BigItemView } from "./pages/bigitem_view";
 import { ItemEdit } from "./pages/item_edit";
 import { ItemList } from "./pages/item_list";
-import { Item } from "./pages/item_view";
+import { ItemView } from "./pages/item_view";
 import { Ledger } from "./pages/ledger";
 import { Loan } from "./pages/loan";
 import { LoanClose } from "./pages/loan_close";
@@ -154,12 +156,19 @@ function App() {
             </Route>
             <Route path="/items/:id">
               {(params) => {
-                return <Item id={parseInt(params.id, 10)} />;
+                return <ItemView id={parseInt(params.id, 10)} />;
               }}
             </Route>
             <Route path="/items/:id/edit">
               {(params) => {
                 return <ItemEdit id={parseInt(params.id, 10)} />;
+              }}
+            </Route>
+
+            <Route path="/bigitems" component={BigItemList} />
+            <Route path="/bigitems/:id">
+              {(params) => {
+                return <BigItemView id={parseInt(params.id, 10)} />;
               }}
             </Route>
 

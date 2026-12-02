@@ -85,7 +85,6 @@ export function Loan() {
 
     if (item.id === -1) return info.pricing.yearly;
     if (item.id === -2) return info.pricing.card;
-    if (item.big) return info.pricing.big;
     if (info.summer_mode) return info.pricing.regular_summer;
     return info.pricing.regular;
   }

@@ -1,19 +1,27 @@
 import { Box, Typography, useTheme } from "@mui/material";
 import useMediaQuery from "@mui/material/useMediaQuery";
+import type { BigItem } from "../api/generated";
 import type { ItemModel } from "../api/models";
 import { ageColors } from "./age_chip";
 
-export function ItemIdBox({ item }: { item: ItemModel }) {
+export function ItemIdBox({ item }: { item: ItemModel | BigItem }) {
   const theme = useTheme();
-
   const desktop = useMediaQuery(theme.breakpoints.up("sm"));
+
+  var bgcolor = "#cac0aa";
+  var fgcolor = "#000000";
+  if ("age" in item) {
+    bgcolor = ageColors(item.age)[0];
+    fgcolor = ageColors(item.age)[1];
+  }
+
   return (
     <Box
       sx={{
         display: "inline-flex",
         alignItems: "center",
         justifyContent: "center",
-        bgcolor: ageColors(item.age)[0],
+        bgcolor: bgcolor,
         border: "1.5px solid rgba(0,0,0,0.12)",
         borderRadius: "10px",
         px: 0.5,
@@ -28,7 +36,7 @@ export function ItemIdBox({ item }: { item: ItemModel }) {
         sx={{
           fontWeight: 800,
           fontSize: desktop ? "1.1rem" : "0.95rem",
-          color: ageColors(item.age)[1],
+          color: fgcolor,
           lineHeight: 1,
         }}
       >

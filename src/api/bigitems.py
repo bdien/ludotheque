@@ -25,17 +25,25 @@ LUDO_STORAGE = os.getenv("LUDO_STORAGE", "../../storage").removesuffix("/")
 router = APIRouter()
 
 
-class BigItemResponse(pydantic.BaseModel):
+class ApiBigItem(pydantic.BaseModel):
     id: int
     name: str
+    description: str | None = None
     enabled: bool = True
     players_min: int | None
     players_max: int | None
     created_at: dt.date
     lastseen: dt.datetime | None = None
     loanstop: str | None = None
+    content: list[str] | None = None
+    pictures: list[str] | None = None
     status: Literal["out", "in"]
     return_date: dt.datetime | None = None
+    notes: str | None = None
+
+
+class ApiBigItemResponse(ApiBigItem):
+    pass
 
 
 @router.get("/bigitems/export", tags=["bigitems"])
@@ -79,7 +87,7 @@ def export_items(auth: Annotated[AuthUser, Depends(auth_user_required)]):
 def get_item(
     item_id: int,
     auth: Annotated[AuthUser | None, Depends(auth_user)],
-) -> BigItemResponse:
+) -> ApiBigItem:
     "Get the details about a specific big item"
 
     with db:
@@ -91,6 +99,10 @@ def get_item(
                 BigItem.players_min,
                 BigItem.players_max,
                 BigItem.created_at,
+                BigItem.content,
+                BigItem.pictures,
+                BigItem.description,
+                BigItem.notes,
             )
             .where(BigItem.id == item_id)
             .get_or_none()
@@ -106,7 +118,7 @@ def get_item(
             .first()
         )
 
-        ret = BigItemResponse(
+        ret = ApiBigItemResponse(
             status=(last_loan and last_loan.status) or "in",
             **model_to_dict(item, recurse=False),
         )
@@ -114,6 +126,8 @@ def get_item(
             ret.return_date = (
                 last_loan.stop if last_loan and last_loan.status == "out" else None
             )
+        else:
+            ret.notes = None
 
         return ret
 
@@ -123,7 +137,7 @@ def get_items(
     auth: Annotated[AuthUser | None, Depends(auth_user)],
     nb: int = 0,
     q: str | None = None,
-) -> list[BigItemResponse]:
+) -> list[ApiBigItem]:
     "Retrieve all the big items"
 
     loan = BigLoan.alias()
@@ -164,7 +178,7 @@ def get_items(
     query = query.order_by(BigItem.id.asc())
 
     with db:
-        return [BigItemResponse(**item) for item in query.dicts().iterator()]
+        return [ApiBigItem(**item) for item in query.dicts().iterator()]
 
 
 @router.get(

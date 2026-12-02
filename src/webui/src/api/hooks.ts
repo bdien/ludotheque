@@ -1,7 +1,7 @@
 import useSWR from "swr";
 import useSWRImmutable from "swr/immutable";
 import { fetcher, SERVER_URL } from "./calls";
-import type { UserPreferences } from "./generated";
+import type { BigItem, UserPreferences } from "./generated";
 import type {
   APILoan,
   APILoanWithUser,
@@ -118,6 +118,47 @@ export function useItemsLessLoaned() {
 
   return {
     items: data,
+    isLoading,
+    error,
+    mutate,
+  };
+}
+
+// Big Item
+
+export function useBigItem(id?: number | undefined) {
+  const url = `${SERVER_URL}/bigitems/${id || 0}`;
+
+  const { data, error, isLoading, mutate } = useSWR<BigItem>(url, fetcher, {
+    dedupingInterval: 30000,
+  });
+
+  return {
+    item: data,
+    isLoading,
+    error,
+    mutate,
+  };
+}
+
+interface useBigItemsProps {
+  q?: string;
+  nb?: number;
+}
+
+export function useBigItems(props?: useBigItemsProps) {
+  let qs = "?";
+  if (props?.q) qs += `q=${props.q}&`;
+  if (props?.nb) qs += `nb=${props.nb}&`;
+
+  const { data, error, isLoading, mutate } = useSWR<BigItem[]>(
+    `${SERVER_URL}/bigitems${qs}`,
+    fetcher,
+    { dedupingInterval: 60000 },
+  );
+
+  return {
+    items: new Map(data ? data.map((i) => [i.id, i]) : null),
     isLoading,
     error,
     mutate,

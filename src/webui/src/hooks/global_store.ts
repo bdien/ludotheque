@@ -33,6 +33,13 @@ export const useGlobalStore = create<GlobalStore>((set) => ({
       card: 0,
       card_value: 0,
     },
+    pricing_big: {
+      regular: 0,
+      associations: 0,
+      deposit_single: 0,
+      deposit_base: 0,
+      deposit_per_game: 0,
+    },
     loan: {
       maxitems: 0,
       weeks: 0,

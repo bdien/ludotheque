@@ -1,4 +1,4 @@
-name: Lint and Tests
+name: Tests
 
 on: [push]
 
@@ -17,16 +17,13 @@ jobs:
         run: uv run ruff check .
       - name: Run Python tests
         run: uv run pytest
-      - uses: pnpm/action-setup@v4
+      - uses: pnpm/setup@v3
         with:
           version: 11
-      - uses: actions/setup-node@v6
-        with:
-          node-version: 24
-          cache: pnpm
+          runtime: node@26
+          working-directory: src/webui
+          cache: true
           cache-dependency-path: src/webui/pnpm-lock.yaml
-      - name: Install WebUI dependencies
-        run: pnpm install --dir src/webui --frozen-lockfile
       - name: Check generated API types
         run: uv run task api-types-check
       - name: Check WebUI types

@@ -256,7 +256,7 @@ function QuickStat({ icon, value, label }: { icon: string; value: string; label:
 /* ════════════════════════════════════════════════════════════════
    Main component
    ════════════════════════════════════════════════════════════ */
-export function Item(props: ItemProps) {
+export function ItemView(props: ItemProps) {
   const theme = useTheme();
   const desktop = useMediaQuery(theme.breakpoints.up("sm"));
   const { account } = useGlobalStore();

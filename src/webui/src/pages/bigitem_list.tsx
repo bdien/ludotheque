@@ -1,0 +1,243 @@
+import { Alert, ListItemIcon, ListItemText, Menu, MenuList, Stack } from "@mui/material";
+import Box from "@mui/material/Box";
+import Icon from "@mui/material/Icon";
+import IconButton from "@mui/material/IconButton";
+import MenuItem from "@mui/material/MenuItem";
+import Paper from "@mui/material/Paper";
+import Table from "@mui/material/Table";
+import TableBody from "@mui/material/TableBody";
+import TableCell from "@mui/material/TableCell";
+import TableContainer from "@mui/material/TableContainer";
+import TableRow from "@mui/material/TableRow";
+import TextField from "@mui/material/TextField";
+import Tooltip from "@mui/material/Tooltip";
+import { differenceInDays } from "date-fns";
+import { forwardRef, useState } from "react";
+import { type TableComponents, TableVirtuoso } from "react-virtuoso";
+import { Link } from "wouter";
+import { exportBigItems } from "../api/calls";
+import type { BigItem } from "../api/generated";
+import { useBigItems } from "../api/hooks";
+import type { Info } from "../api/models";
+import { useGlobalStore } from "../hooks/global_store";
+import useSessionStorage from "../hooks/useSessionStorage";
+
+function exportCSV() {
+  exportBigItems().then((txt) => {
+    const file = new File(`\ufeff${txt}`.split("\n"), "jeux.csv", {
+      type: "text/csv",
+    });
+    const link = document.createElement("a");
+    const url = URL.createObjectURL(file);
+
+    link.href = url;
+    link.download = file.name;
+    document.body.appendChild(link);
+    link.click();
+
+    document.body.removeChild(link);
+    window.URL.revokeObjectURL(url);
+  });
+}
+
+function nameDisplay(item: BigItem, info: Info) {
+  return (
+    <Link href={`/bigitems/${item.id}`} style={{ textDecoration: "none" }}>
+      <Stack
+        direction="row"
+        spacing={0.5}
+        sx={{
+          alignItems: "center",
+          color: "primary.main",
+          fontSize: 14,
+          fontWeight: "500",
+        }}
+      >
+        <Box sx={{ textDecoration: item.enabled ? "" : "line-through" }}>{item.name}</Box>
+
+        {item.status === "out" && (
+          <Icon aria-label="Emprunté" fontSize="small">
+            logout
+          </Icon>
+        )}
+        {!item.enabled && (
+          <Icon aria-label="Indisponible" fontSize="small" color="warning">
+            construction
+          </Icon>
+        )}
+        {differenceInDays(new Date(), item.created_at) <= info.item_new * 7 && (
+          <span
+            style={{
+              padding: "0.2em 4px",
+              fontSize: "0.75em",
+              fontWeight: "400",
+              borderRadius: "6px",
+              backgroundColor: "hsl(50, 100%, 70%)",
+              border: "1px solid #DDDDDD",
+            }}
+          >
+            New
+          </span>
+        )}
+      </Stack>
+    </Link>
+  );
+}
+
+function playerDisplay(item: BigItem) {
+  const txt = item.players_min;
+  if (item.players_min === item.players_max) return <>{txt}</>;
+  if (item.players_max === 99) return <>{txt}+</>;
+  return (
+    <>
+      {item.players_min} - {item.players_max}
+    </>
+  );
+}
+
+const TableComps: TableComponents<BigItem> = {
+  Scroller: forwardRef((props, ref) => <TableContainer component={Paper} {...props} ref={ref} />),
+  Table: (props) => <Table {...props} size="small" style={{ borderCollapse: "separate" }} />,
+  TableRow: TableRow,
+  TableBody: forwardRef<HTMLTableSectionElement>((props, ref) => (
+    <TableBody {...props} ref={ref} />
+  )),
+};
+
+interface ItemListFilters {
+  text: string;
+  disabled: boolean;
+}
+
+export function BigItemList() {
+  const { account, info } = useGlobalStore();
+  const { items } = useBigItems();
+  const [filter, setFilter] = useSessionStorage<ItemListFilters>("itemSearchFilters", {
+    text: "",
+    disabled: true,
+  });
+
+  // Filter menu
+  const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
+  const filterMenuOpened = Boolean(anchorEl);
+  const filterMenuOpen = (event: React.MouseEvent<HTMLButtonElement>) => {
+    setAnchorEl(event.currentTarget);
+  };
+  const filterMenuClose = () => {
+    setAnchorEl(null);
+  };
+
+  if (!items) return <div>Aucun jeu</div>;
+
+  // Filtering
+  let displayed = Array.from(items.values());
+  if (filter.text) {
+    const lw_filter = filter.text.toLowerCase();
+    displayed = displayed.filter(
+      (i) => i.name.toLowerCase().includes(lw_filter) || i.id.toString().includes(lw_filter),
+    );
+  }
+  if (filter.disabled) {
+    displayed = displayed.filter((i) => i.enabled);
+  }
+  displayed.sort((a, b) => (b.id > a.id ? 1 : -1));
+
+  return (
+    <>
+      <Alert severity="info" variant="outlined" sx={{ my: 2 }}>
+        Ces grands jeux sont gérés et stockés séparément. Merci de nous contacter pour organiser
+        leur prêt.
+      </Alert>
+
+      <Box
+        sx={{
+          mb: 1,
+          display: "flex",
+          alignItems: "flex-start",
+        }}
+      >
+        <TextField
+          size="small"
+          label="Recherche"
+          type="search"
+          defaultValue={filter.text}
+          onChange={(event: React.ChangeEvent<HTMLInputElement>) => {
+            setFilter({ ...filter, text: event.target.value });
+          }}
+          sx={{ flexGrow: 1, backgroundColor: "white", maxWidth: "500px" }}
+        />
+
+        {/* Push to the right */}
+        <Box sx={{ flexGrow: 1, display: { xs: "none", sm: "block" } }} />
+
+        {/* Filter Menu */}
+        <IconButton color="primary" onClick={filterMenuOpen}>
+          <Icon>filter_alt</Icon>
+        </IconButton>
+        <Menu anchorEl={anchorEl} open={filterMenuOpened} onClose={filterMenuClose}>
+          <MenuList dense>
+            <MenuItem
+              onClick={() => {
+                setFilter({ ...filter, disabled: !filter.disabled });
+              }}
+              key="filter_disabled"
+            >
+              <ListItemIcon>
+                <Icon>{!filter.disabled ? "check" : ""}</Icon>
+              </ListItemIcon>
+              <ListItemText>Afficher indisponibles</ListItemText>
+            </MenuItem>
+          </MenuList>
+        </Menu>
+
+        {/* Export CSV */}
+        {account?.rights.includes("item_manage") && (
+          <Tooltip title="Exporter en CSV" sx={{ display: { xs: "none", sm: "block" } }}>
+            <IconButton color="primary" onClick={exportCSV}>
+              <Icon>file_download</Icon>
+            </IconButton>
+          </Tooltip>
+        )}
+      </Box>
+
+      <TableVirtuoso
+        data={displayed}
+        components={TableComps}
+        initialTopMostItemIndex={parseInt(sessionStorage.getItem("itemSearchIndex") ?? "0", 10)}
+        rangeChanged={(range) => {
+          sessionStorage.setItem("itemSearchIndex", range.startIndex.toString());
+        }}
+        fixedHeaderContent={() => (
+          <TableRow sx={{ background: "#F9FBFC" }}>
+            <TableCell sx={{ textAlign: "right", color: "#6B7582" }}>#</TableCell>
+            <TableCell sx={{ p: 0.5, color: "#6B7582" }}>Nom</TableCell>
+            <TableCell
+              sx={{
+                width: "clamp(40px, 8vw, 240px)",
+                textAlign: "center",
+                color: "#6B7582",
+              }}
+            >
+              <Icon>people_alt</Icon>
+            </TableCell>
+          </TableRow>
+        )}
+        itemContent={(_index, row) => (
+          <>
+            <TableCell
+              sx={{
+                width: "clamp(56px, 10vw, 90px)",
+                py: 1.2,
+                textAlign: "right",
+              }}
+            >
+              {row.id}
+            </TableCell>
+            <TableCell sx={{ p: 0 }}>{nameDisplay(row, info)}</TableCell>
+            <TableCell sx={{ p: 0, textAlign: "center" }}>{playerDisplay(row)}</TableCell>
+          </>
+        )}
+      />
+    </>
+  );
+}

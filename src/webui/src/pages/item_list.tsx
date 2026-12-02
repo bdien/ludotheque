@@ -65,11 +65,6 @@ function nameDisplay(item: ItemListEntry, info: Info) {
             logout
           </Icon>
         )}
-        {item.big && (
-          <Icon aria-label="Surdimensionné" fontSize="small">
-            inventory
-          </Icon>
-        )}
         {item.outside && (
           <Icon aria-label="Jeu d'Extérieur" fontSize="small">
             park
@@ -123,7 +118,6 @@ interface ItemListFilters {
   text: string;
   age: boolean[];
   outside: boolean;
-  big: boolean;
   regular: boolean;
   disabled: boolean;
 }
@@ -135,7 +129,6 @@ export function ItemList() {
     text: "",
     age: [false, false, false, false, false, false],
     outside: false,
-    big: false,
     regular: false,
     disabled: true,
   });
@@ -161,10 +154,7 @@ export function ItemList() {
     );
   }
   if (filter.regular) {
-    displayed = displayed.filter((i) => i.big || i.outside);
-  }
-  if (filter.big) {
-    displayed = displayed.filter((i) => !i.big);
+    displayed = displayed.filter((i) => i.outside);
   }
   if (filter.outside) {
     displayed = displayed.filter((i) => !i.outside);
@@ -216,17 +206,6 @@ export function ItemList() {
                 <Icon>{!filter.regular ? "checked" : ""}</Icon>
               </ListItemIcon>
               Jeux de société
-            </MenuItem>
-            <MenuItem
-              onClick={() => {
-                setFilter({ ...filter, big: !filter.big });
-              }}
-              key="filter_big"
-            >
-              <ListItemIcon>
-                <Icon>{!filter.big ? "checked" : ""}</Icon>
-              </ListItemIcon>
-              Jeux surdimensionnés
             </MenuItem>
             <MenuItem
               onClick={() => {

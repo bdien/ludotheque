@@ -70,7 +70,6 @@ interface FormValues {
   categories: number[];
   age: number;
   gametime: number;
-  big: boolean;
   outside: boolean;
   disabled: boolean;
   content: string;
@@ -109,7 +108,6 @@ export function ItemEdit(props: ItemEditProps) {
     else item.categories = (data.categories as string).split(",").map((i) => parseInt(i, 10));
     item.age = data.age;
     item.gametime = data.gametime;
-    item.big = data.big;
     item.outside = data.outside;
     item.enabled = !data.disabled;
     item.notes = data.notes.trim();
@@ -484,11 +482,6 @@ export function ItemEdit(props: ItemEditProps) {
                   <FormControlLabel
                     control={<Checkbox defaultChecked={item.outside} {...register("outside")} />}
                     label="Jeu d'extérieur"
-                  />
-                  <br />
-                  <FormControlLabel
-                    control={<Checkbox defaultChecked={item.big} {...register("big")} />}
-                    label="Jeu surdimensionné"
                   />
                 </TableCell>
               </TableRow>
