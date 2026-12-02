@@ -290,7 +290,7 @@ def get_user_history(
 
     query = (
         Loan.select(Loan.id, Loan.start, Loan.stop, Loan.item, Item.name)
-        .where(Loan.user.id == user_id, Loan.status == "in")
+        .where(Loan.user_id == user_id, Loan.status == "in")  # ty: ignore[missing-attribute]
         .join(Item)
         .order_by(Loan.stop.desc())
     )
