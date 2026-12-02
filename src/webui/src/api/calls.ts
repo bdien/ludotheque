@@ -1,3 +1,4 @@
+import type { UserPreferences } from "./generated";
 import type { Account, ApiError, EMail, ItemModel, LoanCreateResult, User } from "./models";
 export const SERVER_URL = "/api";
 
@@ -159,19 +160,13 @@ export async function emailUser(userId: number, send = false): Promise<EMail> {
   return response.json();
 }
 
-export async function fetchPreferences(): Promise<{
-  newsletter_optin: boolean;
-  email_optin: boolean;
-}> {
+export async function fetchPreferences(): Promise<UserPreferences> {
   const response = await fetchWithToken(`${SERVER_URL}/users/me/preferences`);
   if (!response.ok) throw new Error(await response.text(), { cause: response.status });
   return response.json();
 }
 
-export async function updatePreferences(obj: {
-  newsletter_optin?: boolean;
-  email_optin?: boolean;
-}): Promise<{ newsletter_optin: boolean; email_optin: boolean }> {
+export async function updatePreferences(obj: Partial<UserPreferences>): Promise<UserPreferences> {
   const response = await fetchWithToken(`${SERVER_URL}/users/me/preferences`, {
     method: "PATCH",
     body: JSON.stringify(obj),

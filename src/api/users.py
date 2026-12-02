@@ -11,6 +11,7 @@ import jinja2
 import peewee
 from fastapi import APIRouter, Depends, HTTPException, Request, Response
 from playhouse.shortcuts import model_to_dict
+from pydantic import BaseModel
 
 import api
 from api.models import APILoan, APISendMailResult, APIUser
@@ -26,6 +27,11 @@ from api.system import (
 )
 
 router = APIRouter()
+
+
+class UserPreferences(BaseModel):
+    newsletter_optin: bool
+    email_optin: bool
 
 
 @router.post("/users", tags=["users"])
@@ -168,21 +174,23 @@ def get_myself(auth: Annotated[AuthUser | None, Depends(auth_user)]):
 
 
 @router.get("/users/me/preferences", tags=["user"])
-def get_preferences(auth: Annotated[AuthUser, Depends(auth_user_required)]):
+def get_preferences(
+    auth: Annotated[AuthUser, Depends(auth_user_required)],
+) -> UserPreferences:
     with db:
         user = User.get_or_none(User.id == auth.id)
         if not user:
             raise HTTPException(404)
-        return {
-            "newsletter_optin": bool(user.newsletter_optin),
-            "email_optin": bool(user.email_optin),
-        }
+        return UserPreferences(
+            newsletter_optin=bool(user.newsletter_optin),
+            email_optin=bool(user.email_optin),
+        )
 
 
 @router.patch("/users/me/preferences", tags=["user"])
 async def patch_preferences(
     request: Request, auth: Annotated[AuthUser, Depends(auth_user_required)]
-):
+) -> UserPreferences:
     body = await request.json()
     updates: dict = {}
     for key in ("newsletter_optin", "email_optin"):
@@ -196,10 +204,10 @@ async def patch_preferences(
     with db:
         User.update(**updates).where(User.id == auth.id).execute()
         user = User.get_by_id(auth.id)
-        return {
-            "newsletter_optin": bool(user.newsletter_optin),
-            "email_optin": bool(user.email_optin),
-        }
+        return UserPreferences(
+            newsletter_optin=bool(user.newsletter_optin),
+            email_optin=bool(user.email_optin),
+        )
 
 
 @router.get("/users/search", tags=["users"])

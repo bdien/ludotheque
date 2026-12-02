@@ -13,7 +13,7 @@ from api.system import AuthUser, auth_user_required
 router = APIRouter()
 
 
-class BigloanCreation(pydantic.BaseModel):
+class BigLoanCreation(pydantic.BaseModel):
     simulation: bool = False
     user_id: int | None = None
     user_name: str | None = None
@@ -46,11 +46,11 @@ class BigloanCreation(pydantic.BaseModel):
         return self
 
 
-class BigloanStartClose(pydantic.BaseModel):
+class BigLoanStartClose(pydantic.BaseModel):
     comments: str | None = None
 
 
-class BigloanAnswer(pydantic.BaseModel):
+class BigLoanResponse(pydantic.BaseModel):
     id: int
     user_id: int | None = None
     name: str
@@ -189,7 +189,7 @@ def __items_of(bigloan_id: int) -> list[int]:
 def get_bigloans(
     auth: Annotated[AuthUser, Depends(auth_user_required)], status: str | None = None
 ):
-    "List big loans (newest first, optional status filter)"
+    "List big loans (newest first)"
     auth.check_right("loan_manage")
     with db:
         query = BigLoan.select().order_by(BigLoan.start.desc())
@@ -377,8 +377,8 @@ async def update_bigloan(
 async def start_bigloan(
     auth: Annotated[AuthUser, Depends(auth_user_required)],
     bigloan_id: int,
-    body: BigloanStartClose | None = None,
-) -> BigloanAnswer:
+    body: BigLoanStartClose | None = None,
+) -> BigLoanResponse:
     auth.check_right("loan_manage")
 
     with db:
@@ -402,7 +402,7 @@ async def start_bigloan(
             bigloan.comments = body.comments
         bigloan.save()
 
-        return BigloanAnswer(
+        return BigLoanResponse(
             items=__items_of(bigloan_id),
             **model_to_dict(bigloan, recurse=False),
         )
@@ -412,7 +412,7 @@ async def start_bigloan(
 async def close_bigloan(
     auth: Annotated[AuthUser, Depends(auth_user_required)],
     bigloan_id: int,
-    body: BigloanStartClose | None = None,
+    body: BigLoanStartClose | None = None,
 ):
     auth.check_right("loan_manage")
 
@@ -435,7 +435,7 @@ async def close_bigloan(
             bigloan.comments = body.comments
         bigloan.save()
 
-        return BigloanAnswer(
+        return BigLoanResponse(
             items=__items_of(bigloan_id),
             **model_to_dict(bigloan, recurse=False),
         )
@@ -459,8 +459,8 @@ def delete_bigloan(
 
 @router.post("/bigloans", tags=["bigloans"])
 async def create_bigloan(
-    auth: Annotated[AuthUser, Depends(auth_user_required)], body: BigloanCreation
-) -> BigloanAnswer:
+    auth: Annotated[AuthUser, Depends(auth_user_required)], body: BigLoanCreation
+) -> BigLoanResponse:
     "Create a big loan (or simulate it, without writing in the DB)"
     auth.check_right("loan_manage")
 
@@ -486,7 +486,7 @@ async def create_bigloan(
             is_asso = (user.role == "association") or bool(body.is_association)
             cost = _calculate_cost(is_asso, len(items))
 
-        obj = BigloanAnswer(
+        obj = BigLoanResponse(
             id=0,
             user_id=user.id if user else None,
             name=body.user_name or "Inconnu",

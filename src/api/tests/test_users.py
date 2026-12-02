@@ -15,6 +15,62 @@ client = TestClient(app)
 app.dependency_overrides[auth_user] = fake_auth_user
 
 
+def test_get_preferences():
+    response = client.get("/users/me/preferences", headers=AUTH_USER)
+    assert response.status_code == 200
+    assert response.json() == {"newsletter_optin": True, "email_optin": True}
+
+
+@pytest.mark.parametrize("key", ("newsletter_optin", "email_optin"))
+def test_patch_preferences(key):
+    expected = {"newsletter_optin": True, "email_optin": True, key: False}
+    response = client.patch(
+        "/users/me/preferences", json={key: False}, headers=AUTH_USER
+    )
+    assert response.status_code == 200
+    assert response.json() == expected
+    assert client.get("/users/me/preferences", headers=AUTH_USER).json() == expected
+
+    with db:
+        user = User.get_by_id(8)
+        assert not getattr(user, key)
+
+
+def test_patch_both_preferences():
+    preferences = {"newsletter_optin": False, "email_optin": False}
+    response = client.patch(
+        "/users/me/preferences", json=preferences, headers=AUTH_USER
+    )
+    assert response.status_code == 200
+    assert response.json() == preferences
+
+
+@pytest.mark.parametrize("key", ("newsletter_optin", "email_optin"))
+@pytest.mark.parametrize("value", (0, 1, "false", None))
+def test_patch_preferences_requires_boolean(key, value):
+    response = client.patch(
+        "/users/me/preferences", json={key: value}, headers=AUTH_USER
+    )
+    assert response.status_code == 400
+    assert client.get("/users/me/preferences", headers=AUTH_USER).json() == {
+        "newsletter_optin": True,
+        "email_optin": True,
+    }
+
+
+@pytest.mark.parametrize("body", ({}, {"unknown": False}))
+def test_patch_preferences_requires_update(body):
+    response = client.patch("/users/me/preferences", json=body, headers=AUTH_USER)
+    assert response.status_code == 400
+    assert response.json() == {"detail": "Nothing to update"}
+
+
+@pytest.mark.parametrize("method", ("GET", "PATCH"))
+def test_preferences_requires_authentication(method):
+    response = client.request(method, "/users/me/preferences")
+    assert response.status_code == 401
+
+
 def test_create_user():
     response = client.post(
         "/users",

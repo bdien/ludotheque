@@ -56,11 +56,13 @@ baseline = "ty-baseline.json"
 exclude = [ "src/api/tests" ]
 
 [tool.taskipy.tasks]
-build = "cd src/webui && pnpm run build"
+api-types = "pnpm --dir src/webui run api-types"
+api-types-check = "pnpm --dir src/webui run api-types:check"
+build = "pnpm --dir src/webui run build"
 api = "cd src/api && uvicorn main:app --root-path /api --reload"
 api_prod = "cd src/api && uvicorn main:app --root-path /api --uds /tmp/uvicorn.sock"
-webui = "cd src/webui && pnpm run dev --host 0.0.0.0"
-weblint = "cd src/webui && pnpm run lint"
+webui = "pnpm --dir src/webui run dev --host 0.0.0.0"
+weblint = "pnpm --dir src/webui run lint"
 restore = "rm -rf storage/img storage/thumb storage/ludotheque.db; curl -H \"Authorization: Bearer $LUDOTHEQUE_APIKEY\" -s https://ludotheque.fly.dev/api/backup | tar x"
 
 [dependency-groups]

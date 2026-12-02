@@ -1,20 +1,6 @@
 {
   "version": 0,
   "files": {
-    "src/api/bigitems.py": [
-      {
-        "rule": "missing-attribute",
-        "startColumn": 30,
-        "endColumn": 43,
-        "lineCount": 1
-      },
-      {
-        "rule": "missing-attribute",
-        "startColumn": 42,
-        "endColumn": 55,
-        "lineCount": 1
-      }
-    ],
     "src/api/bigloans.py": [
       {
         "rule": "not-subscriptable",
@@ -32,12 +18,6 @@
       }
     ],
     "src/api/items.py": [
-      {
-        "rule": "invalid-assignment",
-        "startColumn": 32,
-        "endColumn": 97,
-        "lineCount": 1
-      },
       {
         "rule": "missing-attribute",
         "startColumn": 8,

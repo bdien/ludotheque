@@ -1,6 +1,7 @@
 import useSWR from "swr";
 import useSWRImmutable from "swr/immutable";
 import { fetcher, SERVER_URL } from "./calls";
+import type { UserPreferences } from "./generated";
 import type {
   APILoan,
   APILoanWithUser,
@@ -254,13 +255,8 @@ export function useConfig() {
   };
 }
 
-export interface Preferences {
-  newsletter_optin: boolean;
-  email_optin: boolean;
-}
-
 export function usePreferences() {
-  const { data, error, isLoading, mutate } = useSWR<Preferences>(
+  const { data, error, isLoading, mutate } = useSWR<UserPreferences>(
     `${SERVER_URL}/users/me/preferences`,
     fetcher,
     { dedupingInterval: 60000 },

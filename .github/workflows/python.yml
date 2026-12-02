@@ -17,3 +17,17 @@ jobs:
         run: uv run ruff check .
       - name: Run Python tests
         run: uv run pytest
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: pnpm
+          cache-dependency-path: src/webui/pnpm-lock.yaml
+      - name: Install WebUI dependencies
+        run: pnpm install --dir src/webui --frozen-lockfile
+      - name: Check generated API types
+        run: uv run task api-types-check
+      - name: Check WebUI types
+        run: pnpm --dir src/webui exec tsc --noEmit

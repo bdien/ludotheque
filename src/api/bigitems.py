@@ -38,9 +38,9 @@ class BigItemResponse(pydantic.BaseModel):
     return_date: dt.datetime | None = None
 
 
-@router.get("/bigitems/export", tags=["items"])
+@router.get("/bigitems/export", tags=["bigitems"])
 def export_items(auth: Annotated[AuthUser, Depends(auth_user_required)]):
-    "Export CSV"
+    "Export all big items as a CSV"
 
     auth.check_right("item_manage")
 
@@ -75,14 +75,26 @@ def export_items(auth: Annotated[AuthUser, Depends(auth_user_required)]):
         return Response(f.getvalue(), media_type="text/csv")
 
 
-@router.get("/bigitems/{item_id}", tags=["item"], response_model_exclude_none=True)
+@router.get("/bigitems/{item_id}", tags=["bigitems"], response_model_exclude_none=True)
 def get_item(
     item_id: int,
     auth: Annotated[AuthUser | None, Depends(auth_user)],
 ) -> BigItemResponse:
+    "Get the details about a specific big item"
 
     with db:
-        item = BigItem.get_or_none(BigItem.id == item_id)
+        item = (
+            BigItem.select(
+                BigItem.id,
+                BigItem.name,
+                BigItem.enabled,
+                BigItem.players_min,
+                BigItem.players_max,
+                BigItem.created_at,
+            )
+            .where(BigItem.id == item_id)
+            .get_or_none()
+        )
         if not item:
             raise HTTPException(404)
 
@@ -106,12 +118,13 @@ def get_item(
         return ret
 
 
-@router.get("/bigitems", tags=["items"], response_model_exclude_none=True)
+@router.get("/bigitems", tags=["bigitems"], response_model_exclude_none=True)
 def get_items(
     auth: Annotated[AuthUser | None, Depends(auth_user)],
     nb: int = 0,
     q: str | None = None,
 ) -> list[BigItemResponse]:
+    "Retrieve all the big items"
 
     loan = BigLoan.alias()
     last_loan_id = (
@@ -154,9 +167,12 @@ def get_items(
         return [BigItemResponse(**item) for item in query.dicts().iterator()]
 
 
-@router.get("/bigitems/{item_id}/opengraph", tags=["item"], response_class=HTMLResponse)
+@router.get(
+    "/bigitems/{item_id}/opengraph", tags=["bigitems"], response_class=HTMLResponse
+)
 def get_item_opengraph(item_id: int):
     "Render a public opengraph preview for bots"
+
     with db:
         item = BigItem.get_or_none(BigItem.id == item_id)
         if not item:
@@ -164,11 +180,12 @@ def get_item_opengraph(item_id: int):
         return generate_opengraph(item)
 
 
-@router.delete("/bigitems/{item_id}", tags=["item"])
+@router.delete("/bigitems/{item_id}", tags=["bigitems"])
 async def delete_item(
     item_id: int, auth: Annotated[AuthUser, Depends(auth_user_required)]
 ) -> str:
-    "Delete an item"
+    "Delete a big item"
+
     auth.check_right("item_delete")
     with db:
         item = BigItem.get_or_none(BigItem.id == item_id)
