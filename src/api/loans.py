@@ -4,12 +4,27 @@ from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, Request
 from playhouse.shortcuts import model_to_dict
+from pydantic import BaseModel
 
 import api
 from api.pwmodels import Item, ItemExtension, Ledger, Loan, User, db
 from api.system import AuthUser, auth_user_required, get_next_saturday, is_holiday
 
 router = APIRouter()
+
+
+class ApiLoan(BaseModel):
+    id: int
+    item: int
+    name: str | None = None
+    start: datetime.date
+    stop: datetime.date
+    status: str | None = None
+    extended: int | None = None
+
+
+class ApiLoanWithUser(ApiLoan):
+    user: int
 
 
 @router.get("/loans", tags=["loans"])

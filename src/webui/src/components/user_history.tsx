@@ -1,8 +1,8 @@
 import { Icon, TextField, Typography } from "@mui/material";
 import Box from "@mui/material/Box";
 import { useState } from "react";
+import type { Loan } from "../api/generated";
 import { useUserHistory } from "../api/hooks";
-import type { APILoan } from "../api/models";
 import { Loading } from "../components/loading";
 import { MiniItemHistory } from "../components/mini_item_history";
 
@@ -10,7 +10,7 @@ interface UserHistoryProps {
   id: number;
 }
 
-function categorize(loan: APILoan): string {
+function categorize(loan: Loan): string {
   return new Date(loan.start).toLocaleDateString(undefined, {
     year: "numeric",
     month: "long",
@@ -84,7 +84,7 @@ export function UserHistory(props: UserHistoryProps) {
               pt: 1,
             }}
           >
-            {grouped.get(startdate).map((obj: APILoan) => (
+            {grouped.get(startdate).map((obj: Loan) => (
               <MiniItemHistory key={obj.id} loan={obj} />
             ))}
           </Box>

@@ -40,6 +40,16 @@ export interface BigItem {
   notes?: string | null;
 }
 
+export interface Loan {
+  id: number;
+  item: number;
+  name?: string | null;
+  start: string;
+  stop: string;
+  status?: string | null;
+  extended?: number | null;
+}
+
 export interface BigLoanResponse {
   id: number;
   user_id?: number | null;

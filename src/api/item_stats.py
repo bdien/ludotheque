@@ -100,7 +100,7 @@ def update_olditems(nb: int):
         myludo = MyLudo()
 
         for link in old_links:
-            log_event(None, f"Automatic refresh of item '{link.item_id}")
+            log_event(None, f"Automatic refresh of item '{link.item_id}")  # ty: ignore[missing-attribute]
             if link.name == "bgg":
                 _update_item_bgg(bgg, link)
             elif link.name == "myludo":

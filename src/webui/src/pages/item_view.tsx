@@ -28,8 +28,9 @@ import { fr } from "date-fns/locale";
 import { Fragment, useEffect, useRef, useState } from "react";
 import ReactMarkdown from "react-markdown";
 import { navigate } from "wouter/use-browser-location";
+import type { Loan } from "../api/generated";
 import { useCategories, useItem } from "../api/hooks";
-import type { APILoan, ItemLinkModel, ItemModel } from "../api/models";
+import type { ItemLinkModel, ItemModel } from "../api/models";
 import EmblaCarousel from "../components/EmblaCarousel";
 import { ItemIdBox } from "../components/itemIdBox";
 import { ShortUser } from "../components/short_user";
@@ -74,7 +75,7 @@ function formatRelativeTime(date: Date | string | number) {
   });
 }
 
-function loan_time(i: APILoan) {
+function loan_time(i: Loan) {
   if (i.status === "in") return differenceInDays(i.stop, i.start);
   return differenceInDays(new Date(), i.start);
 }

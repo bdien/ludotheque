@@ -4,13 +4,13 @@ import Box from "@mui/material/Box";
 import { useState } from "react";
 import { mutate } from "swr";
 import { closeLoan, extendLoan } from "../api/calls";
-import type { APILoan } from "../api/models";
+import type { Loan } from "../api/generated";
 import { useGlobalStore } from "../hooks/global_store";
 import { MiniItem } from "./mini_item";
 
 interface UserLoansProps {
   userId: number;
-  loans: APILoan[];
+  loans: Loan[];
   buttons: boolean;
 }
 

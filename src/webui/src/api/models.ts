@@ -1,3 +1,5 @@
+import type { Loan } from "./generated";
+
 export interface Info {
   nbitems: number;
   domain: string;
@@ -48,7 +50,7 @@ export interface User {
   calendar_token?: string;
   created_at?: string;
   last_warning?: string;
-  loans?: APILoan[];
+  loans?: Loan[];
 
   oldest_loan?: string;
   nbloans?: number;
@@ -99,7 +101,7 @@ export interface ItemModel {
   loanstop?: string;
   status?: string;
   return?: string;
-  loans?: APILoan[];
+  loans?: APILoanWithUser[];
   bases?: ItemBaseLink[];
   extensions?: ItemBaseLink[];
   is_extension?: boolean;
@@ -113,18 +115,7 @@ export interface APIUserHistoryItem {
   name: string;
 }
 
-export interface APILoan {
-  id: number;
-  item: number;
-  name?: string;
-  start: string;
-  stop: string;
-  status?: string;
-  extended?: number;
-  user?: number;
-}
-
-export interface APILoanWithUser extends APILoan {
+export interface APILoanWithUser extends Loan {
   user: number;
 }
 
@@ -143,7 +134,7 @@ export interface LoanCreateResult {
     real: number;
   };
   new_credit: number;
-  loans: APILoan[];
+  loans: Loan[];
 }
 
 export interface ApiError {

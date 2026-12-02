@@ -1,9 +1,8 @@
 import useSWR from "swr";
 import useSWRImmutable from "swr/immutable";
 import { fetcher, SERVER_URL } from "./calls";
-import type { BigItem, UserPreferences } from "./generated";
+import type { BigItem, Loan, UserPreferences } from "./generated";
 import type {
-  APILoan,
   APILoanWithUser,
   Info,
   ItemListEntry,
@@ -200,7 +199,7 @@ export function useUser(id?: number) {
 }
 
 export function useUserHistory(id?: number) {
-  const { data, error, isLoading, mutate } = useSWR<APILoan[]>(
+  const { data, error, isLoading, mutate } = useSWR<Loan[]>(
     `${SERVER_URL}/users/${id}/history`,
     fetcher,
     {
@@ -257,9 +256,13 @@ export function useLoans() {
 }
 
 export function useLoan(id: number) {
-  const { data, error, isLoading, mutate } = useSWR<APILoan>(`${SERVER_URL}/loans/${id}`, fetcher, {
-    revalidateOnFocus: false,
-  });
+  const { data, error, isLoading, mutate } = useSWR<APILoanWithUser>(
+    `${SERVER_URL}/loans/${id}`,
+    fetcher,
+    {
+      revalidateOnFocus: false,
+    },
+  );
 
   return {
     loan: data,

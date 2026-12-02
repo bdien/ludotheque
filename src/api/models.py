@@ -3,6 +3,8 @@ from typing import Annotated
 
 from pydantic import BaseModel, ConfigDict, Field
 
+from api.loans import ApiLoan
+
 
 class APIUserHistoryItem(BaseModel):
     id: int
@@ -10,20 +12,6 @@ class APIUserHistoryItem(BaseModel):
     name: str
     start: datetime.date
     stop: datetime.date
-
-
-class APILoan(BaseModel):
-    id: int
-    item: int
-    name: str | None = None
-    start: datetime.date
-    stop: datetime.date
-    status: str | None = None
-    extended: int | None = None
-
-
-class APILoanWithUser(APILoan):
-    user: int
 
 
 class APIUser(BaseModel):
@@ -41,7 +29,7 @@ class APIUser(BaseModel):
     calendar_token: str | None = None
     created_at: datetime.date | None = None
     last_warning: datetime.date | None = None
-    loans: list[APILoan] = []
+    loans: list[ApiLoan] = []
 
     model_config = ConfigDict(from_attributes=True)
 
