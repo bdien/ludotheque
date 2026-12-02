@@ -4,7 +4,7 @@ from fastapi.testclient import TestClient
 
 import api
 from api.main import app
-from api.pwmodels import BigLoan, Item, User, db
+from api.pwmodels import BigItem, BigLoan, BigLoanItem, Item, User, db
 from api.system import auth_user
 
 client = TestClient(app)
@@ -16,8 +16,8 @@ def bigitems():
     "Create basic DB items"
     with db:
         user = User.create(id=66, name="User", email="user@email")
-        big1 = Item.create(id=158, name="BigOne", big=True)
-        big2 = Item.create(id=159, name="BigTwo", big=True)
+        big1 = BigItem.create(id=158, name="BigOne")
+        big2 = BigItem.create(id=159, name="BigTwo")
         reg = Item.create(id=160, name="Reg")
     return {
         "user": user,
@@ -50,9 +50,9 @@ def test_bigloan_create_member_simulation(bigitems):
         },
         headers=AUTH_ADMIN,
     )
+    print(response.json())
     assert response.status_code == 200
     result = response.json()
-    print(result)
     assert result["name"] == "User"
     assert result["status"] == "request"
     assert result["user_id"] == bigitems["user"].id
@@ -81,7 +81,7 @@ def test_bigloan_create_member(bigitems):
     # Check DB
     with db:
         entry = BigLoan.get(id=result["id"])
-        assert entry.items == [bigitems["big1"].id]
+        assert BigLoanItem.select().where(BigLoanItem.loan == entry).exists()
 
 
 def test_bigloan_create_missingfields(bigitems):
@@ -107,23 +107,38 @@ def test_bigloan_delete(bigitems):
     result = response.json()
     bigloan_id = result["id"]
 
+    # Check DB
+    with db:
+        assert BigLoan.get_or_none(id=bigloan_id)
+        assert BigLoanItem.select().where(BigLoanItem.loan == bigloan_id).exists()
+
     # Delete bigloan
     response = client.delete(f"/bigloans/{bigloan_id}", headers=AUTH_ADMIN)
     assert response.status_code == 200
     result = response.json()
     assert result["status"] == "OK"
 
+    # Check DB
+    with db:
+        assert not BigLoan.get_or_none(id=bigloan_id)
+        assert not BigLoanItem.select().where(BigLoanItem.loan == bigloan_id).exists()
 
-# def test_bigloan_start(bigitems):
-#     # Create bigloan
-#     response = client.post("/api/bigloans", json=loan_payload(bigitems["user"].id, [bigitems["big1"].id]), headers=AUTH_ADMIN)
-#     assert response.status_code == 200
-#     result = response.json()
-#     bigloan_id = result["id"]
 
-#     # Start bigloan
-#     response = client.post(f"/api/bigloans/{bigloan_id}/start", headers=AUTH_ADMIN)
-#     assert response.status_code == 200
-#     result = response.json()
+def test_bigloan_start(bigitems):
+    # Create bigloan
+    response = client.post(
+        "/bigloans",
+        json=loan_payload(bigitems["user"].id, [bigitems["big1"].id]),
+        headers=AUTH_ADMIN,
+    )
+    assert response.status_code == 200
+    result = response.json()
+    bigloan_id = result["id"]
 
-#     assert result["status"] == "OK"
+    # Start bigloan
+    response = client.post(f"/bigloans/{bigloan_id}/start", headers=AUTH_ADMIN)
+    assert response.status_code == 200
+    result = response.json()
+    assert result["id"] == bigloan_id
+    assert result["items"] == [bigitems["big1"].id]
+    assert result["status"] == "out"

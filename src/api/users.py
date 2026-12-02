@@ -9,8 +9,7 @@ from typing import Annotated
 
 import jinja2
 import peewee
-from fastapi import APIRouter, Depends, HTTPException, Request
-from fastapi.responses import PlainTextResponse
+from fastapi import APIRouter, Depends, HTTPException, Request, Response
 from playhouse.shortcuts import model_to_dict
 
 import api
@@ -141,7 +140,7 @@ def get_users(
         return ret
 
 
-@router.get("/users/export", tags=["users"], response_class=PlainTextResponse)
+@router.get("/users/export", tags=["users"])
 def export_users(auth: Annotated[AuthUser, Depends(auth_user_required)]):
     "Export CSV"
 
@@ -156,9 +155,9 @@ def export_users(auth: Annotated[AuthUser, Depends(auth_user_required)]):
     )
     csvwriter.writeheader()
     with db:
-        for u in User.select().dicts():
+        for u in User.select().dicts().iterator():
             csvwriter.writerow(u)
-        return f.getvalue()
+        return Response(f.getvalue(), media_type="text/csv")
 
 
 @router.get("/users/me", tags=["user"])
@@ -283,7 +282,7 @@ def get_user_history(
     with db:
         return list(
             Loan.select(Loan.id, Loan.start, Loan.stop, Loan.item, Item.name)
-            .where(Loan.user_id == user_id, Loan.status == "in")
+            .where(Loan.user.id == user_id, Loan.status == "in")
             .join(Item)
             .order_by(Loan.stop.desc())
             .dicts()

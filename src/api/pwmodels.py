@@ -1,4 +1,4 @@
-# ty: ignore[invalid-attribute-override]
+# ty: ignore[incompatible-attribute-override]
 import os
 import re
 import uuid
@@ -39,7 +39,9 @@ def create_all_tables(drop=False):
         Category,
         ItemCategory,
         ItemExtension,
+        BigItem,
         BigLoan,
+        BigLoanItem,
         Loan,
         Ledger,
         Rating,
@@ -109,6 +111,20 @@ class Item(BaseModel):
     created_at = peewee.DateField(default=date.today)
 
 
+class BigItem(BaseModel):
+    id = peewee.AutoField()
+    name = peewee.CharField()
+    enabled = peewee.BooleanField(default=True)
+    description = peewee.TextField(null=True)
+    players_min = peewee.IntegerField(null=True)
+    players_max = peewee.IntegerField(null=True)
+    content = JSONField(null=True)
+    pictures = JSONField(default=list)
+    notes = peewee.TextField(null=True)
+    lastseen = peewee.DateField(default=date.today)
+    created_at = peewee.DateField(default=date.today)
+
+
 class Category(BaseModel):
     id = peewee.AutoField()
     name = peewee.CharField(unique=True)
@@ -143,17 +159,21 @@ class ItemExtension(BaseModel):
         primary_key = peewee.CompositeKey("extension", "base")
 
 
+class Loan(BaseModel):
+    id = peewee.AutoField()
+    user = peewee.ForeignKeyField(model=User, null=True)  # null = deleted user
+    item = peewee.ForeignKeyField(model=Item)
+    start = peewee.DateField(default=date.today)
+    stop = peewee.DateField(default=today_plus_loantime, index=True)
+    status = peewee.CharField(default="out", index=True)
+    extended = peewee.IntegerField(default=0)
+
+
 class BigLoan(BaseModel):
-    """Loan of games marked "big" (Surdimensionné).
-
-    Lifecycle: request (Demande) -> out (En cours) -> in (Clôturée).
-    """
-
     id = peewee.AutoField()
     user = peewee.ForeignKeyField(model=User, null=True)  # null = anonymous borrower
     name = peewee.CharField()  # Borrower name (free text if not a member)
     phone = peewee.CharField(null=True)
-    items = JSONField(default=list)  # List of items_ids
     start = peewee.DateTimeField(default=datetime.now)  # Pickup date
     stop = peewee.DateTimeField(null=True)  # Planned return date
     start_admin = peewee.ForeignKeyField(model=User, null=True)
@@ -161,17 +181,15 @@ class BigLoan(BaseModel):
     deposit = peewee.FloatField(default=0)
     cost = peewee.FloatField(null=True)
     comments = peewee.TextField(null=True)
-    status = peewee.CharField(default="request", index=True)
+    status = peewee.CharField(default="request", index=True)  # request, in, out
 
 
-class Loan(BaseModel):
-    id = peewee.AutoField()
-    user = peewee.ForeignKeyField(model=User, null=True)
-    item = peewee.ForeignKeyField(model=Item)
-    start = peewee.DateField(default=date.today)
-    stop = peewee.DateField(default=today_plus_loantime, index=True)
-    status = peewee.CharField(default="out", index=True)
-    extended = peewee.IntegerField(default=0)
+class BigLoanItem(BaseModel):
+    loan = peewee.ForeignKeyField(model=BigLoan)
+    item = peewee.ForeignKeyField(model=BigItem)
+
+    class Meta:
+        primary_key = peewee.CompositeKey("loan", "item")
 
 
 class Ledger(BaseModel):

@@ -7,7 +7,7 @@ from fastapi import APIRouter, Depends, HTTPException, Request
 from playhouse.shortcuts import model_to_dict
 
 import api
-from api.pwmodels import BigLoan, Item, Loan, User, db
+from api.pwmodels import BigItem, BigLoan, BigLoanItem, User, db
 from api.system import AuthUser, auth_user_required
 
 router = APIRouter()
@@ -44,6 +44,10 @@ class BigloanCreation(pydantic.BaseModel):
             if self.start and self.stop < self.start:
                 raise ValueError("Stop < Start")
         return self
+
+
+class BigloanStartClose(pydantic.BaseModel):
+    comments: str | None = None
 
 
 class BigloanAnswer(pydantic.BaseModel):
@@ -117,9 +121,9 @@ def __validate_body_user(body: dict) -> User | None:
     return user
 
 
-def __resolve_items(item_ids: list[int]) -> list[Item]:
+def __resolve_items(item_ids: list[int]) -> list[BigItem]:
     "Search items in database"
-    items = list(Item.select().where(Item.id.in_(item_ids) & Item.big & Item.enabled))
+    items = list(BigItem.select().where(BigItem.id.in_(item_ids) & BigItem.enabled))
     if len(items) != len(item_ids):
         raise HTTPException(400, "Cannot find all items")
     return items
@@ -172,20 +176,12 @@ def __item_ids_of(bigloan_id: int) -> list[int]:
     return [row[0] for row in rows.fetchall()]
 
 
-def __items_of(bigloan_id: int) -> list[dict]:
-    "Games attached to a big loan: [{item id, name}]"
-    rows = db.execute_sql(
-        """
-        SELECT item.id, item.name
-        FROM bigloanitem
-        JOIN item ON bigloanitem.item_id = item.id
-        WHERE bigloanitem.bigloan_id = ?
-        ORDER BY item.id
-        """,
-        (bigloan_id,),
-    )
+def __items_of(bigloan_id: int) -> list[int]:
     return [
-        {"id": item_id, "name": item_name} for (item_id, item_name) in rows.fetchall()
+        i.item.id
+        for i in BigLoanItem.select(BigLoanItem.item).where(
+            BigLoanItem.loan == bigloan_id
+        )
     ]
 
 
@@ -267,7 +263,7 @@ def __common_updates(body: dict) -> dict:
     return updates
 
 
-def __full_updates(body: dict) -> tuple[dict, list[Item] | None]:
+def __full_updates(body: dict) -> tuple[dict, list[BigItem] | None]:
     """Fields only editable while « Demande ».
 
     Returns the field updates and the new items (None when the body has no "items").
@@ -378,54 +374,47 @@ async def update_bigloan(
 
 
 @router.post("/bigloans/{bigloan_id}/start", tags=["bigloans"])
-def start_bigloan(
-    bigloan_id: int, auth: Annotated[AuthUser, Depends(auth_user_required)]
-):
-    """Start a big loan: create regular Loan rows so the games are marked loaned.
-
-    The regular loans stop on the planned big loan return date. No Ledger entry.
-    """
+async def start_bigloan(
+    auth: Annotated[AuthUser, Depends(auth_user_required)],
+    bigloan_id: int,
+    body: BigloanStartClose | None = None,
+) -> BigloanAnswer:
     auth.check_right("loan_manage")
+
     with db:
         bigloan = BigLoan.get_or_none(BigLoan.id == bigloan_id)
         if not bigloan:
             raise HTTPException(404)
         if bigloan.status != "request":
             raise HTTPException(400, "Big loan already started")
-
-        now = datetime.datetime.now()
         if not bigloan.stop:
             raise HTTPException(400, "Return date is required to start the loan")
-        for item_id in __item_ids_of(bigloan_id):
-            # Forget any regular loan on that same item
-            Loan.update({"status": "in", "stop": now}).where(
-                Loan.item == item_id, Loan.status == "out"
-            ).execute()
-            Loan.create(
-                user=bigloan.user,
-                bigloan=bigloan,
-                item=item_id,
-                stop=bigloan.stop,
-                status="out",
-            )
 
+        # Update lastseen on items
+        items = __items_of(bigloan_id)
+        today = datetime.date.today()
+        BigItem.update(lastseen=today).where(BigItem.id.in_(items)).execute()
+
+        # Update bigloan status
+        bigloan.start = datetime.datetime.now()
         bigloan.status = "out"
+        if body and body.comments:
+            bigloan.comments = body.comments
         bigloan.save()
-        return {
+
+        return BigloanAnswer(
+            items=__items_of(bigloan_id),
             **model_to_dict(bigloan, recurse=False),
-            "items": __items_of(bigloan_id),
-        }
+        )
 
 
 @router.post("/bigloans/{bigloan_id}/close", tags=["bigloans"])
 async def close_bigloan(
-    bigloan_id: int,
-    request: Request,
     auth: Annotated[AuthUser, Depends(auth_user_required)],
+    bigloan_id: int,
+    body: BigloanStartClose | None = None,
 ):
-    """Close a big loan: its regular loans are returned, status becomes Clôturée."""
     auth.check_right("loan_manage")
-    body = await request.json() if (await request.body()) else {}
 
     with db:
         bigloan = BigLoan.get_or_none(BigLoan.id == bigloan_id)
@@ -434,25 +423,22 @@ async def close_bigloan(
         if bigloan.status != "out":
             raise HTTPException(400, "Big loan not started")
 
+        # Update lastseen on items
+        items = __items_of(bigloan_id)
         today = datetime.date.today()
+        BigItem.update(lastseen=today).where(BigItem.id.in_(items)).execute()
 
-        # Return the regular loans created by the start
-        # Loan.update({"status": "in", "stop": today}).where(
-        #     Loan.bigloan == bigloan_id, Loan.status == "out"
-        # ).execute()
-
-        # Items are back at the ludotheque
-        for item_id in __item_ids_of(bigloan_id):
-            Item.update(lastseen=today).where(Item.id == item_id).execute()
-
+        # Update bigloan status
         bigloan.status = "in"
-        if body.get("comments"):
-            bigloan.comments = body["comments"]
+        bigloan.stop = datetime.datetime.now()
+        if body and body.comments:
+            bigloan.comments = body.comments
         bigloan.save()
-        return {
+
+        return BigloanAnswer(
+            items=__items_of(bigloan_id),
             **model_to_dict(bigloan, recurse=False),
-            "items": __items_of(bigloan_id),
-        }
+        )
 
 
 @router.delete("/bigloans/{bigloan_id}", tags=["bigloans"])
@@ -473,52 +459,52 @@ def delete_bigloan(
 
 @router.post("/bigloans", tags=["bigloans"])
 async def create_bigloan(
-    auth: Annotated[AuthUser, Depends(auth_user_required)], request: BigloanCreation
-):
+    auth: Annotated[AuthUser, Depends(auth_user_required)], body: BigloanCreation
+) -> BigloanAnswer:
     "Create a big loan (or simulate it, without writing in the DB)"
     auth.check_right("loan_manage")
 
     user: User | None = None
     with db:
         # Resolve user
-        if request.user_id:
-            user = User.get_or_none(User.id == request.user_id)
+        if body.user_id:
+            user = User.get_or_none(User.id == body.user_id)
             if not user:
                 raise HTTPException(400, "Cannot find user")
-            request.user_name = user.name
+            body.user_name = user.name
 
         # Does the user needs to get a subscription
         need_subscription = not user or user.subscription <= datetime.date.today()
 
-        # Resolve items
-        items = __resolve_items(request.items)
+        # Resolve items (May raise HTTP 400)
+        items = __resolve_items(body.items)
 
         # Calculate deposit and cost
         deposit = _calculate_deposit(len(items))
         cost: float = 0
         if user and user.role != "admin":
-            is_asso = (user.role == "association") or bool(request.is_association)
+            is_asso = (user.role == "association") or bool(body.is_association)
             cost = _calculate_cost(is_asso, len(items))
 
         obj = BigloanAnswer(
             id=0,
             user_id=user.id if user else None,
-            name=request.user_name or "Inconnu",
-            phone=request.user_phone,
-            start=request.start or datetime.datetime.now(),
-            stop=request.stop,
-            start_admin=request.start_admin,
-            stop_admin=request.stop_admin,
+            name=body.user_name or "Inconnu",
+            phone=body.user_phone,
+            start=body.start or datetime.datetime.now(),
+            stop=body.stop,
+            start_admin=body.start_admin,
+            stop_admin=body.stop_admin,
             deposit=deposit,
             cost=cost,
             subscription_cost=api.config.pricing.yearly if need_subscription else 0,
-            comments=request.comments,
+            comments=body.comments,
             items=[i.id for i in items],
             status="request",
         )
 
         # Create DB entries
-        if not request.simulation:
+        if not body.simulation:
             bigloan = BigLoan.create(
                 user=user,
                 name=obj.name,
@@ -533,6 +519,9 @@ async def create_bigloan(
                 comment_start=obj.comments,
                 items=obj.items,
             )
+            for item in obj.items:
+                BigLoanItem.create(loan=bigloan, item=item)
+
             obj.id = bigloan.id
         return obj
 

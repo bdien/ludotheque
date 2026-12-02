@@ -9,6 +9,7 @@ from email.mime.text import MIMEText
 from typing import Annotated
 
 import cachetools.func
+import peewee
 import requests
 from fastapi import APIRouter, Depends, Header, HTTPException
 from fastapi.responses import FileResponse
@@ -110,7 +111,7 @@ def auth_user(
                     .where(User.apikey == apikey, User.enabled)
                     .get()
                 )
-            except User.DoesNotExist:
+            except peewee.DoesNotExist:
                 logging.warning("Cannot find user in DB with APIKey")
                 return None
 
@@ -130,7 +131,7 @@ def auth_user(
                     .where(EMail.email == email, User.enabled)
                     .get()
                 )
-            except User.DoesNotExist:
+            except peewee.DoesNotExist:
                 logging.warning("Cannot find email '%s' in DB", email)
                 return None
 

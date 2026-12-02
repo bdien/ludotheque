@@ -8,6 +8,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.middleware.gzip import GZipMiddleware
 
+import api.bigitems
 import api.bigloans
 import api.gsheets
 import api.internalconfig
@@ -37,19 +38,6 @@ async def lifespan(app: FastAPI):
     # Set locale to French
     with contextlib.suppress(Exception):
         locale.setlocale(locale.LC_ALL, "fr_FR.UTF-8")
-
-    # Ensure preference columns exist (idempotent migration for existing DB)
-    with contextlib.suppress(Exception):
-        from api.pwmodels import _migrate_preferences_columns, db
-
-        if db.is_closed():
-            db.connect()
-            try:
-                _migrate_preferences_columns()
-            finally:
-                db.close()
-        else:
-            _migrate_preferences_columns()
 
     # Not in production, stop here
     if os.getenv("LUDO_ENV") != "production":
@@ -126,3 +114,4 @@ app.include_router(api.system.router)
 app.include_router(api.ledger.router)
 app.include_router(api.webcalendar.router)
 app.include_router(api.bigloans.router)
+app.include_router(api.bigitems.router)

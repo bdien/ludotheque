@@ -1,0 +1,188 @@
+import contextlib
+import csv
+import datetime as dt
+import io
+import os
+from typing import Annotated, Literal
+
+import peewee
+import pydantic
+from fastapi import APIRouter, Depends, HTTPException, Response
+from fastapi.responses import HTMLResponse
+from playhouse.shortcuts import model_to_dict
+
+from api.pwmodels import (
+    BigItem,
+    BigLoan,
+    BigLoanItem,
+    db,
+)
+from api.system import AuthUser, auth_user, auth_user_required, log_event
+from api.tools import generate_opengraph
+
+LUDO_STORAGE = os.getenv("LUDO_STORAGE", "../../storage").removesuffix("/")
+
+router = APIRouter()
+
+
+class BigItemResponse(pydantic.BaseModel):
+    id: int
+    name: str
+    enabled: bool = True
+    players_min: int | None
+    players_max: int | None
+    created_at: dt.date
+    lastseen: dt.datetime | None = None
+    loanstop: str | None = None
+    status: Literal["out", "in"]
+    return_date: dt.datetime | None = None
+
+
+@router.get("/bigitems/export", tags=["items"])
+def export_items(auth: Annotated[AuthUser, Depends(auth_user_required)]):
+    "Export CSV"
+
+    auth.check_right("item_manage")
+
+    f = io.StringIO()
+    csvwriter = csv.DictWriter(
+        f,
+        ["id", "name", "enabled", "created_at", "status"],
+        extrasaction="ignore",
+        delimiter=";",
+    )
+    csvwriter.writeheader()
+
+    # Subquery, all item loaned
+    loan = BigLoan.alias()
+    last_loan_id = (
+        BigLoanItem.select(BigLoanItem.loan)
+        .join(loan, on=(BigLoanItem.loan == loan.id))
+        .where(BigLoanItem.item == BigItem.id, loan.status.in_(["out", "in"]))
+        .order_by(loan.start.desc(), loan.id.desc())
+        .limit(1)
+    )
+
+    # Left join with the subquery
+    query = BigItem.select(
+        BigItem,
+        peewee.fn.COALESCE(BigLoan.status, "in").alias("status"),
+    ).join(BigLoan, peewee.JOIN.LEFT_OUTER, on=(BigLoan.id == last_loan_id))
+
+    with db:
+        for u in query.dicts().iterator():
+            csvwriter.writerow(u)
+        return Response(f.getvalue(), media_type="text/csv")
+
+
+@router.get("/bigitems/{item_id}", tags=["item"], response_model_exclude_none=True)
+def get_item(
+    item_id: int,
+    auth: Annotated[AuthUser | None, Depends(auth_user)],
+) -> BigItemResponse:
+
+    with db:
+        item = BigItem.get_or_none(BigItem.id == item_id)
+        if not item:
+            raise HTTPException(404)
+
+        last_loan = (
+            BigLoan.select()
+            .join(BigLoanItem)
+            .where(BigLoanItem.item == item_id, BigLoan.status.in_(["out", "in"]))
+            .order_by(BigLoan.start.desc())
+            .first()
+        )
+
+        ret = BigItemResponse(
+            status=(last_loan and last_loan.status) or "in",
+            **model_to_dict(item, recurse=False),
+        )
+        if auth and auth.has_right("item_manage"):
+            ret.return_date = (
+                last_loan.stop if last_loan and last_loan.status == "out" else None
+            )
+
+        return ret
+
+
+@router.get("/bigitems", tags=["items"], response_model_exclude_none=True)
+def get_items(
+    auth: Annotated[AuthUser | None, Depends(auth_user)],
+    nb: int = 0,
+    q: str | None = None,
+) -> list[BigItemResponse]:
+
+    loan = BigLoan.alias()
+    last_loan_id = (
+        BigLoanItem.select(BigLoanItem.loan)
+        .join(loan, on=(BigLoanItem.loan == loan.id))
+        .where(BigLoanItem.item == BigItem.id, loan.status.in_(["out", "in"]))
+        .order_by(loan.start.desc(), loan.id.desc())
+        .limit(1)
+    )
+    can_manage = auth is not None and auth.has_right("item_manage")
+
+    columns = (
+        BigItem.id,
+        BigItem.name,
+        BigItem.enabled,
+        BigItem.players_min,
+        BigItem.players_max,
+        BigItem.created_at,
+        peewee.fn.COALESCE(BigLoan.status, "in").alias("status"),
+    )
+    if can_manage:
+        columns += (
+            BigItem.lastseen,
+            peewee.Case(None, ((BigLoan.status == "out", BigLoan.stop),)).alias(
+                "return_date"
+            ),
+        )
+    query = BigItem.select(*columns).join(
+        BigLoan, peewee.JOIN.LEFT_OUTER, on=(BigLoan.id == last_loan_id)
+    )
+    if nb:
+        query = query.limit(nb)
+    if q:
+        query = query.where((BigItem.name ** f"%{q}%") | (BigItem.id ** f"%{q}%"))
+
+    # Default sort
+    query = query.order_by(BigItem.id.asc())
+
+    with db:
+        return [BigItemResponse(**item) for item in query.dicts().iterator()]
+
+
+@router.get("/bigitems/{item_id}/opengraph", tags=["item"], response_class=HTMLResponse)
+def get_item_opengraph(item_id: int):
+    "Render a public opengraph preview for bots"
+    with db:
+        item = BigItem.get_or_none(BigItem.id == item_id)
+        if not item:
+            raise HTTPException(404)
+        return generate_opengraph(item)
+
+
+@router.delete("/bigitems/{item_id}", tags=["item"])
+async def delete_item(
+    item_id: int, auth: Annotated[AuthUser, Depends(auth_user_required)]
+) -> str:
+    "Delete an item"
+    auth.check_right("item_delete")
+    with db:
+        item = BigItem.get_or_none(BigItem.id == item_id)
+        if not item:
+            raise HTTPException(404)
+        item.delete_instance(recursive=True)
+
+        # Now remove every picture
+        for p in item.pictures:
+            with contextlib.suppress(Exception):
+                os.unlink(f"{LUDO_STORAGE}/img/{p}")
+            with contextlib.suppress(Exception):
+                os.unlink(f"{LUDO_STORAGE}/thumb/{p}")
+
+        log_event(auth, f"Gros Jeu '{item.name}' ({item.id}) supprimé")
+
+        return "OK"

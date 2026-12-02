@@ -1,4 +1,6 @@
+import csv
 import datetime
+import io
 
 import pytest
 from conftest import AUTH_ADMIN, AUTH_USER, fake_auth_user
@@ -85,6 +87,8 @@ def test_delete_user():
     # Check in DB
     with db:
         assert not User.get_or_none(User.id == user_id)
+
+        # Loan should stay
         loan = Loan.get_or_none(Loan.id == loan_id)
         assert loan.user_id is None
         assert not EMail.get_or_none(EMail.email == "bob@nomail")
@@ -151,6 +155,51 @@ def test_get_users():
     response = client.get("/users?nb=1", headers=AUTH_ADMIN)
     users = response.json()
     assert len(users) == 1
+
+
+def test_export_users():
+    "Export users as CSV"
+
+    # Create exported data
+    with db:
+        member = User.create(
+            name="Alice; Bob",
+            enabled=False,
+            role="user",
+            subscription=datetime.date(2026, 12, 31),
+            created_at=datetime.date(2026, 1, 1),
+        )
+        EMail.create(user=member, email="alice@nomail")
+
+    response = client.get("/users/export", headers=AUTH_ADMIN)
+    assert response.status_code == 200
+    assert response.headers["content-type"].startswith("text/csv")
+
+    # Check CSV
+    csv_rows = csv.DictReader(io.StringIO(response.text), delimiter=";")
+    assert csv_rows.fieldnames == [
+        "id",
+        "name",
+        "enabled",
+        "role",
+        "subscription",
+        "created_at",
+    ]
+    rows_by_id = {row["id"]: row for row in csv_rows}
+    assert set(rows_by_id) == {"1", "8", str(member.id)}
+    assert rows_by_id[str(member.id)] == {
+        "id": str(member.id),
+        "name": "Alice; Bob",
+        "enabled": "False",
+        "role": "user",
+        "subscription": "2026-12-31",
+        "created_at": "2026-01-01",
+    }
+
+
+def test_export_users_requires_user_manage():
+    response = client.get("/users/export", headers=AUTH_USER)
+    assert response.status_code == 403
 
 
 @pytest.mark.parametrize("pattern", ["Hélène", "helen", "len"])

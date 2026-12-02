@@ -5,6 +5,18 @@ import sys
 
 import oidc_client
 import requests
+from pydantic import BaseModel
+
+
+class TokenApi(BaseModel):
+    apikey: str
+
+
+class TokenOAuth(BaseModel):
+    expires_at: datetime.datetime | None = None
+    access: str | None = None
+    id: str | None = None
+    refresh: str | None = None
 
 
 class Ludotheque:
@@ -12,17 +24,21 @@ class Ludotheque:
         self.__url = url.rstrip("/")
         self._session = requests.Session()
         self.__info = self.get_info()
-        self._tokens = {}
+        self._tokens: TokenApi | TokenOAuth | None = None
         self.__loginfunc = None
 
     def __check_auth(self):
-        if self._tokens.get("apikey"):
+        if isinstance(self._tokens, TokenApi) and self._tokens.apikey:
             return True
 
         if not self._tokens or not self.__loginfunc:
             raise RuntimeError("Not authenticated")
 
-        if self._tokens["expires_at"] <= datetime.datetime.now():
+        if (
+            isinstance(self._tokens, TokenOAuth)
+            and self._tokens.expires_at
+            and self._tokens.expires_at <= datetime.datetime.now()
+        ):
             return self.__loginfunc()
 
         return True
@@ -145,21 +161,19 @@ class Ludotheque:
             redirect_uri="http://localhost:39303",
             interactive=True,
         )
-        self._tokens = {
-            "access": auth.access_token,
-            "expires_at": datetime.datetime.now()
+        self._tokens = TokenOAuth(
+            access=auth.access_token,
+            expires_at=datetime.datetime.now()
             + datetime.timedelta(seconds=(auth.expires_in or 3600)),
-            "id": auth.id_token,
-            "refresh": auth.refresh_token,
-        }
-        self._session.headers.update(
-            {"Authorization": f"Bearer {self._tokens['access']}"}
+            id=auth.id_token,
+            refresh=auth.refresh_token,
         )
+        self._session.headers.update({"Authorization": f"Bearer {self._tokens.access}"})
         self.__loginfunc = functools.partial(self.auth_interactive, self)  # ty: ignore[too-many-positional-arguments]
         return True
 
     def auth_apikey(self, apikey: str) -> None:
-        self._tokens["apikey"] = apikey
+        self._tokens = TokenApi(apikey=apikey)
         self._session.headers.update({"Authorization": f"Bearer {apikey}"})
 
 

@@ -3,16 +3,16 @@ import contextlib
 import csv
 import datetime
 import hashlib
-import html
 import io
 import os
 from typing import Annotated, Any, cast
-from urllib.parse import quote
 
 import peewee
 from fastapi import APIRouter, Body, Depends, HTTPException, Request
 from fastapi.responses import HTMLResponse, PlainTextResponse
 from PIL import Image, UnidentifiedImageError
+
+from api.tools import generate_opengraph
 
 # Pillow safety limits
 # Cap decoded pixel count to mitigate decompression bombs (default Pillow warns at
@@ -75,12 +75,14 @@ async def create_item(
 
     with db:
         try:
-            pictures = params.pop("pictures", [])
+            pictures: list[str] = params.pop("pictures", [])
             item = Item.create(**params)
 
             # Add pictures
             if pictures:
-                item.pictures = modif_pictures(item.id, item.pictures, pictures)
+                item.pictures = modif_pictures(
+                    item.id, cast(list[str], item.pictures), pictures
+                )  # ty: ignore[invalid-assignment]
                 item.save()
 
             # Insert item links
@@ -186,7 +188,7 @@ def export_items(auth: Annotated[AuthUser, Depends(auth_user_required)]):
     )
 
     with db:
-        for u in query.dicts():
+        for u in query.dicts().iterator():
             csvwriter.writerow(u)
         return f.getvalue()
 
@@ -355,35 +357,12 @@ def get_item(
 
 @router.get("/items/{item_id}/opengraph", tags=["item"], response_class=HTMLResponse)
 def get_item_opengraph(item_id: int):
-    # Render a public opengraph preview for bots
+    "Render a public opengraph preview for bots"
     with db:
         item = Item.get_or_none(Item.id == item_id)
         if not item:
             raise HTTPException(404)
-
-        # All user-controlled fields must be HTML-escaped to prevent XSS.
-        name = html.escape(item.name or "", quote=True)
-        description = html.escape(
-            (item.description or "").replace("\n", " "), quote=True
-        )
-
-        out = "<!doctype html>\n<html>\n<head>\n"
-        out += f"  <title>{name}</title>\n"
-        out += f'  <meta property="og:title" content="{name}"/>\n'
-        out += '  <meta property="og:type" content="website"/>\n'
-        out += '  <meta property="og:site_name" content="Ludo du Poisson-Lune"/>\n'
-        out += '  <meta property="og:locale" content="fr_FR"/>\n'
-        out += f'  <meta property="og:url" content="https://ludotheque.fly.dev/items/{int(item.id)}"/>\n'
-        out += f'  <meta property="og:description" content="{description}"/>\n'
-        for i in item.pictures or []:
-            # URL-encode the filename, then HTML-escape the resulting URL.
-            safe_url = html.escape(
-                f"https://ludotheque.fly.dev/storage/img/{quote(str(i), safe='')}",
-                quote=True,
-            )
-            out += f'  <meta property="og:image" content="{safe_url}"/>\n'
-        out += "</head>\n<body></body>\n</html>\n"
-        return out
+        return generate_opengraph(item)
 
 
 def _parse_bases(raw: object) -> list[int]:
@@ -506,7 +485,7 @@ async def modify_item(
         # Add/remove/update pictures
         if "pictures" in params and (item.pictures != params["pictures"]):
             params["pictures"] = modif_pictures(
-                item_id, item.pictures, params["pictures"]
+                item_id, cast(list[str], item.pictures), params["pictures"]
             )
 
         # Date format
