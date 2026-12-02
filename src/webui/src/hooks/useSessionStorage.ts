@@ -3,6 +3,10 @@
 
 import { useEffect, useState } from "react";
 
+function isPlainObject(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
 const useSessionStorage = <T>(
   key: string,
   initialValue?: T,
@@ -14,9 +18,17 @@ const useSessionStorage = <T>(
       if (typeof sessionStorageValue !== "string") {
         sessionStorage.setItem(key, raw ? String(initialValue) : JSON.stringify(initialValue));
         return initialValue;
-      } else {
-        return raw ? sessionStorageValue : JSON.parse(sessionStorageValue || "null");
       }
+
+      if (raw) return sessionStorageValue;
+
+      const parsed = JSON.parse(sessionStorageValue || "null");
+      // Merge with defaults so a value persisted by an older version (or with
+      // a different shape) does not leave expected fields undefined.
+      if (isPlainObject(initialValue) && isPlainObject(parsed))
+        return { ...initialValue, ...parsed } as T;
+
+      return parsed;
     } catch {
       // If user is in private mode or has storage restriction
       // sessionStorage can throw. JSON.parse and JSON.stringify

@@ -112,7 +112,7 @@ interface ItemListFilters {
 export function BigItemList() {
   const { account, info } = useGlobalStore();
   const { items } = useBigItems();
-  const [filter, setFilter] = useSessionStorage<ItemListFilters>("itemSearchFilters", {
+  const [filter, setFilter] = useSessionStorage<ItemListFilters>("bigItemSearchFilters", {
     text: "",
     disabled: true,
   });
