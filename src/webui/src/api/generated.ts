@@ -101,6 +101,44 @@ export interface ItemLink {
 }
 
 /**
+ * Entrée dans la Feuille de Caisse (Emprunts, Abonnements, etc...)
+ */
+export interface LedgerEntry {
+  /**
+   * ID de l'entrée de la Feuille de Caisse
+   */
+  id: number;
+  /**
+   * Utilisateur ayant effectué l'action
+   */
+  operator_id: number | null;
+  /**
+   * Utilisateur concernée (Vide si supprimé)
+   */
+  user: number | null;
+  /**
+   * Emprunt lié (Vide pour les cartes et abonnement)
+   */
+  loan_id: number | null;
+  /**
+   * Numéro du jeu (Ou -1 pour abonnement, -2 pour carte, Vide si le jeu a été supprimé)
+   */
+  item_id: number | null;
+  /**
+   * Coût de l'action
+   */
+  cost: number;
+  /**
+   * Argent réellement échangé
+   */
+  money: number;
+  /**
+   * Date de l'action
+   */
+  day: string;
+}
+
+/**
  * Full representation of a loan
  */
 export interface Loan {

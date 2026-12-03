@@ -1,8 +1,15 @@
 import useSWR from "swr";
 import useSWRImmutable from "swr/immutable";
 import { fetcher, SERVER_URL } from "./calls";
-import type { BigItem, ItemCategory, Loan, UserHistoryLoan, UserPreferences } from "./generated";
-import type { Info, ItemListEntry, ItemModel, LedgerEntry, Stats, User } from "./models";
+import type {
+  BigItem,
+  ItemCategory,
+  LedgerEntry,
+  Loan,
+  UserHistoryLoan,
+  UserPreferences,
+} from "./generated";
+import type { Info, ItemListEntry, ItemModel, Stats, User } from "./models";
 
 export function useInfo() {
   const { data, error, isLoading } = useSWR<Info>(`${SERVER_URL}/info`, fetcher, {

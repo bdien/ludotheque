@@ -3,10 +3,10 @@ import Typography from "@mui/material/Typography";
 import { Link } from "wouter";
 import { useUsers } from "../api/hooks";
 
-export function ShortUser({ user_id }: { user_id: number }) {
+export function ShortUser({ user_id }: { user_id: number | null }) {
   const { users } = useUsers();
 
-  const user = users ? users.get(user_id) : null;
+  const user = user_id && users ? users.get(user_id) : null;
   if (!user) {
     if (user_id) return <>Adhérent {user_id}</>;
     return <>Ancien adhérent</>;

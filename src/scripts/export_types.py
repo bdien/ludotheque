@@ -8,6 +8,7 @@ from pydantic.json_schema import GenerateJsonSchema
 from api.bigitems import ApiBigItem, ApiBigItemResponse
 from api.bigloans import BigLoanCreation, BigLoanResponse, BigLoanStartClose
 from api.items import ApiItem, ApiItemCategory, ApiItemLink
+from api.ledger import ApiLedgerEntry
 from api.loans import ApiLoan
 from api.users import UserHistoryLoan, UserPreferences
 
@@ -18,6 +19,7 @@ RESPONSE_MODELS = (
     ApiItem,
     ApiItemCategory,
     ApiItemLink,
+    ApiLedgerEntry,
     ApiLoan,
     BigLoanResponse,
     BigLoanCreation,

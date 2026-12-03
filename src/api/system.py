@@ -6,7 +6,7 @@ import smtplib
 import tarfile
 import tempfile
 from email.mime.text import MIMEText
-from typing import Annotated
+from typing import Annotated, Literal
 
 import cachetools.func
 import peewee
@@ -181,7 +181,7 @@ def create_backup(auth=Depends(auth_user_required)):
 
 
 @router.get("/maintenance", tags=["admin"])
-def run_maintenance(auth=Depends(auth_user_required)):
+def run_maintenance(auth=Depends(auth_user_required)) -> Literal["OK"]:
     "Run maintenance tasks"
 
     auth.check_right("system")

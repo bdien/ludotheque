@@ -10,9 +10,8 @@ import {
   Typography,
 } from "@mui/material";
 import Box from "@mui/material/Box";
-import type { Loan } from "../api/generated";
+import type { LedgerEntry, Loan } from "../api/generated";
 import { useLedger, useLoans } from "../api/hooks";
-import type { LedgerEntry } from "../api/models";
 import { Loading } from "../components/loading";
 import { ShortUser } from "../components/short_user";
 
@@ -51,7 +50,7 @@ function highlevelSummary(entries: LedgerEntry[], nbLoansOut: number, nbLoansIn:
 
 function summary(entries: LedgerEntry[], loansIn: Loan[]) {
   const entriesByUser = groupBy(entries, (i) => i.user); // loans+card+subscription
-  const loansInByUser = groupBy(loansIn, (i) => i.user); // returns
+  const loansInByUser = groupBy(loansIn, (i) => i.user ?? 0); // returns
 
   // Mix users that loaned some items and those that returned items
   const users = [...entriesByUser.keys(), ...loansInByUser.keys()];
@@ -60,7 +59,7 @@ function summary(entries: LedgerEntry[], loansIn: Loan[]) {
     <>
       {[...new Set(users)].map((userId) => {
         const userEntries = entriesByUser.get(userId) ?? [];
-        const loansInEntries = loansInByUser.get(userId) ?? [];
+        const loansInEntries = loansInByUser.get(userId ?? 0) ?? [];
         const totalMoney = userEntries.reduce((total, entry) => total + entry.money, 0);
 
         return (
@@ -100,7 +99,7 @@ function summaryPerUser(entries: LedgerEntry[], loansIn: Loan[]) {
   if (carteCount) summary.push("Carte");
 
   // Count item count (includes NULL for removed items)
-  const itemCount = entries.filter((e) => e.item_id >= 0).length;
+  const itemCount = entries.filter((e) => e.item_id == null || e.item_id >= 0).length;
   if (itemCount) summary.push(`${itemCount} jeu${itemCount > 1 ? "x" : ""}`);
 
   const itemReturned = loansIn.filter((i) => i.status === "in").length;

@@ -137,17 +137,6 @@ export interface ApiError {
   detail: string;
 }
 
-export interface LedgerEntry {
-  operator_id: number;
-  user: number;
-  loan_id?: number;
-  item_id: number;
-  cost: number;
-  money: number;
-  day: string;
-  created_at: string;
-}
-
 export interface EMail {
   to: string[];
   body: string;
