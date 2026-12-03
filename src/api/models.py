@@ -5,14 +5,6 @@ from pydantic import BaseModel, ConfigDict
 from api.loans import ApiLoan
 
 
-class APIUserHistoryItem(BaseModel):
-    id: int
-    item: int
-    name: str
-    start: datetime.date
-    stop: datetime.date
-
-
 class APIUser(BaseModel):
     id: int
     name: str

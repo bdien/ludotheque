@@ -107,14 +107,6 @@ export interface ItemModel {
   is_extension?: boolean;
 }
 
-export interface APIUserHistoryItem {
-  id: number;
-  start: string;
-  stop: string;
-  item: number;
-  name: string;
-}
-
 export interface Account {
   id: number;
   role: string;
