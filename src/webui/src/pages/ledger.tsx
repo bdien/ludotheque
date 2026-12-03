@@ -10,8 +10,9 @@ import {
   Typography,
 } from "@mui/material";
 import Box from "@mui/material/Box";
+import type { Loan } from "../api/generated";
 import { useLedger, useLoans } from "../api/hooks";
-import type { APILoanWithUser, LedgerEntry } from "../api/models";
+import type { LedgerEntry } from "../api/models";
 import { Loading } from "../components/loading";
 import { ShortUser } from "../components/short_user";
 
@@ -48,7 +49,7 @@ function highlevelSummary(entries: LedgerEntry[], nbLoansOut: number, nbLoansIn:
   return summary.join(", ");
 }
 
-function summary(entries: LedgerEntry[], loansIn: APILoanWithUser[]) {
+function summary(entries: LedgerEntry[], loansIn: Loan[]) {
   const entriesByUser = groupBy(entries, (i) => i.user); // loans+card+subscription
   const loansInByUser = groupBy(loansIn, (i) => i.user); // returns
 
@@ -89,7 +90,7 @@ function summary(entries: LedgerEntry[], loansIn: APILoanWithUser[]) {
   );
 }
 
-function summaryPerUser(entries: LedgerEntry[], loansIn: APILoanWithUser[]) {
+function summaryPerUser(entries: LedgerEntry[], loansIn: Loan[]) {
   const summary = [];
 
   const adherentCount = entries.filter((e) => e.item_id === -1).length;

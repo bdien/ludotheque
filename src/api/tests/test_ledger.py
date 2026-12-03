@@ -26,19 +26,19 @@ PRICING_BIG = {
 def test_ledger_nocredit():
     with db:
         user = User.create(name="Bob", email="bob", credit=0)
-        item_big = Item.create(name="big", big=True)
+        item_outside = Item.create(name="outside", outside=True)
         item_reg = Item.create(name="reg", big=False)
 
     client.post(
         "/loans",
-        json={"user": user.id, "items": [item_big.id, item_reg.id]},
+        json={"user": user.id, "items": [item_outside.id, item_reg.id]},
         headers=AUTH_ADMIN,
     )
 
     # Check in DB
     with db:
-        assert Ledger.get(item_id=item_big.id).cost == PRICING_BIG["regular"]
-        assert Ledger.get(item_id=item_big.id).money == PRICING_BIG["regular"]
+        assert Ledger.get(item_id=item_outside.id).cost == PRICING["regular"]
+        assert Ledger.get(item_id=item_outside.id).money == PRICING["regular"]
         assert Ledger.get(item_id=item_reg.id).cost == PRICING["regular"]
         assert Ledger.get(item_id=item_reg.id).money == PRICING["regular"]
 
@@ -86,22 +86,24 @@ def test_ledger_somecredit():
 
 
 def test_ledger_partialcredit():
-    "User has a some credit remaining, not enough to cover a big item"
+    "User has a some credit remaining, not enough to cover an item"
     with db:
-        user = User.create(name="Bob", email="bob", credit=2)
-        item_b1 = Item.create(name="big1", big=True)
+        user = User.create(name="Bob", email="bob", credit=0.5)
+        item_r1 = Item.create(name="reg1")
         item_r2 = Item.create(name="reg2")
 
     client.post(
         "/loans",
-        json={"user": user.id, "items": [item_b1.id, item_r2.id]},
+        json={"user": user.id, "items": [item_r1.id, item_r2.id]},
         headers=AUTH_ADMIN,
     )
 
     # Check in DB
     with db:
-        assert Ledger.get(item_id=item_b1.id).cost == PRICING_BIG["regular"]
-        assert Ledger.get(item_id=item_b1.id).money == PRICING_BIG["regular"] - 2
+        # r1 will go to the card
+        assert Ledger.get(item_id=item_r1.id).cost == PRICING["regular"]
+        assert Ledger.get(item_id=item_r1.id).money == PRICING["regular"] - 0.5
+        # r2 will be real money
         assert Ledger.get(item_id=item_r2.id).cost == PRICING["regular"]
         assert Ledger.get(item_id=item_r2.id).money == PRICING["regular"]
 

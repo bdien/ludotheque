@@ -1,11 +1,6 @@
 // Generated from Pydantic response models. Do not edit.
 // Regenerate with: uv run task api-types
 
-export interface UserPreferences {
-  newsletter_optin: boolean;
-  email_optin: boolean;
-}
-
 export interface BigItemResponse {
   id: number;
   name: string;
@@ -40,14 +35,82 @@ export interface BigItem {
   notes?: string | null;
 }
 
-export interface Loan {
+export interface Item {
   id: number;
+  name: string;
+  enabled?: boolean;
+  players_min: number;
+  players_max: number;
+  gametime: number;
+  age: number;
+  big?: boolean;
+  outside?: boolean;
+  content?: {
+    [k: string]: unknown;
+  };
+  pictures?: string[] | null;
+  notes?: string | null;
+  lastseen: string;
+  created_at: string;
+  categories?: number[] | null;
+  links?: ApiItemLink[] | null;
+  bases?: number[] | null;
+  extensions?: number[] | null;
+  is_extension?: boolean;
+  rating?: number | null;
+  return_date?: string | null;
+  loans?: ApiLoan[] | null;
+}
+export interface ApiItemLink {
+  name: string;
+  ref: string;
+  extra?: {
+    [k: string]: unknown;
+  };
+}
+/**
+ * Full representation of a loan
+ */
+export interface ApiLoan {
+  id: number;
+  user: number;
   item: number;
-  name?: string | null;
   start: string;
   stop: string;
-  status?: string | null;
-  extended?: number | null;
+  status: string;
+  extended: number;
+}
+
+export interface ItemCategory {
+  /**
+   * ID de la catégorie
+   */
+  id: number;
+  /**
+   * Nom de la catégorie
+   */
+  name: string;
+}
+
+export interface ItemLink {
+  name: string;
+  ref: string;
+  extra?: {
+    [k: string]: unknown;
+  };
+}
+
+/**
+ * Full representation of a loan
+ */
+export interface Loan {
+  id: number;
+  user: number;
+  item: number;
+  start: string;
+  stop: string;
+  status: string;
+  extended: number;
 }
 
 export interface BigLoanResponse {
@@ -83,4 +146,18 @@ export interface BigLoanCreation {
 
 export interface BigLoanStartClose {
   comments?: string | null;
+}
+
+export interface UserHistoryLoan {
+  id: number;
+  name: string;
+  start: string;
+  stop: string;
+  status: string;
+  extended: number;
+}
+
+export interface UserPreferences {
+  newsletter_optin: boolean;
+  email_optin: boolean;
 }

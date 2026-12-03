@@ -1,16 +1,8 @@
 import useSWR from "swr";
 import useSWRImmutable from "swr/immutable";
 import { fetcher, SERVER_URL } from "./calls";
-import type { BigItem, Loan, UserPreferences } from "./generated";
-import type {
-  APILoanWithUser,
-  Info,
-  ItemListEntry,
-  ItemModel,
-  LedgerEntry,
-  Stats,
-  User,
-} from "./models";
+import type { BigItem, ItemCategory, Loan, UserHistoryLoan, UserPreferences } from "./generated";
+import type { Info, ItemListEntry, ItemModel, LedgerEntry, Stats, User } from "./models";
 
 export function useInfo() {
   const { data, error, isLoading } = useSWR<Info>(`${SERVER_URL}/info`, fetcher, {
@@ -164,13 +156,8 @@ export function useBigItems(props?: useBigItemsProps) {
   };
 }
 
-interface Category {
-  id: number;
-  name: string;
-}
-
 export function useCategories() {
-  const { data, error, isLoading } = useSWRImmutable<Category[]>(
+  const { data, error, isLoading } = useSWRImmutable<ItemCategory[]>(
     `${SERVER_URL}/categories`,
     fetcher,
   );
@@ -199,7 +186,7 @@ export function useUser(id?: number) {
 }
 
 export function useUserHistory(id?: number) {
-  const { data, error, isLoading, mutate } = useSWR<Loan[]>(
+  const { data, error, isLoading, mutate } = useSWR<UserHistoryLoan[]>(
     `${SERVER_URL}/users/${id}/history`,
     fetcher,
     {
@@ -230,7 +217,7 @@ export function useUsers() {
 }
 
 export function useLoansLate(minweeks = 0) {
-  const { data, error, isLoading } = useSWR<APILoanWithUser[]>(
+  const { data, error, isLoading } = useSWR<Loan[]>(
     `${SERVER_URL}/loans/late?mindays=${minweeks * 7}`,
     fetcher,
     { revalidateOnFocus: false },
@@ -244,7 +231,7 @@ export function useLoansLate(minweeks = 0) {
 }
 
 export function useLoans() {
-  const { data, error, isLoading } = useSWR<APILoanWithUser[]>(`${SERVER_URL}/loans`, fetcher, {
+  const { data, error, isLoading } = useSWR<Loan[]>(`${SERVER_URL}/loans`, fetcher, {
     revalidateOnFocus: false,
   });
 
@@ -256,13 +243,9 @@ export function useLoans() {
 }
 
 export function useLoan(id: number) {
-  const { data, error, isLoading, mutate } = useSWR<APILoanWithUser>(
-    `${SERVER_URL}/loans/${id}`,
-    fetcher,
-    {
-      revalidateOnFocus: false,
-    },
-  );
+  const { data, error, isLoading, mutate } = useSWR<Loan>(`${SERVER_URL}/loans/${id}`, fetcher, {
+    revalidateOnFocus: false,
+  });
 
   return {
     loan: data,

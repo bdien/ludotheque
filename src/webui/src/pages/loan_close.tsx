@@ -7,8 +7,9 @@ import { useEffect, useState } from "react";
 import { useSWRConfig } from "swr";
 import { navigate } from "wouter/use-browser-location";
 import { closeLoan, fetchItem } from "../api/calls";
+import type { Loan } from "../api/generated";
 import { useLoan } from "../api/hooks";
-import type { APILoanWithUser, ItemModel } from "../api/models";
+import type { ItemModel } from "../api/models";
 import { Loading } from "../components/loading";
 
 interface LoanCloseProps {
@@ -35,7 +36,7 @@ export function LoanClose(props: LoanCloseProps) {
   if (!loan || !item) return <Loading />;
   const picture = item?.pictures?.length ? item.pictures[0] : "../../notavailable.webp";
 
-  function onSubmit(loan: APILoanWithUser) {
+  function onSubmit(loan: Loan) {
     setApiError(null);
     setEditBusy(true);
 

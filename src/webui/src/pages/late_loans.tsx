@@ -1,8 +1,8 @@
 import { Table, TableCell, TableRow, Typography } from "@mui/material";
 import Box from "@mui/material/Box";
 import { differenceInDays } from "date-fns";
+import type { Loan } from "../api/generated";
 import { useLoansLate } from "../api/hooks";
-import type { APILoanWithUser } from "../api/models";
 import { Loading } from "../components/loading";
 import { ShortItem } from "../components/short_item";
 import { ShortUser } from "../components/short_user";
@@ -46,7 +46,7 @@ export function LateLoans() {
   if (!loans) return <Loading />;
 
   // Group by "late" category
-  const grouped = loans.reduce((grp: APILoanWithUser[][], loan) => {
+  const grouped = loans.reduce((grp: Loan[][], loan) => {
     const cat = categorize(loan.stop);
     if (cat) {
       if (grp[cat] == null) grp[cat] = [];

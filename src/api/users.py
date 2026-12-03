@@ -14,7 +14,6 @@ from playhouse.shortcuts import model_to_dict
 from pydantic import BaseModel
 
 import api
-from api.loans import ApiLoan
 from api.models import APISendMailResult, APIUser
 from api.pwmodels import EMail, Item, Loan, User, db
 from api.system import (
@@ -27,12 +26,22 @@ from api.system import (
     send_email,
 )
 
-router = APIRouter()
+
+class UserHistoryLoan(BaseModel):
+    id: int
+    name: str
+    start: datetime.date
+    stop: datetime.date
+    status: str
+    extended: int
 
 
 class UserPreferences(BaseModel):
     newsletter_optin: bool
     email_optin: bool
+
+
+router = APIRouter()
 
 
 @router.post("/users", tags=["users"])
@@ -283,7 +292,7 @@ def get_user(
 )
 def get_user_history(
     user_id: int, auth: Annotated[AuthUser, Depends(auth_user)]
-) -> list[ApiLoan]:
+) -> list[UserHistoryLoan]:
     # Must be authenticated. If not checking self, must have the right
     if user_id != auth.id:
         auth.check_right("user_manage")
@@ -295,7 +304,7 @@ def get_user_history(
         .order_by(Loan.stop.desc())
     )
     with db:
-        return [ApiLoan(**i) for i in query.dicts().iterator()]
+        return [i.to_model(UserHistoryLoan) for i in query]
 
 
 @router.post("/users/{user_id}", tags=["user"])

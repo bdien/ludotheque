@@ -56,12 +56,11 @@ def test_create_item_attributes():
     assert newjson.items() <= item.items()
 
 
-@pytest.mark.parametrize("big", [True, False])
 @pytest.mark.parametrize("outside", [True, False])
-def test_create_item_bigoutside(big, outside):
+def test_create_item_outside(outside):
     response = client.post(
         "/items",
-        json={"name": "objet", "big": big, "outside": outside},
+        json={"name": "objet", "outside": outside},
         headers=AUTH_ADMIN,
     )
     newitem = response.json()
@@ -69,7 +68,6 @@ def test_create_item_bigoutside(big, outside):
     # Check in API
     response = client.get(f"/items/{newitem['id']}")
     item = response.json()
-    assert item["big"] == big
     assert item["outside"] == outside
 
 
@@ -122,7 +120,6 @@ def test_delete_unknown_item():
         {"players_min": 1},
         {"players_max": 16},
         {"age": 4},
-        {"big": True},
         {"outside": True},
     ],
 )

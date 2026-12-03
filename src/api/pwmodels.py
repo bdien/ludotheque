@@ -3,8 +3,10 @@ import os
 import re
 import uuid
 from datetime import date, datetime, timedelta
+from typing import TypeVar
 
 import peewee
+import pydantic
 from playhouse.shortcuts import model_to_dict
 from playhouse.sqlite_ext import JSONField
 
@@ -61,6 +63,11 @@ class BaseModel(peewee.Model):
     def to_dict(self):
         return model_to_dict(self, recurse=False)
 
+    TOMODEL_RETTYPE = TypeVar("TOMODEL_RETTYPE", bound=pydantic.BaseModel)
+
+    def to_model(self, model: type[TOMODEL_RETTYPE]) -> TOMODEL_RETTYPE:
+        return model(**model_to_dict(self, recurse=False))
+
 
 def today_plus_loantime():
     from api.internalconfig import get_config
@@ -102,7 +109,6 @@ class Item(BaseModel):
     players_max = peewee.IntegerField(null=True)
     gametime = peewee.IntegerField(null=True)
     age = peewee.IntegerField(null=True)
-    big = peewee.BooleanField(default=False)
     outside = peewee.BooleanField(default=False)
     content = JSONField(null=True)
     pictures = JSONField(default=list)

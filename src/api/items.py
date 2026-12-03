@@ -5,13 +5,15 @@ import datetime
 import hashlib
 import io
 import os
-from typing import Annotated, Any, cast
+from typing import Annotated, Any, Literal, cast
 
 import peewee
 from fastapi import APIRouter, Body, Depends, HTTPException, Request
 from fastapi.responses import HTMLResponse, PlainTextResponse
 from PIL import Image, UnidentifiedImageError
+from pydantic import BaseModel, Field
 
+from api.loans import ApiLoan
 from api.tools import generate_opengraph
 
 # Pillow safety limits
@@ -25,7 +27,7 @@ _MAX_PICTURE_B64_LEN = 16 * 1024 * 1024
 from playhouse.shortcuts import model_to_dict
 
 import api
-from api.models import APICategory, APIItem
+from api.models import APIItem
 from api.pwmodels import (
     Category,
     Item,
@@ -39,6 +41,49 @@ from api.pwmodels import (
 from api.system import AuthUser, auth_user, auth_user_required, log_event
 
 LUDO_STORAGE = os.getenv("LUDO_STORAGE", "../../storage").removesuffix("/")
+
+
+class ApiItemCategory(BaseModel):
+    id: Annotated[int, Field(description="ID de la catégorie", examples=[41, 655])]
+    name: Annotated[
+        str,
+        Field(
+            description="Nom de la catégorie",
+            examples=["Jeu de Plateau", "Jeu de Rôle"],
+        ),
+    ]
+
+
+class ApiItemLink(BaseModel):
+    name: str
+    ref: str
+    extra: Any = None
+
+
+class ApiItem(BaseModel):
+    id: int
+    name: str
+    enabled: bool = True
+    players_min: int
+    players_max: int
+    gametime: int
+    age: int
+    big: bool = False
+    outside: bool = False
+    content: Any = None
+    pictures: list[str] | None = None
+    notes: str | None = None
+    lastseen: datetime.datetime
+    created_at: datetime.datetime
+    categories: list[int] | None = None
+    links: list[ApiItemLink] | None = None
+    bases: list[int] | None = None
+    extensions: list[int] | None = None
+    is_extension: bool = False
+    rating: float | None = None
+    return_date: datetime.datetime | None = None
+    loans: list[ApiLoan] | None = None
+
 
 router = APIRouter()
 
@@ -132,7 +177,6 @@ def get_items(
         Item.players_min,
         Item.players_max,
         Item.age,
-        Item.big,
         Item.outside,
         Item.created_at,
         subquery.c.status,
@@ -163,6 +207,7 @@ def get_items(
         extensions = _extension_ids()
         for entry in items:
             entry["is_extension"] = entry["id"] in extensions
+            entry["big"] = False
         return items
 
 
@@ -206,7 +251,6 @@ def get_items_lastseen(
             Item.select(Item.id, Item.age, Item.lastseen)
             .where(Item.lastseen < start)
             .where(Item.enabled)
-            .where(Item.big == False)  # noqa: E712
             .order_by(Item.lastseen.asc())
             .dicts()
         )
@@ -237,21 +281,17 @@ def get_items_nbloans(auth: Annotated[AuthUser, Depends(auth_user_required)]):
 
 
 @router.get("/items/search", tags=["items"])
-def search_item(
-    q: str | None = None, include_loaned: bool = False, big_only: bool = False
-):
+def search_item(q: str | None = None, include_loaned: bool = False):
     "Return a list of max 10 items matching filter (excluding loaned ones by default)"
 
     with db:
         query = (
-            Item.select(Item.id, Item.age, Item.name, Item.big)
+            Item.select(Item.id, Item.age, Item.name)
             .where((Item.name ** f"%{q}%") | (Item.id ** f"%{q}%"))
             .where(Item.enabled)
             .order_by(Item.id)
             .limit(10)
         )
-        if big_only:
-            query = query.where(Item.big)
         if not include_loaned:
             loaned_items = Loan.select(Loan.item).where(Loan.status == "out")
             query = query.where(Item.id.not_in(loaned_items))
@@ -356,7 +396,7 @@ def get_item(
 
 
 @router.get("/items/{item_id}/opengraph", tags=["item"], response_class=HTMLResponse)
-def get_item_opengraph(item_id: int):
+def get_item_opengraph(item_id: int) -> str:
     "Render a public opengraph preview for bots"
     with db:
         item = Item.get_or_none(Item.id == item_id)
@@ -556,7 +596,7 @@ async def create_item_rating(
 @router.delete("/items/{item_id}", tags=["item"])
 async def delete_item(
     item_id: int, auth: Annotated[AuthUser, Depends(auth_user_required)]
-) -> str:
+) -> Literal["OK"]:
     "Delete an item"
     auth.check_right("item_delete")
     with db:
@@ -581,20 +621,21 @@ async def delete_item(
 
 
 @router.get("/categories", tags=["categories"])
-def get_categories() -> list[APICategory]:
+def get_categories() -> list[ApiItemCategory]:
     "Return all categories"
     with db:
-        return list(Category.select().order_by(Category.name).dicts())
+        query = Category.select().order_by(Category.name)
+        return [i.to_model(ApiItemCategory) for i in query]
 
 
 @router.post("/categories", tags=["categories"])
 async def create_category(
     name: Annotated[str, Body(embed=True)],
     auth: Annotated[AuthUser, Depends(auth_user_required)],
-) -> APICategory:
+) -> ApiItemCategory:
     auth.check_right("item_manage")
     with db:
-        return Category.create(name=name)
+        return Category.create(name=name).to_model(ApiItemCategory)
 
 
 @router.post("/categories/{cat_id}", tags=["categories"])
@@ -602,7 +643,7 @@ async def update_category(
     cat_id: int,
     name: Annotated[str, Body(embed=True)],
     auth: Annotated[AuthUser, Depends(auth_user_required)],
-) -> APICategory:
+) -> ApiItemCategory:
     auth.check_right("item_manage")
     with db:
         cats = (
@@ -611,4 +652,4 @@ async def update_category(
             .returning(Category)
             .execute()
         )
-        return cats[0]
+        return cats[0].to_model(ApiItemCategory)

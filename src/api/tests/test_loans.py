@@ -5,6 +5,7 @@ import pytest
 from conftest import AUTH_ADMIN, AUTH_USER, AUTH_USER_ID, fake_auth_user
 from fastapi.testclient import TestClient
 
+import api
 from api.main import app
 from api.pwmodels import Item, ItemExtension, Ledger, Loan, User, db
 from api.system import auth_user, get_next_saturday
@@ -12,19 +13,6 @@ from api.system import auth_user, get_next_saturday
 client = TestClient(app)
 app.dependency_overrides[auth_user] = fake_auth_user
 
-PRICING = {
-    "regular": 0.5,
-    "card": 12,
-    "card_value": 14,
-    "yearly": 10,
-}
-PRICING_BIG = {
-    "regular": 5,
-    "associations": 7,
-    "deposit_single": 80,
-    "deposit_base": 50,
-    "deposit_per_game": 50,
-}
 LOAN_EXTEND_MAX = 1
 LOAN_EXTEND_WEEKS = 3
 
@@ -311,24 +299,22 @@ def test_delete_loan():
 def test_loan_cost():
     with db:
         user = User.create(name="Bob", email="bob", credit=10)
-        item_big = Item.create(name="big", big=True)
-        item_reg = Item.create(name="reg", big=False)
+        item_outside = Item.create(name="outside")
+        item_reg = Item.create(name="reg")
 
     response = client.post(
         "/loans",
-        json={"user": user.id, "items": [item_big.id, item_reg.id]},
+        json={"user": user.id, "items": [item_outside.id, item_reg.id]},
         headers=AUTH_ADMIN,
     ).json()
 
     # Check costs
 
-    assert response["cost"] == PRICING_BIG["regular"] + PRICING["regular"]
+    assert response["cost"] == api.config.pricing.regular * 2
 
     # Check in DB
     with db:
-        assert (
-            User.get(id=user).credit == 10 - PRICING_BIG["regular"] - PRICING["regular"]
-        )
+        assert User.get(id=user).credit == 10 - api.config.pricing.regular * 2
 
 
 def test_loan_subscription():
@@ -343,9 +329,9 @@ def test_loan_subscription():
 
     del response["stop_date"]
     assert response == {
-        "cost": PRICING["yearly"],
-        "items_cost": [PRICING["yearly"]],
-        "topay": {"credit": 0, "real": PRICING["yearly"]},
+        "cost": api.config.pricing.yearly,
+        "items_cost": [api.config.pricing.yearly],
+        "topay": {"credit": 0, "real": api.config.pricing.yearly},
         "new_credit": 100,
         "loans": [],
     }
@@ -398,16 +384,16 @@ def test_loan_fillcard():
 
     del response["stop_date"]
     assert response == {
-        "cost": PRICING["card"],
-        "items_cost": [PRICING["card"]],
-        "topay": {"credit": 0, "real": PRICING["card"]},
-        "new_credit": 100 + PRICING["card_value"],
+        "cost": api.config.pricing.card,
+        "items_cost": [api.config.pricing.card],
+        "topay": {"credit": 0, "real": api.config.pricing.card},
+        "new_credit": 100 + api.config.pricing.card_value,
         "loans": [],
     }
 
     with db:
         newuser = User.get(name="Bob")
-        assert newuser.credit == 100 + PRICING["card_value"]
+        assert newuser.credit == 100 + api.config.pricing.card_value
 
 
 def test_loan_fillcard_simulation():
@@ -422,10 +408,10 @@ def test_loan_fillcard_simulation():
 
     del response["stop_date"]
     assert response == {
-        "cost": PRICING["card"],
-        "items_cost": [PRICING["card"]],
-        "topay": {"credit": 0, "real": PRICING["card"]},
-        "new_credit": 100 + PRICING["card_value"],
+        "cost": api.config.pricing.card,
+        "items_cost": [api.config.pricing.card],
+        "topay": {"credit": 0, "real": api.config.pricing.card},
+        "new_credit": 100 + api.config.pricing.card_value,
         "loans": [],
     }
 
@@ -446,22 +432,26 @@ def test_loan_fillcard_plus_subscription():
 
     del response["stop_date"]
     assert response == {
-        "cost": PRICING["yearly"] + PRICING["card"],
-        "items_cost": [PRICING["yearly"], PRICING["card"]],
-        "topay": {"credit": 0, "real": PRICING["yearly"] + PRICING["card"]},
-        "new_credit": 100 + PRICING["card_value"],
+        "cost": api.config.pricing.yearly + api.config.pricing.card,
+        "items_cost": [api.config.pricing.yearly, api.config.pricing.card],
+        "topay": {
+            "credit": 0,
+            "real": api.config.pricing.yearly + api.config.pricing.card,
+        },
+        "new_credit": 100 + api.config.pricing.card_value,
         "loans": [],
     }
 
 
 def test_loan_fillcard_plus_item():
     with db:
-        user = User.create(name="Bob", email="bob", credit=1)  # User starts with 1
-        item_big = Item.create(name="big", big=True)
+        user = User.create(name="Bob", email="bob", credit=0.5)
+        item_r1 = Item.create(name="reg")
+        item_r2 = Item.create(name="reg")
 
     response = client.post(
         "/loans",
-        json={"user": user.id, "items": [item_big.id, -2]},  # Item + Subscription
+        json={"user": user.id, "items": [item_r1.id, item_r2.id, -2]},  # + Subscription
         headers=AUTH_ADMIN,
     ).json()
 
@@ -471,16 +461,25 @@ def test_loan_fillcard_plus_item():
 
     del response["stop_date"]
     assert response == {
-        "cost": PRICING_BIG["regular"] + PRICING["card"],
-        "items_cost": [PRICING_BIG["regular"], PRICING["card"]],
-        "topay": {"credit": PRICING_BIG["regular"], "real": PRICING["card"]},
-        "new_credit": 1 + PRICING["card_value"] - PRICING_BIG["regular"],
+        "cost": api.config.pricing.regular * 2 + api.config.pricing.card,
+        "items_cost": [
+            api.config.pricing.regular,
+            api.config.pricing.regular,
+            api.config.pricing.card,
+        ],
+        "topay": {
+            "credit": api.config.pricing.regular * 2,
+            "real": api.config.pricing.card,
+        },
+        "new_credit": api.config.pricing.card_value - api.config.pricing.regular,
         "loans": [],
     }
 
     with db:
         newuser = User.get(name="Bob")
-        assert newuser.credit == 1 + PRICING["card_value"] - PRICING_BIG["regular"]
+        assert (
+            newuser.credit == api.config.pricing.card_value - api.config.pricing.regular
+        )
 
 
 def test_loan_fillcard_benevole():
@@ -500,16 +499,16 @@ def test_loan_fillcard_benevole():
 
     del response["stop_date"]
     assert response == {
-        "cost": PRICING["card"],
-        "items_cost": [0, PRICING["card"]],
-        "topay": {"credit": 0, "real": PRICING["card"]},
-        "new_credit": 1 + PRICING["card_value"],
+        "cost": api.config.pricing.card,
+        "items_cost": [0, api.config.pricing.card],
+        "topay": {"credit": 0, "real": api.config.pricing.card},
+        "new_credit": 1 + api.config.pricing.card_value,
         "loans": [],
     }
 
     with db:
         newuser = User.get(name="Bob")
-        assert newuser.credit == 1 + PRICING["card_value"]
+        assert newuser.credit == 1 + api.config.pricing.card_value
 
 
 def test_loan_fillcard_admin():
@@ -529,16 +528,16 @@ def test_loan_fillcard_admin():
 
     del response["stop_date"]
     assert response == {
-        "cost": PRICING["card"],
-        "items_cost": [0, PRICING["card"]],
-        "topay": {"credit": 0, "real": PRICING["card"]},
-        "new_credit": 1 + PRICING["card_value"],
+        "cost": api.config.pricing.card,
+        "items_cost": [0, api.config.pricing.card],
+        "topay": {"credit": 0, "real": api.config.pricing.card},
+        "new_credit": 1 + api.config.pricing.card_value,
         "loans": [],
     }
 
     with db:
         newuser = User.get(name="Bob")
-        assert newuser.credit == 1 + PRICING["card_value"]
+        assert newuser.credit == 1 + api.config.pricing.card_value
 
 
 def _make_base_and_ext(credit=0):
@@ -562,8 +561,8 @@ def test_loan_extension_free_with_base():
     )
     assert response.status_code == 200
     body = response.json()
-    assert body["items_cost"] == [PRICING["regular"], 0]
-    assert body["cost"] == PRICING["regular"]
+    assert body["items_cost"] == [api.config.pricing.regular, 0]
+    assert body["cost"] == api.config.pricing.regular
     with db:
         assert Loan.select().count() == 0
         assert Ledger.select().count() == 0
@@ -576,16 +575,16 @@ def test_loan_extension_free_with_base():
     )
     assert response.status_code == 200
     body = response.json()
-    assert body["items_cost"] == [PRICING["regular"], 0]
-    assert body["cost"] == PRICING["regular"]
-    assert body["topay"] == {"credit": 0, "real": PRICING["regular"]}
+    assert body["items_cost"] == [api.config.pricing.regular, 0]
+    assert body["cost"] == api.config.pricing.regular
+    assert body["topay"] == {"credit": 0, "real": api.config.pricing.regular}
 
     # Ledger: extension line at cost=0, money=0
     with db:
         loans = list(Loan.select().where(Loan.user == user_id, Loan.status == "out"))
         assert len(loans) == 2
         entries = {e.item_id: e for e in Ledger.select().where(Ledger.user == user_id)}
-        assert entries[base_id].cost == PRICING["regular"]
+        assert entries[base_id].cost == api.config.pricing.regular
         assert entries[ext_id].cost == 0
         assert entries[ext_id].money == 0
 
@@ -599,8 +598,8 @@ def test_loan_extension_alone_pays():
     )
     assert response.status_code == 200
     body = response.json()
-    assert body["items_cost"] == [PRICING["regular"]]
-    assert body["cost"] == PRICING["regular"]
+    assert body["items_cost"] == [api.config.pricing.regular]
+    assert body["cost"] == api.config.pricing.regular
 
 
 def test_loan_extension_wrong_base_pays():
@@ -614,8 +613,11 @@ def test_loan_extension_wrong_base_pays():
     )
     assert response.status_code == 200
     body = response.json()
-    assert body["items_cost"] == [PRICING["regular"], PRICING["regular"]]
-    assert body["cost"] == 2 * PRICING["regular"]
+    assert body["items_cost"] == [
+        api.config.pricing.regular,
+        api.config.pricing.regular,
+    ]
+    assert body["cost"] == 2 * api.config.pricing.regular
 
 
 def test_loan_extension_multi_free():
@@ -630,8 +632,8 @@ def test_loan_extension_multi_free():
     )
     assert response.status_code == 200
     body = response.json()
-    assert body["items_cost"] == [PRICING["regular"], 0, 0]
-    assert body["cost"] == PRICING["regular"]
+    assert body["items_cost"] == [api.config.pricing.regular, 0, 0]
+    assert body["cost"] == api.config.pricing.regular
 
 
 def test_loan_extension_base_already_out_still_pays():
@@ -647,7 +649,7 @@ def test_loan_extension_base_already_out_still_pays():
     )
     assert response.status_code == 200
     body = response.json()
-    assert body["items_cost"] == [PRICING["regular"]]
+    assert body["items_cost"] == [api.config.pricing.regular]
 
 
 def test_loan_extension_benevole_stays_free():

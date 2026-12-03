@@ -7,18 +7,23 @@ from pydantic.json_schema import GenerateJsonSchema
 
 from api.bigitems import ApiBigItem, ApiBigItemResponse
 from api.bigloans import BigLoanCreation, BigLoanResponse, BigLoanStartClose
+from api.items import ApiItem, ApiItemCategory, ApiItemLink
 from api.loans import ApiLoan
-from api.users import UserPreferences
+from api.users import UserHistoryLoan, UserPreferences
 
 # Add response models here as they are adopted by the WebUI.
 RESPONSE_MODELS = (
-    UserPreferences,
     ApiBigItemResponse,
     ApiBigItem,
+    ApiItem,
+    ApiItemCategory,
+    ApiItemLink,
     ApiLoan,
     BigLoanResponse,
     BigLoanCreation,
     BigLoanStartClose,
+    UserHistoryLoan,
+    UserPreferences,
 )
 
 

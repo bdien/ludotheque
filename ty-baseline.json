@@ -29,6 +29,12 @@
         "lineCount": 1
       },
       {
+        "rule": "invalid-assignment",
+        "startColumn": 12,
+        "endColumn": 24,
+        "lineCount": 1
+      },
+      {
         "rule": "missing-attribute",
         "startColumn": 27,
         "endColumn": 39,
@@ -68,18 +74,6 @@
         "rule": "missing-attribute",
         "startColumn": 68,
         "endColumn": 75,
-        "lineCount": 1
-      },
-      {
-        "rule": "invalid-explicit-return",
-        "startColumn": 15,
-        "endColumn": 70,
-        "lineCount": 1
-      },
-      {
-        "rule": "invalid-explicit-return",
-        "startColumn": 15,
-        "endColumn": 41,
         "lineCount": 1
       }
     ],

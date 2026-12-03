@@ -1,7 +1,6 @@
 import datetime
-from typing import Annotated
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict
 
 from api.loans import ApiLoan
 
@@ -52,17 +51,6 @@ class APIItem(BaseModel):
     created_at: datetime.date | None = None
 
     model_config = ConfigDict(from_attributes=True)
-
-
-class APICategory(BaseModel):
-    id: Annotated[int, Field(description="ID de la catégorie", examples=[41, 655])]
-    name: Annotated[
-        str,
-        Field(
-            description="Nom de la catégorie",
-            examples=["Jeu de Plateau", "Jeu de Rôle"],
-        ),
-    ]
 
 
 class APISendMailResult(BaseModel):

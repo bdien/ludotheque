@@ -1,6 +1,6 @@
 import datetime
 import logging
-from typing import Annotated
+from typing import Annotated, Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Request
 from playhouse.shortcuts import model_to_dict
@@ -14,31 +14,29 @@ router = APIRouter()
 
 
 class ApiLoan(BaseModel):
+    "Full representation of a loan"
+
     id: int
+    user: int
     item: int
-    name: str | None = None
     start: datetime.date
     stop: datetime.date
-    status: str | None = None
-    extended: int | None = None
-
-
-class ApiLoanWithUser(ApiLoan):
-    user: int
+    status: str
+    extended: int
 
 
 @router.get("/loans", tags=["loans"])
-def get_loans(auth: Annotated[AuthUser, Depends(auth_user_required)]):
+def get_loans(auth: Annotated[AuthUser, Depends(auth_user_required)]) -> list[ApiLoan]:
     auth.check_right("loan_manage")
     loans = Loan.select().order_by(Loan.stop, Loan.user)
     with db:
-        return list(loans.dicts())
+        return [i.to_model(ApiLoan) for i in loans]
 
 
 @router.get("/loans/late", tags=["loans"])
 def get_loans_late(
     auth: Annotated[AuthUser, Depends(auth_user_required)], mindays: int = 0
-):
+) -> list[ApiLoan]:
     auth.check_right("loan_manage")
     stop_date = datetime.date.today() - datetime.timedelta(days=mindays)
 
@@ -46,10 +44,10 @@ def get_loans_late(
     loans = loans.where(Loan.status == "out", Loan.stop < stop_date)
 
     with db:
-        return list(loans.dicts())
+        return [i.to_model(ApiLoan) for i in loans]
 
 
-def calculate_loan_stop_date(summer_mode: bool = False) -> datetime.date:
+def __calculate_loan_stop_date(summer_mode: bool = False) -> datetime.date:
     "Calculate the stop date for a new loan, based on the next opening saturday + LOAN_WEEKS"
 
     today = datetime.date.today()
@@ -72,8 +70,6 @@ def calculate_loan_stop_date(summer_mode: bool = False) -> datetime.date:
 
 
 def __get_item_price(item: Item) -> float:
-    if item.big:
-        return api.config.pricing_big.regular
     if api.config.summer_mode:
         return api.config.pricing.regular_summer
     return api.config.pricing.regular
@@ -106,7 +102,7 @@ async def create_loan(
 
         # Final stop date
         summer_mode: bool = api.config.summer_mode
-        loan_stop_date = calculate_loan_stop_date(summer_mode)
+        loan_stop_date = __calculate_loan_stop_date(summer_mode)
 
         # Will contains the final prices for all items + subscription + card
         final_prices = body["items"].copy()
@@ -246,11 +242,13 @@ async def create_loan(
 
 
 @router.get("/loans/{loan_id}", tags=["loan"])
-def get_loan(loan_id: int, auth: Annotated[AuthUser, Depends(auth_user_required)]):
+def get_loan(
+    loan_id: int, auth: Annotated[AuthUser, Depends(auth_user_required)]
+) -> ApiLoan:
     auth.check_right("loan_manage")
     with db:
         if loan := Loan.get_or_none(loan_id):
-            return model_to_dict(loan, recurse=False)
+            return loan.to_model(ApiLoan)
     raise HTTPException(404)
 
 
@@ -263,7 +261,9 @@ def close_loan_post(
 
 
 @router.get("/loans/{loan_id}/close", tags=["loan"])
-def close_loan(loan_id: int, auth: Annotated[AuthUser, Depends(auth_user_required)]):
+def close_loan(
+    loan_id: int, auth: Annotated[AuthUser, Depends(auth_user_required)]
+) -> ApiLoan:
     auth.check_right("loan_manage")
     with db:
         loan = Loan.get_or_none(Loan.id == loan_id)
@@ -286,11 +286,13 @@ def close_loan(loan_id: int, auth: Annotated[AuthUser, Depends(auth_user_require
             Item.id == loan.item
         ).execute()
 
-        return model_to_dict(loan, recurse=False)
+        return loan.to_model(ApiLoan)
 
 
 @router.post("/loans/{loan_id}/extend", tags=["loan"])
-def extend_loan(loan_id: int, auth: Annotated[AuthUser, Depends(auth_user_required)]):
+def extend_loan(
+    loan_id: int, auth: Annotated[AuthUser, Depends(auth_user_required)]
+) -> ApiLoan:
     with db:
         loan = Loan.get_or_none(Loan.id == loan_id)
         if not loan:
@@ -313,13 +315,13 @@ def extend_loan(loan_id: int, auth: Annotated[AuthUser, Depends(auth_user_requir
         loan.extended += 1
         loan.save()
 
-        return model_to_dict(loan, recurse=False)
+        return loan.to_model(ApiLoan)
 
 
 @router.delete("/loans/{loan_id}", tags=["loan"])
 async def delete_loan(
     loan_id: int, auth: Annotated[AuthUser, Depends(auth_user_required)]
-):
+) -> Literal["OK"]:
     auth.check_right("loan_delete")
     with db:
         loan = Loan.get_or_none(Loan.id == loan_id)

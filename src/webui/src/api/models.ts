@@ -101,7 +101,7 @@ export interface ItemModel {
   loanstop?: string;
   status?: string;
   return?: string;
-  loans?: APILoanWithUser[];
+  loans?: Loan[];
   bases?: ItemBaseLink[];
   extensions?: ItemBaseLink[];
   is_extension?: boolean;
@@ -113,10 +113,6 @@ export interface APIUserHistoryItem {
   stop: string;
   item: number;
   name: string;
-}
-
-export interface APILoanWithUser extends Loan {
-  user: number;
 }
 
 export interface Account {
