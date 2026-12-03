@@ -1,10 +1,10 @@
-import datetime
+import datetime as dt
 import logging
 from typing import Annotated, Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Request
 from playhouse.shortcuts import model_to_dict
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 import api
 from api.pwmodels import Item, ItemExtension, Ledger, Loan, User, db
@@ -17,18 +17,27 @@ class ApiLoan(BaseModel):
     "Full representation of a loan"
 
     id: int
-    user: int
+    user: Annotated[
+        int | None,
+        Field(
+            description="Emprunteur (Vide si supprimé)",
+            examples=[3, 66, None],
+        ),
+    ]
     item: int
-    start: datetime.date
-    stop: datetime.date
+    start: dt.date
+    stop: dt.date
     status: str
     extended: int
 
 
 @router.get("/loans", tags=["loans"])
 def get_loans(auth: Annotated[AuthUser, Depends(auth_user_required)]) -> list[ApiLoan]:
+    "Retourne tous les prêts depuis 2 ans"
     auth.check_right("loan_manage")
-    loans = Loan.select().order_by(Loan.stop, Loan.user)
+
+    twoyears = dt.date.today() - dt.timedelta(days=365 * 2)
+    loans = Loan.select().where(Loan.stop > twoyears).order_by(Loan.stop, Loan.user)
     with db:
         return [i.to_model(ApiLoan) for i in loans]
 
@@ -37,8 +46,9 @@ def get_loans(auth: Annotated[AuthUser, Depends(auth_user_required)]) -> list[Ap
 def get_loans_late(
     auth: Annotated[AuthUser, Depends(auth_user_required)], mindays: int = 0
 ) -> list[ApiLoan]:
+    "Retourne tous les prêts en retard"
     auth.check_right("loan_manage")
-    stop_date = datetime.date.today() - datetime.timedelta(days=mindays)
+    stop_date = dt.date.today() - dt.timedelta(days=mindays)
 
     loans = Loan.select().order_by(Loan.stop, Loan.user)
     loans = loans.where(Loan.status == "out", Loan.stop < stop_date)
@@ -47,14 +57,14 @@ def get_loans_late(
         return [i.to_model(ApiLoan) for i in loans]
 
 
-def __calculate_loan_stop_date(summer_mode: bool = False) -> datetime.date:
+def __calculate_loan_stop_date(summer_mode: bool = False) -> dt.date:
     "Calculate the stop date for a new loan, based on the next opening saturday + LOAN_WEEKS"
 
-    today = datetime.date.today()
+    today = dt.date.today()
     loan_duration_weeks = (
         api.config.loan_weeks_summer if summer_mode else api.config.loan_weeks
     )
-    theorical_date = today + datetime.timedelta(days=7 * loan_duration_weeks)
+    theorical_date = today + dt.timedelta(days=7 * loan_duration_weeks)
 
     # Adjusted for public holidays
     adjusted = get_next_saturday(theorical_date)
@@ -64,7 +74,7 @@ def __calculate_loan_stop_date(summer_mode: bool = False) -> datetime.date:
         while theorical_date > today:
             if not is_holiday(theorical_date):
                 return theorical_date
-            theorical_date -= datetime.timedelta(days=7)
+            theorical_date -= dt.timedelta(days=7)
 
     return adjusted
 
@@ -167,12 +177,12 @@ async def create_loan(
 
         # Update user credit and lastseen
         user.credit -= topay_fromcredit
-        user.lastseen = datetime.date.today()
+        user.lastseen = dt.date.today()
 
         # Write in DB
         loans = []
         if not simulation:
-            today = datetime.date.today()
+            today = dt.date.today()
             remaining_topay_fromcredit = topay_fromcredit
 
             # For each item, forget any other loan and create a new one
@@ -200,7 +210,7 @@ async def create_loan(
                 )
 
                 # Update item lastseen column
-                i.lastseen = datetime.date.today()
+                i.lastseen = dt.date.today()
                 i.save()
 
             # Update user credit and subscription (And reenable if needed)
@@ -213,8 +223,8 @@ async def create_loan(
                     money=api.config.pricing.yearly,
                 )
                 user.subscription = max(
-                    datetime.date.today(), user.subscription
-                ) + datetime.timedelta(days=366)
+                    dt.date.today(), user.subscription
+                ) + dt.timedelta(days=366)
                 user.enabled = True
             if fillcard:
                 Ledger.create(
@@ -272,19 +282,15 @@ def close_loan(
         if loan.status != "out":
             raise HTTPException(400, "Already closed")
 
-        loan.stop = datetime.date.today()
+        loan.stop = dt.date.today()
         loan.status = "in"
         loan.save()
 
         # Update user lastseen column
-        User.update(lastseen=datetime.date.today()).where(
-            User.id == loan.user
-        ).execute()
+        User.update(lastseen=dt.date.today()).where(User.id == loan.user).execute()
 
         # Update item lastseen column
-        Item.update(lastseen=datetime.date.today()).where(
-            Item.id == loan.item
-        ).execute()
+        Item.update(lastseen=dt.date.today()).where(Item.id == loan.item).execute()
 
         return loan.to_model(ApiLoan)
 
@@ -308,7 +314,7 @@ def extend_loan(
         # Take the most recent date (today or current stop), add the extension
         # duration (in weeks) and adjust it to the next opening saturday
         extend_weeks = api.config.loan_extend_weeks
-        theorical_date = max(datetime.date.today(), loan.stop) + datetime.timedelta(
+        theorical_date = max(dt.date.today(), loan.stop) + dt.timedelta(
             days=7 * extend_weeks
         )
         loan.stop = get_next_saturday(theorical_date)

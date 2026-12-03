@@ -73,7 +73,10 @@ export interface ApiItemLink {
  */
 export interface ApiLoan {
   id: number;
-  user: number;
+  /**
+   * Emprunteur (Vide si supprimé)
+   */
+  user: number | null;
   item: number;
   start: string;
   stop: string;
@@ -143,7 +146,10 @@ export interface LedgerEntry {
  */
 export interface Loan {
   id: number;
-  user: number;
+  /**
+   * Emprunteur (Vide si supprimé)
+   */
+  user: number | null;
   item: number;
   start: string;
   stop: string;
