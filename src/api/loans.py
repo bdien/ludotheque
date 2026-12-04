@@ -119,7 +119,9 @@ async def create_loan(
 
         # Special cases (Yearly subscription (-1) / Fill loan card (-2))
         if subscription := -1 in body["items"]:
-            final_prices[final_prices.index(-1)] = api.config.pricing.yearly
+            final_prices[final_prices.index(-1)] = (
+                api.config.pricing.yearly if (user.role != "admin") else 0
+            )
             body["items"].remove(-1)
         if fillcard := -2 in body["items"]:
             final_prices[final_prices.index(-2)] = api.config.pricing.card
@@ -138,7 +140,10 @@ async def create_loan(
             raise HTTPException(400, "Some items are already borrowed by the same user")
 
         # Money to pay from "real" money in any case
-        topay_realmoney = api.config.pricing.yearly if subscription else 0
+        subscription_realmoney = (
+            api.config.pricing.yearly if (subscription and user.role != "admin") else 0
+        )
+        topay_realmoney = subscription_realmoney
         if fillcard:
             topay_realmoney += api.config.pricing.card
 
@@ -220,7 +225,7 @@ async def create_loan(
                     user_id=user.id,
                     item_id=-1,
                     cost=api.config.pricing.yearly,
-                    money=api.config.pricing.yearly,
+                    money=subscription_realmoney,
                 )
                 user.subscription = max(
                     dt.date.today(), user.subscription
