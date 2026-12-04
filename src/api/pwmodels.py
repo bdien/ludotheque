@@ -66,7 +66,12 @@ class BaseModel(peewee.Model):
     TOMODEL_RETTYPE = TypeVar("TOMODEL_RETTYPE", bound=pydantic.BaseModel)
 
     def to_model(self, model: type[TOMODEL_RETTYPE]) -> TOMODEL_RETTYPE:
-        return model(**model_to_dict(self, recurse=False))
+        # Dump initial model to dict
+        d = model_to_dict(self, recurse=False)
+        # Add any extra keys from instance attributes that are not private
+        d.update({k: v for k, v in vars(self).items() if not k.startswith("_")})
+        # Convert it to the specified Pydantic model
+        return model(**d)
 
 
 def today_plus_loantime():

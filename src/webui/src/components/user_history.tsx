@@ -1,7 +1,7 @@
 import { Icon, TextField, Typography } from "@mui/material";
 import Box from "@mui/material/Box";
 import { useState } from "react";
-import type { Loan, UserHistoryLoan } from "../api/generated";
+import type { UserHistoryLoan } from "../api/generated";
 import { useUserHistory } from "../api/hooks";
 import { Loading } from "../components/loading";
 import { MiniItemHistory } from "../components/mini_item_history";
@@ -84,7 +84,7 @@ export function UserHistory(props: UserHistoryProps) {
               pt: 1,
             }}
           >
-            {grouped.get(startdate).map((obj: Loan) => (
+            {grouped.get(startdate).map((obj: UserHistoryLoan) => (
               <MiniItemHistory key={obj.id} loan={obj} />
             ))}
           </Box>

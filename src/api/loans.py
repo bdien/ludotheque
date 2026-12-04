@@ -310,7 +310,7 @@ def extend_loan(
         if loan.extended >= api.config.loan_extend_max:
             raise HTTPException(400, "Maximum number of extensions reached")
         # Regular user can only handle his loans
-        if not auth.has_right("loan_manage") and loan.user.id != auth.id:
+        if not auth.has_right("loan_manage") and loan.user_id != auth.id:
             raise HTTPException(404, "Loan not found")
 
         # Take the most recent date (today or current stop), add the extension

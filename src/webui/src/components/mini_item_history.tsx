@@ -2,11 +2,11 @@ import Box from "@mui/material/Box";
 import Skeleton from "@mui/material/Skeleton";
 import Typography from "@mui/material/Typography";
 import { Link } from "wouter";
-import type { Loan } from "../api/generated";
+import type { UserHistoryLoan } from "../api/generated";
 import { useItem } from "../api/hooks";
 
 interface MiniItemHistoryProps {
-  loan: Loan;
+  loan: UserHistoryLoan;
 }
 
 export function MiniItemHistory(props: MiniItemHistoryProps) {

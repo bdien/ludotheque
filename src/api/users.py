@@ -29,11 +29,10 @@ from api.system import (
 
 class ApiUserHistoryLoan(BaseModel):
     id: int
+    item: int
     name: str
     start: datetime.date
     stop: datetime.date
-    status: str
-    extended: int
 
 
 class ApiUserPreferences(BaseModel):
@@ -124,6 +123,7 @@ def get_users(
 ):
     "Return a list of users"
     auth.check_right("user_list")
+    logging.info("== Listing users with query '%s' and limit %s", q, nb)
 
     query = (
         User.select(
@@ -170,6 +170,7 @@ def export_users(auth: Annotated[AuthUser, Depends(auth_user_required)]):
 
     auth.check_right("user_manage")
 
+    logging.info("== Exporting users to CSV")
     f = io.StringIO()
     csvwriter = csv.DictWriter(
         f,
@@ -236,6 +237,7 @@ def search_user(
     if not q:
         return []
 
+    logging.info("== Searching users with query '%s'", q)
     with db:
         return list(
             User.select(User.id, User.name, User.role)
@@ -259,6 +261,7 @@ def get_user(
     if user_id == 0:
         return APIUser(id=0, name="", enabled=True, credit=0, role="user")
 
+    logging.info("== Fetching user %s", user_id)
     with db:
         user = (
             User.select(User, EMail.email)
@@ -305,11 +308,13 @@ def get_user_history(
     if user_id != auth.id:
         auth.check_right("user_manage")
 
+    logging.info("== Fetching history for user %s", user_id)
     query = (
-        Loan.select(Loan.id, Loan.start, Loan.stop, Loan.item, Item.name)
-        .where(Loan.user_id == user_id, Loan.status == "in")  # ty: ignore[missing-attribute]
+        Loan.select(Loan, Item.name.alias("name"))
+        .where(Loan.user == user_id, Loan.status == "in")
         .join(Item)
         .order_by(Loan.stop.desc())
+        .objects()  # Needed to carry the alias
     )
     with db:
         return [i.to_model(ApiUserHistoryLoan) for i in query]

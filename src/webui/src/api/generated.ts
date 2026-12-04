@@ -159,11 +159,10 @@ export interface Loan {
 
 export interface UserHistoryLoan {
   id: number;
+  item: number;
   name: string;
   start: string;
   stop: string;
-  status: string;
-  extended: number;
 }
 
 export interface UserMailResult {
