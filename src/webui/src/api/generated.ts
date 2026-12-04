@@ -157,6 +157,28 @@ export interface Loan {
   extended: number;
 }
 
+export interface UserHistoryLoan {
+  id: number;
+  name: string;
+  start: string;
+  stop: string;
+  status: string;
+  extended: number;
+}
+
+export interface UserMailResult {
+  title: string;
+  body: string;
+  to: string[];
+  sent?: boolean;
+  error?: string | null;
+}
+
+export interface UserPreferences {
+  newsletter_optin: boolean;
+  email_optin: boolean;
+}
+
 export interface BigLoanResponse {
   id: number;
   user_id?: number | null;
@@ -190,18 +212,4 @@ export interface BigLoanCreation {
 
 export interface BigLoanStartClose {
   comments?: string | null;
-}
-
-export interface UserHistoryLoan {
-  id: number;
-  name: string;
-  start: string;
-  stop: string;
-  status: string;
-  extended: number;
-}
-
-export interface UserPreferences {
-  newsletter_optin: boolean;
-  email_optin: boolean;
 }

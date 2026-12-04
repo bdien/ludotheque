@@ -33,10 +33,10 @@ class ApiLoan(BaseModel):
 
 @router.get("/loans", tags=["loans"])
 def get_loans(auth: Annotated[AuthUser, Depends(auth_user_required)]) -> list[ApiLoan]:
-    "Retourne tous les prêts depuis 2 ans"
+    "Retourne tous les prêts depuis 1 an"
     auth.check_right("loan_manage")
 
-    twoyears = dt.date.today() - dt.timedelta(days=365 * 2)
+    twoyears = dt.date.today() - dt.timedelta(days=365)
     loans = Loan.select().where(Loan.stop > twoyears).order_by(Loan.stop, Loan.user)
     with db:
         return [i.to_model(ApiLoan) for i in loans]
@@ -263,14 +263,6 @@ def get_loan(
 
 
 @router.post("/loans/{loan_id}/close", tags=["loan"])
-def close_loan_post(
-    loan_id: int, auth: Annotated[AuthUser, Depends(auth_user_required)]
-):
-    auth.check_right("loan_manage")
-    return close_loan(loan_id, auth)
-
-
-@router.get("/loans/{loan_id}/close", tags=["loan"])
 def close_loan(
     loan_id: int, auth: Annotated[AuthUser, Depends(auth_user_required)]
 ) -> ApiLoan:

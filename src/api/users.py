@@ -14,7 +14,7 @@ from playhouse.shortcuts import model_to_dict
 from pydantic import BaseModel
 
 import api
-from api.models import APISendMailResult, APIUser
+from api.models import APIUser
 from api.pwmodels import EMail, Item, Loan, User, db
 from api.system import (
     AuthUser,
@@ -27,7 +27,7 @@ from api.system import (
 )
 
 
-class UserHistoryLoan(BaseModel):
+class ApiUserHistoryLoan(BaseModel):
     id: int
     name: str
     start: datetime.date
@@ -36,9 +36,17 @@ class UserHistoryLoan(BaseModel):
     extended: int
 
 
-class UserPreferences(BaseModel):
+class ApiUserPreferences(BaseModel):
     newsletter_optin: bool
     email_optin: bool
+
+
+class ApiUserMailResult(BaseModel):
+    title: str
+    body: str
+    to: list[str]
+    sent: bool = False
+    error: str | None = None
 
 
 router = APIRouter()
@@ -186,12 +194,12 @@ def get_myself(auth: Annotated[AuthUser | None, Depends(auth_user)]):
 @router.get("/users/me/preferences", tags=["user"])
 def get_preferences(
     auth: Annotated[AuthUser, Depends(auth_user_required)],
-) -> UserPreferences:
+) -> ApiUserPreferences:
     with db:
         user = User.get_or_none(User.id == auth.id)
         if not user:
             raise HTTPException(404)
-        return UserPreferences(
+        return ApiUserPreferences(
             newsletter_optin=bool(user.newsletter_optin),
             email_optin=bool(user.email_optin),
         )
@@ -200,7 +208,7 @@ def get_preferences(
 @router.patch("/users/me/preferences", tags=["user"])
 async def patch_preferences(
     request: Request, auth: Annotated[AuthUser, Depends(auth_user_required)]
-) -> UserPreferences:
+) -> ApiUserPreferences:
     body = await request.json()
     updates: dict = {}
     for key in ("newsletter_optin", "email_optin"):
@@ -214,7 +222,7 @@ async def patch_preferences(
     with db:
         User.update(**updates).where(User.id == auth.id).execute()
         user = User.get_by_id(auth.id)
-        return UserPreferences(
+        return ApiUserPreferences(
             newsletter_optin=bool(user.newsletter_optin),
             email_optin=bool(user.email_optin),
         )
@@ -292,7 +300,7 @@ def get_user(
 )
 def get_user_history(
     user_id: int, auth: Annotated[AuthUser, Depends(auth_user)]
-) -> list[UserHistoryLoan]:
+) -> list[ApiUserHistoryLoan]:
     # Must be authenticated. If not checking self, must have the right
     if user_id != auth.id:
         auth.check_right("user_manage")
@@ -304,7 +312,7 @@ def get_user_history(
         .order_by(Loan.stop.desc())
     )
     with db:
-        return [i.to_model(UserHistoryLoan) for i in query]
+        return [i.to_model(ApiUserHistoryLoan) for i in query]
 
 
 @router.post("/users/{user_id}", tags=["user"])
@@ -367,12 +375,12 @@ def _shortDate(d: datetime.date):
     return d.strftime(fmt).lstrip("0")
 
 
-@router.post("/users/{user_id}/email", tags=["user"])
+@router.post("/users/{user_id}/email", tags=["user"], response_model_exclude_none=True)
 def send_late_email_manually(
     user_id: int,
     auth: Annotated[AuthUser, Depends(auth_user_required)],
     send: bool | None = False,
-):
+) -> ApiUserMailResult:
     auth.check_right("user_manage")
     with db:
         if send:
@@ -380,7 +388,7 @@ def send_late_email_manually(
         return send_late_email(user_id, send)
 
 
-def send_late_email(user_id: int, send: bool | None = True) -> APISendMailResult:
+def send_late_email(user_id: int, send: bool | None = True) -> ApiUserMailResult:
     user = User.get_or_none(User.id == user_id)
     if not user:
         raise HTTPException(400, "No such user")
@@ -421,9 +429,11 @@ def send_late_email(user_id: int, send: bool | None = True) -> APISendMailResult
     txt = txt.replace("\n", "<br/>")
 
     # Send email
-    result = APISendMailResult(title="Jeux en retard", body=txt, to=emails)
+    result = ApiUserMailResult(title="Jeux en retard", body=txt, to=emails)
     if send:
-        result.update(send_email(result.to, result.title, result.body))
+        res = send_email(result.to, result.title, result.body)
+        result.sent = res["sent"]
+        result.error = res.get("error")
 
     # Update last warning date
     if result.sent:

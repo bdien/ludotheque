@@ -10,7 +10,7 @@ from api.bigloans import BigLoanCreation, BigLoanResponse, BigLoanStartClose
 from api.items import ApiItem, ApiItemCategory, ApiItemLink
 from api.ledger import ApiLedgerEntry
 from api.loans import ApiLoan
-from api.users import UserHistoryLoan, UserPreferences
+from api.users import ApiUserHistoryLoan, ApiUserMailResult, ApiUserPreferences
 
 # Add response models here as they are adopted by the WebUI.
 RESPONSE_MODELS = (
@@ -21,11 +21,12 @@ RESPONSE_MODELS = (
     ApiItemLink,
     ApiLedgerEntry,
     ApiLoan,
+    ApiUserHistoryLoan,
+    ApiUserMailResult,
+    ApiUserPreferences,
     BigLoanResponse,
     BigLoanCreation,
     BigLoanStartClose,
-    UserHistoryLoan,
-    UserPreferences,
 )
 
 

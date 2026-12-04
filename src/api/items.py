@@ -179,7 +179,7 @@ def get_items(
         Item.age,
         Item.outside,
         Item.created_at,
-        subquery.c.status,
+        peewee.fn.COALESCE(subquery.c.status, "in").alias("status"),
     )
     if auth and auth.has_right("item_manage"):
         columns += (Item.lastseen, subquery.c.loanstop)
