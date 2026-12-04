@@ -1,0 +1,24 @@
+# Ludo du Poisson-Lune
+
+Ceci est le site d'une ludothèque physiquement située à Acigné, Ille-et-Vilaine, France. Elle permet aux adhérents d'emprunter des jeux de société, ainsi que des grands jeux d'extérieur.
+
+Conditions d'emprunts:
+ - La ludothèque est ouverte tous les samedis de 10h30 à 12h, sauf les samedis du milieu des vacances scolaires et jours fériés
+ - Elle est située au pôle enfance de la Passerelle [Carte Google Map](https://www.google.com/maps/place/48%C2%B008'04.6%22N+1%C2%B032'15.6%22W")
+ - L'emprunt se fait sur plusieures semaines, détaillé dans l'[API Info](/api/info)
+   - Durée de l'emprunt: `loan.weeks` semaines
+   - Prix d'un emprunt: `pricing.regular`
+   - Prix de l'adhésion: `pricing.yearly`
+   - Pour l'emprunt de grands jeux, nous contacter
+
+## Docs
+
+L'API est au format [OpenAPI](/api/openapi.json).
+
+La partie principale publique est:
+ - [Liste des jeux](/api/items)
+ - [Liste des grands jeux](/api/bigitems)
+
+Notes sur l'API public:
+ - le champ `status` permet de savoir si jeux est disponible "in" ou emprunté "out".
+ - le champ `enabled` est à "false" si le jeu est indisponible (pour réparation, généralement).
