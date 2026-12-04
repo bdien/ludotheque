@@ -413,7 +413,7 @@ async def close_bigloan(
     auth: Annotated[AuthUser, Depends(auth_user_required)],
     bigloan_id: int,
     body: BigLoanStartClose | None = None,
-):
+) -> BigLoanResponse:
     auth.check_right("loan_manage")
 
     with db:

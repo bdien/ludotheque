@@ -203,7 +203,7 @@ def get_items(
     )
 
     with db:
-        items = list(query.dicts())
+        items = list(query.dicts().iterator())
         extensions = _extension_ids()
         for entry in items:
             entry["is_extension"] = entry["id"] in extensions
@@ -295,11 +295,17 @@ def search_item(q: str | None = None, include_loaned: bool = False):
         if not include_loaned:
             loaned_items = Loan.select(Loan.item).where(Loan.status == "out")
             query = query.where(Item.id.not_in(loaned_items))
-        items = list(query.dicts())
+        items = list(query.dicts().iterator())
         extensions = _extension_ids()
         for entry in items:
             entry["is_extension"] = entry["id"] in extensions
         return items
+
+
+class ItemRating(BaseModel):
+    source: str
+    sum: float = 0
+    total: int = 0
 
 
 @router.get("/items/{item_id}", tags=["item"])
@@ -370,15 +376,16 @@ def get_item(
             del base["created_at"]
 
         # Ratings
-        ratings = (
-            Rating.select(
+        ratings = [
+            i.to_model(ItemRating)
+            for i in Rating.select(
                 Rating.source,
                 peewee.fn.sum(Rating.weight * Rating.rating).alias("sum"),
                 peewee.fn.sum(Rating.weight).alias("total"),
             )
             .where(Rating.item == item_id)
             .group_by(Rating.source)
-        )
+        ]
         base["ratings"] = {
             i.source: round(i.sum / i.total, 1) for i in ratings if i.total
         }

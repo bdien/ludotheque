@@ -102,14 +102,14 @@ async def create_user(
     return model_to_dict(user)
 
 
-def re_acc(txt: str) -> str:
+def _re_acc(txt: str) -> str:
     txt = re.escape(txt or "")
     for r in ("[éèëe]", "[aà]", "[cç]", "[uù]", "[îiï]"):
         txt = re.sub(r, r, txt)
     return txt
 
 
-def uniquesplit(lst: str | None) -> list:
+def _uniquesplit(lst: str | None) -> list:
     if not lst:
         return []
     return list(set(lst.split(",")))
@@ -146,7 +146,7 @@ def get_users(
     if nb:
         query = query.limit(nb)
     if q:
-        query = query.where(User.name.regexp(re_acc(q)) | (EMail.email ** f"%{q}%"))
+        query = query.where(User.name.regexp(_re_acc(q)) | (EMail.email ** f"%{q}%"))
 
     with db:
         # Combine fields. Note: We must divide the number of loans per the number of
@@ -154,9 +154,9 @@ def get_users(
         ret = []
         for user in query.order_by(User.name):
             elem = model_to_dict(user) | {
-                "loans": user.loans / max(1, len(uniquesplit(user.emails))),
+                "loans": user.loans / max(1, len(_uniquesplit(user.emails))),
                 "oldest_loan": user.oldest_loan,
-                "emails": uniquesplit(user.emails),
+                "emails": _uniquesplit(user.emails),
             }
             if not auth.has_right("user_manage"):
                 del elem["emails"]
@@ -239,7 +239,7 @@ def search_user(
     with db:
         return list(
             User.select(User.id, User.name, User.role)
-            .where(User.name.regexp(re_acc(q)) | (User.id ** f"%{q}%"))
+            .where(User.name.regexp(_re_acc(q)) | (User.id ** f"%{q}%"))
             .where(User.enabled)
             .order_by(User.name)
             .limit(10)

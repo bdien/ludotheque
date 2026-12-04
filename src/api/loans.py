@@ -1,7 +1,8 @@
 import datetime as dt
 import logging
-from typing import Annotated, Literal
+from typing import Annotated, Literal, cast
 
+import peewee
 from fastapi import APIRouter, Depends, HTTPException, Request
 from playhouse.shortcuts import model_to_dict
 from pydantic import BaseModel, Field
@@ -129,10 +130,11 @@ async def create_loan(
         simulation = body.get("simulation", False)
 
         # Regular items
-        items: list[Item] = [Item.get_or_none(Item.id == i) for i in body["items"]]
-        if not all(items):
+        try:
+            items: list[Item] = [Item.get(Item.id == i) for i in body["items"]]
+        except peewee.DoesNotExist as e:
             logging.error("Cannot find some items")
-            raise HTTPException(400, "Cannot find some items")
+            raise HTTPException(400, "Cannot find some items") from e
 
         # Check if any item was already borrowed by the same user
         if any(item.id in user_items_borrowed for item in items):
@@ -159,10 +161,13 @@ async def create_loan(
 
             # Find all base items linked to the extensions in the cart and build
             # a dictionary mapping extension IDs to their base item IDs
-            ext_base = list(
-                ItemExtension.select(ItemExtension.extension, ItemExtension.base)
-                .where(ItemExtension.extension.in_(items))
-                .tuples()
+            ext_base = cast(
+                list[tuple[int, int]],
+                list(
+                    ItemExtension.select(ItemExtension.extension, ItemExtension.base)
+                    .where(ItemExtension.extension.in_(items))
+                    .tuples()
+                ),
             )
 
             # Now, modify cost_items
