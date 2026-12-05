@@ -17,7 +17,6 @@ import TableCell, { tableCellClasses } from "@mui/material/TableCell";
 import TableContainer from "@mui/material/TableContainer";
 import TableRow from "@mui/material/TableRow";
 import TextField from "@mui/material/TextField";
-import ToggleButton from "@mui/material/ToggleButton";
 import Typography from "@mui/material/Typography";
 import { useState } from "react";
 import { Controller, useForm } from "react-hook-form";
@@ -83,7 +82,6 @@ export function ItemEdit(props: ItemEditProps) {
   const [deleteBusy, setDeleteBusy] = useState<boolean>(false);
   const initialItemId = item?.id;
   const { categories } = useCategories();
-  const [autoId, setAutoId] = useState<boolean>(true);
   const [apiError, setApiError] = useState<string | null>(null);
   // Base games (null = untouched, keep server links as-is on save)
   const [baseGames, setBaseGames] = useState<ItemBaseLink[] | null>(null);
@@ -242,44 +240,6 @@ export function ItemEdit(props: ItemEditProps) {
             }}
           >
             <TableBody>
-              {/* Numéro du jeu */}
-              <TableRow>
-                <TableCell
-                  sx={{
-                    width: "clamp(10ch, 10vw, 300px)",
-                    color: "primary.main",
-                  }}
-                >
-                  Numéro
-                </TableCell>
-                <TableCell style={{ display: "flex" }}>
-                  {item?.id ? (
-                    <TextField label="Numéro du Jeu" type="number" value={item.id} disabled />
-                  ) : (
-                    <>
-                      <ToggleButton
-                        color="primary"
-                        value="check"
-                        selected={autoId}
-                        onChange={() => {
-                          setAutoId(!autoId);
-                        }}
-                        sx={{ py: 1.8 }}
-                      >
-                        Auto
-                      </ToggleButton>
-                      {!autoId && (
-                        <TextField
-                          type="number"
-                          {...register("id")}
-                          sx={{ ml: 2, flexGrow: "1", width: "120px" }}
-                        />
-                      )}
-                    </>
-                  )}
-                </TableCell>
-              </TableRow>
-
               {/* Nom du jeu */}
               <TableRow>
                 <TableCell

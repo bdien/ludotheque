@@ -1,7 +1,7 @@
 import html
 from urllib.parse import quote
 
-from api.pwmodels import BigItem, Item
+from api.pwmodels import BigItem, Item, db
 
 
 def generate_opengraph(item: Item | BigItem) -> str:
@@ -26,3 +26,20 @@ def generate_opengraph(item: Item | BigItem) -> str:
         out += f'  <meta property="og:image" content="{safe_url}"/>\n'
     out += "</head>\n<body></body>\n</html>\n"
     return out
+
+
+def find_next_itemid() -> int:
+    "Find the smallest positive integer not used as an ID in Item or BigItem"
+
+    # Take every used id (plus a virtual 0 so that a free id 1 is detected) and
+    # return the smallest one whose successor is unused, i.e. the first gap.
+    with db:
+        (candidate,) = db.execute_sql(
+            "WITH used(id) AS ("
+            "  SELECT id FROM item UNION SELECT id FROM bigitem UNION SELECT 0"
+            ") "
+            "SELECT MIN(u.id) + 1 FROM used u "
+            "WHERE u.id + 1 NOT IN (SELECT id FROM used)"
+        ).fetchone()
+
+    return candidate
