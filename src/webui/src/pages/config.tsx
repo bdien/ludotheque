@@ -28,8 +28,8 @@ interface PricingFields {
 }
 
 interface PricingBigFields {
-  regular: number;
-  associations: number;
+  members: number;
+  non_members: number;
 }
 
 interface ConfigFormValues {
@@ -116,8 +116,8 @@ export function Config() {
           yearly: (data.pricing as PricingFields)?.yearly ?? 0,
         },
         pricing_big: {
-          regular: (data.pricing_big as PricingBigFields)?.regular ?? 0,
-          associations: (data.pricing_big as PricingBigFields)?.associations ?? 0,
+          members: (data.pricing_big as PricingBigFields)?.members ?? 0,
+          non_members: (data.pricing_big as PricingBigFields)?.non_members ?? 0,
         },
       };
       setValues(parsed);
@@ -407,22 +407,22 @@ export function Config() {
                   htmlInput: { step: 0.1 },
                   input: { endAdornment: <InputAdornment position="end">€</InputAdornment> },
                 }}
-                value={values.pricing_big.regular}
-                onChange={(e) => updatePricingBig("regular", Number(e.target.value))}
+                value={values.pricing_big.members}
+                onChange={(e) => updatePricingBig("members", Number(e.target.value))}
                 fullWidth
               />
             </Grid>
             <Grid size={{ xs: 6, md: 4 }}>
               <TextField
-                label="Gros jeu (assos)"
+                label="Gros jeu (Non adhérent)"
                 type="number"
                 size="small"
                 slotProps={{
                   htmlInput: { step: 0.1 },
                   input: { endAdornment: <InputAdornment position="end">€</InputAdornment> },
                 }}
-                value={values.pricing_big.associations}
-                onChange={(e) => updatePricingBig("associations", Number(e.target.value))}
+                value={values.pricing_big.non_members}
+                onChange={(e) => updatePricingBig("non_members", Number(e.target.value))}
                 fullWidth
               />
             </Grid>

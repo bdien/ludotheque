@@ -76,7 +76,7 @@ def test_bigloan_create_member(bigitems):
     assert result["status"] == "request"
     assert result["user_id"] == bigitems["user"].id
     assert result["deposit"] == api.config.pricing_big.deposit_single
-    assert result["cost"] == api.config.pricing_big.regular
+    assert result["cost"] == api.config.pricing_big.members
 
     # Check DB
     with db:

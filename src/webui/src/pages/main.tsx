@@ -133,10 +133,11 @@ export function Main() {
                 {(info.pricing.card_value - info.pricing.card) / info.pricing.regular} gratuits).
               </li>
               <li>
-                Jeux surdimensionnés:
+                Grands jeux:
                 <ul>
-                  <li>{info.pricing_big.regular}€ pour les adhérents</li>
-                  <li>{info.pricing_big.associations}€ pour les associations</li>
+                  <li>
+                    {info.pricing_big.non_members}€ / Adhérents: {info.pricing_big.members}€
+                  </li>
                   <li>
                     Caution (non-encaissée):
                     <ul>

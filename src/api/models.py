@@ -34,7 +34,6 @@ class APIItem(BaseModel):
     players_max: int | None = None
     gametime: int | None = None
     age: int | None = None
-    big: bool = False
     outside: bool = False
     content: dict | None = None
     pictures: list[str] = []

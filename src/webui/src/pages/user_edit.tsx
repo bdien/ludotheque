@@ -301,7 +301,6 @@ export function UserEdit(props: UserEditProps) {
             select
           >
             <MenuItem value={"user"}>Adhérent</MenuItem>
-            <MenuItem value={"association"}>Association</MenuItem>
             <MenuItem value={"benevole"}>Bénévole</MenuItem>
             <MenuItem value={"admin"}>Membre du Bureau</MenuItem>
           </TextField>

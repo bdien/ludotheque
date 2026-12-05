@@ -103,13 +103,6 @@ export function MiniUser(props: MiniUserProps) {
               </Tooltip>
             )}
 
-            {/* Icone association */}
-            {props.user.role === "association" && (
-              <Tooltip title="Association">
-                <Icon sx={{ ml: 0.5 }}>group</Icon>
-              </Tooltip>
-            )}
-
             {/* Icone désactivé */}
             {!props.user.enabled && (
               <Icon color="warning" sx={{ ml: 0.3 }}>

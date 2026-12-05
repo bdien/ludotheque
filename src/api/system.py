@@ -318,11 +318,7 @@ def info():
         return {
             "nbitems": Item.select().where(Item.enabled).count(),
             "domain": api.config.auth_domain,
-            "pricing": api.config.pricing.model_dump()
-            | {
-                "big": api.config.pricing_big.regular,
-                "big_associations": api.config.pricing_big.associations,
-            },
+            "pricing": api.config.pricing.model_dump(),
             "pricing_big": api.config.pricing_big.model_dump(),
             "next_opening": get_next_opening().isoformat(),
             "summer_mode": api.config.summer_mode,

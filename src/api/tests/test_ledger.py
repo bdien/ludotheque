@@ -15,8 +15,8 @@ PRICING = {
     "yearly": 10,
 }
 PRICING_BIG = {
-    "regular": 5,
-    "associations": 7,
+    "members": 5,
+    "non_members": 7,
     "deposit_single": 80,
     "deposit_base": 50,
     "deposit_per_game": 50,

@@ -43,7 +43,6 @@ export interface Item {
   players_max: number;
   gametime: number;
   age: number;
-  big?: boolean;
   outside?: boolean;
   content?: {
     [k: string]: unknown;
@@ -200,7 +199,6 @@ export interface BigLoanCreation {
   user_id?: number | null;
   user_name?: string | null;
   user_phone?: string | null;
-  is_association?: boolean | null;
   items: number[];
   start?: string | null;
   stop?: string | null;

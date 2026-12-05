@@ -37,7 +37,7 @@ export function Documents() {
             }}
           >
             <Icon fontSize="large">description</Icon>
-            Location de Jeux Surdimensionnés
+            Location de grands jeux
           </Stack>
         </Link>
       </Box>

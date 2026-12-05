@@ -9,15 +9,13 @@ export interface Info {
   pricing: {
     regular: number;
     regular_summer: number;
-    big: number;
-    big_associations: number;
     yearly: number;
     card: number;
     card_value: number;
   };
   pricing_big: {
-    regular: number;
-    associations: number;
+    members: number;
+    non_members: number;
     deposit_single: number;
     deposit_base: number;
     deposit_per_game: number;

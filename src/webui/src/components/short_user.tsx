@@ -30,7 +30,6 @@ export function ShortUser({ user_id }: { user_id: number | null }) {
         {user.name}
         {user.role === "admin" && <Icon sx={{ fontSize: "1em", ml: 0.2 }}>star</Icon>}
         {user.role === "benevole" && <Icon sx={{ fontSize: "1em", ml: 0.2 }}>star_half</Icon>}
-        {user.role === "association" && <Icon sx={{ fontSize: "1em", ml: 0.3 }}>group</Icon>}
       </Typography>
     </Link>
   );

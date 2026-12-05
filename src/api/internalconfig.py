@@ -27,8 +27,8 @@ class Pricing(BaseSettings):
 
 
 class PricingBig(BaseSettings):
-    regular: int = 5
-    associations: int = 7
+    members: int = 5
+    non_members: int = 7
     deposit_single: int = 80
     deposit_base: int = 50
     deposit_per_game: int = 50

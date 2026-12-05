@@ -33,7 +33,7 @@ def test_get_config_returns_default():
 def test_get_config_pricing_default():
     assert api.config.pricing.regular == 0.5
     assert api.config.pricing.card == 12
-    assert api.config.pricing_big.regular == 5
+    assert api.config.pricing_big.members == 5
 
 
 def test_get_config_unknown_key_returns_none():

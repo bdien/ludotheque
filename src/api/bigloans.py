@@ -18,7 +18,6 @@ class BigLoanCreation(pydantic.BaseModel):
     user_id: int | None = None
     user_name: str | None = None
     user_phone: str | None = None
-    is_association: bool | None = None
     items: list[int]
     start: datetime.datetime | None = None
     stop: datetime.datetime | None = None
@@ -74,12 +73,6 @@ def _calculate_deposit(items_count: int) -> int:
         api.config.pricing_big.deposit_base
         + api.config.pricing_big.deposit_per_game * items_count
     )
-
-
-def _calculate_cost(is_association: bool, items_count: int) -> float:
-    if is_association:
-        return api.config.pricing_big.associations * items_count
-    return api.config.pricing_big.regular * items_count
 
 
 def __parse_date(value) -> datetime.date:
@@ -482,9 +475,11 @@ async def create_bigloan(
         # Calculate deposit and cost
         deposit = _calculate_deposit(len(items))
         cost: float = 0
-        if user and user.role != "admin":
-            is_asso = (user.role == "association") or bool(body.is_association)
-            cost = _calculate_cost(is_asso, len(items))
+        if user:
+            if user.role != "admin":
+                cost = api.config.pricing_big.members * len(items)
+        else:
+            cost = api.config.pricing_big.members * len(items)
 
         obj = BigLoanResponse(
             id=0,

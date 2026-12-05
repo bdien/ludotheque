@@ -68,7 +68,6 @@ class ApiItem(BaseModel):
     players_max: int
     gametime: int
     age: int
-    big: bool = False
     outside: bool = False
     content: Any = None
     pictures: list[str] | None = None
@@ -207,7 +206,6 @@ def get_items(
         extensions = _extension_ids()
         for entry in items:
             entry["is_extension"] = entry["id"] in extensions
-            entry["big"] = False
         return items
 
 
