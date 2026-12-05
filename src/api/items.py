@@ -14,7 +14,7 @@ from PIL import Image, UnidentifiedImageError
 from pydantic import BaseModel, Field
 
 from api.loans import ApiLoan
-from api.tools import generate_opengraph
+from api.tools import find_next_itemid, generate_opengraph
 
 # Pillow safety limits
 # Cap decoded pixel count to mitigate decompression bombs (default Pillow warns at
@@ -41,6 +41,12 @@ from api.pwmodels import (
 from api.system import AuthUser, auth_user, auth_user_required, log_event
 
 LUDO_STORAGE = os.getenv("LUDO_STORAGE", "../../storage").removesuffix("/")
+
+
+class ApiLastSeenItem(BaseModel):
+    id: Annotated[int, Field(description="ID du jeu", examples=[41, 655])]
+    group: str
+    lastseen: datetime.date
 
 
 class ApiItemCategory(BaseModel):
@@ -109,9 +115,6 @@ async def create_item(
     # Avoid some properties
     params = {k: v for k, v in body.items() if k in Item._meta.fields}
     params = {k: v for k, v in params.items() if k not in ("created_at", "lastseen")}
-    # Remove ID = None or ""
-    if ("id" in params) and not params["id"]:
-        del params["id"]
 
     # Checks
     if not (0 <= int(params.get("gametime") or 1) <= 360):
@@ -119,11 +122,13 @@ async def create_item(
 
     with db:
         try:
-            pictures: list[str] = params.pop("pictures", [])
+            # Assign an ID (bot taken by a bigitem)
+            params["id"] = find_next_itemid()
+
             item = Item.create(**params)
 
             # Add pictures
-            if pictures:
+            if pictures := params.pop("pictures", []):
                 item.pictures = modif_pictures(
                     item.id, cast(list[str], item.pictures), pictures
                 )  # ty: ignore[invalid-assignment]

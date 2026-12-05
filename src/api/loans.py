@@ -141,7 +141,7 @@ async def create_loan(
             logging.error("items are already borrowed by the user")
             raise HTTPException(400, "Some items are already borrowed by the same user")
 
-        # Money to pay from "real" money in any case
+        # Money to pay from "real" money in any case (Subscription and card)
         subscription_realmoney = (
             api.config.pricing.yearly if (subscription and user.role != "admin") else 0
         )
