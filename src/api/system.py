@@ -288,6 +288,9 @@ def is_holiday(date: datetime.date) -> bool:
     # Férié
     if JoursFeries.is_bank_holiday(date):
         return True
+    # Fermeture de la ludo
+    if date == datetime.date(2027, 1, 2):
+        return True
 
     # Vacances scolaires zone B (Except first and last saturday)
     friday_before = date - datetime.timedelta(days=1)
