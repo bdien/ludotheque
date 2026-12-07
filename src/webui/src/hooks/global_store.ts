@@ -1,5 +1,6 @@
 import { create } from "zustand";
-import type { Account, Info } from "../api/models";
+import type { Info } from "../api/generated";
+import type { Account } from "../api/models";
 
 export interface SnackbarMessage {
   message: string;
@@ -20,7 +21,7 @@ export const useGlobalStore = create<GlobalStore>((set) => ({
   // Server info (Default value to avoid undefined)
   info: {
     nbitems: 0,
-    domain: "",
+    auth_domain: "",
     version: "",
     next_opening: "",
     summer_mode: false,
@@ -44,7 +45,7 @@ export const useGlobalStore = create<GlobalStore>((set) => ({
       weeks_summer: 0,
       extend_max: 0,
     },
-    image_max: 0,
+    image_max_dim: 0,
     email_minperiod: 0,
     email_minlate: 0,
     item_new: 0,

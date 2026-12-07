@@ -20,11 +20,10 @@ from api.system import (
     AuthUser,
     auth_user,
     auth_user_required,
-    get_next_opening,
-    is_holiday,
     log_event,
     send_email,
 )
+from api.tools import get_next_opening, is_holiday
 
 
 class ApiUserHistoryLoan(BaseModel):

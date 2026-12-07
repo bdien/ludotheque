@@ -116,6 +116,7 @@ class Item(BaseModel):
     age = peewee.IntegerField(default=8)
     outside = peewee.BooleanField(default=False)
     content = JSONField(null=True, default=list)
+    free = peewee.BooleanField(default=False)
     pictures = JSONField(default=list)
     notes = peewee.TextField(null=True)
     lastseen = peewee.DateField(default=date.today)

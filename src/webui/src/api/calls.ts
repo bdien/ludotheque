@@ -56,6 +56,7 @@ export async function updateItem(itemId: number, obj: object): Promise<Item> {
   const response = await fetchWithToken(`${SERVER_URL}/items/${itemId}`, {
     method: "POST",
     body: JSON.stringify(obj),
+    headers: { "Content-Type": "application/json" },
   });
   return response.json();
 }
@@ -64,6 +65,7 @@ export async function createItem(obj: object): Promise<Item | ApiError> {
   const response = await fetchWithToken(`${SERVER_URL}/items`, {
     method: "POST",
     body: JSON.stringify(obj),
+    headers: { "Content-Type": "application/json" },
   });
   return response.json();
 }
@@ -93,6 +95,7 @@ export async function createLoan(
   const response = await fetchWithToken(`${SERVER_URL}/loans`, {
     method: "POST",
     body: JSON.stringify({ user, items, simulation }),
+    headers: { "Content-Type": "application/json" },
   });
   return response.json();
 }
@@ -139,6 +142,7 @@ export async function createUser(obj: object): Promise<User | ApiError> {
   const response = await fetchWithToken(`${SERVER_URL}/users`, {
     method: "POST",
     body: JSON.stringify(obj),
+    headers: { "Content-Type": "application/json" },
   });
   return response.json();
 }
@@ -154,6 +158,7 @@ export async function updateUser(userId: number, obj: object): Promise<User> {
   const response = await fetchWithToken(`${SERVER_URL}/users/${userId}`, {
     method: "POST",
     body: JSON.stringify(obj),
+    headers: { "Content-Type": "application/json" },
   });
   return response.json();
 }

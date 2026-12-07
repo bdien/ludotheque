@@ -16,9 +16,8 @@ import { forwardRef, useState } from "react";
 import { type TableComponents, TableVirtuoso } from "react-virtuoso";
 import { Link } from "wouter";
 import { exportItems } from "../api/calls";
-import type { ItemShort } from "../api/generated";
+import type { Info, ItemShort } from "../api/generated";
 import { useItems } from "../api/hooks";
-import type { Info } from "../api/models";
 import { AgeChip } from "../components/age_chip";
 import { useGlobalStore } from "../hooks/global_store";
 import useSessionStorage from "../hooks/useSessionStorage";
@@ -56,7 +55,7 @@ function nameDisplay(item: ItemShort, info: Info) {
       >
         <Box sx={{ textDecoration: item.enabled ? "" : "line-through" }}>{item.name}</Box>
 
-        {item.is_extension && (
+        {item.bases?.length && (
           <Icon aria-label="Extension" fontSize="small">
             extension
           </Icon>
@@ -161,7 +160,7 @@ export function ItemList() {
   if (filter.disabled) {
     displayed = displayed.filter((i) => i.enabled);
   }
-  displayed.sort((a, b) => (b.id > a.id ? 1 : -1));
+  displayed.sort((a, b) => (b.created_at > a.created_at ? 1 : -1));
 
   return (
     <>

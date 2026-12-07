@@ -6,7 +6,8 @@ from fastapi.testclient import TestClient
 import api.system
 from api.main import app
 from api.pwmodels import EMail, User, db
-from api.system import auth_user, get_next_opening
+from api.system import auth_user
+from api.tools import get_next_opening
 
 client = TestClient(app)
 app.dependency_overrides[auth_user] = fake_auth_user

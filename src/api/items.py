@@ -1,4 +1,5 @@
 import base64
+import collections
 import contextlib
 import csv
 import datetime
@@ -11,7 +12,7 @@ import peewee
 from fastapi import APIRouter, Body, Depends, HTTPException, Request
 from fastapi.responses import HTMLResponse, PlainTextResponse
 from PIL import Image, UnidentifiedImageError
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 
 from api.loans import ApiLoan
 from api.tools import find_next_itemid, generate_opengraph
@@ -43,6 +44,7 @@ LUDO_STORAGE = os.getenv("LUDO_STORAGE", "../../storage").removesuffix("/")
 
 
 class ApiItemLink(BaseModel):
+    model_config = ConfigDict(coerce_numbers_to_str=True)
     name: str
     ref: str
     extra: dict
@@ -64,9 +66,9 @@ class ApiItemShort(ApiItemIDName):
     players_min: int | None = None
     players_max: int | None = None
     age: int = 8
-    status: Literal["in", "out"]
-    is_extension: bool = False
-    created_at: datetime.date = datetime.date.today()
+    status: Literal["in", "out"] = "in"
+    bases: list[int] | None = None
+    created_at: datetime.date
     outside: bool = False
     lastseen: datetime.date | None = None
     loanstop: datetime.date | None = None
@@ -81,10 +83,31 @@ class ApiItem(ApiItemShort):
     return_date: datetime.date | None = None
     categories: list[int] | None = None
     links: list[ApiItemLink] | None = None
-    bases: list[ApiItemIDName] | None = None
-    extensions: list[ApiItemIDName] | None = None
+    extensions: list[int] | None = None
     ratings: dict[str, float] | None = None
     loans: list[ApiLoan] | None = None
+    free: bool | None = None
+
+
+class ApiItemNew(BaseModel):
+    "Model for creating/modifying an item"
+
+    model_config = ConfigDict(str_strip_whitespace=True)
+    name: str = Field(max_length=1024)
+    description: str | None = Field(max_length=10000, default=None)
+    gametime: int | None = None
+    content: list[str] | None = None
+    pictures: list[str] | None = []
+    notes: str | None = Field(max_length=10000, default=None)
+    categories: list[int] | None = None
+    links: list[ApiItemLink] | None = None
+    bases: list[int] | None = None
+    free: bool | None = False
+    enabled: bool = True
+    players_min: int | None = None
+    players_max: int | None = None
+    age: int | None = 8
+    outside: bool | None = False
 
 
 class ApiLastSeenItem(BaseModel):
@@ -94,6 +117,7 @@ class ApiLastSeenItem(BaseModel):
 
 
 class ApiItemCategory(BaseModel):
+    model_config = ConfigDict(str_strip_whitespace=True)
     id: Annotated[int, Field(description="ID de la catégorie", examples=[41, 655])]
     name: Annotated[
         str,
@@ -107,72 +131,67 @@ class ApiItemCategory(BaseModel):
 router = APIRouter()
 
 
-def _extension_ids() -> set[int]:
-    "Return the ids of all items that extend at least one base game"
-    ids: set[int] = set()
-    rows = cast(
-        list[tuple[int]],
-        list(ItemExtension.select(ItemExtension.extension).tuples()),
-    )
-    for row in rows:
-        ids.add(int(row[0]))
-    return ids
+def _add_bases(items: list[dict]) -> list[dict]:
+    "Add the base attributes"
+
+    # Build a mapping of extensions to their base items
+    extensions_base = collections.defaultdict(list)
+    for ext, base in (
+        ItemExtension.select()
+        .join(Item, on=(Item.id == ItemExtension.base))
+        .where(Item.enabled == True)  # noqa: E712
+        .tuples()
+        .iterator()
+    ):
+        extensions_base[ext].append(base)
+
+    # Add base items to each item entry if it has extensions
+    for entry in items:
+        if entry["id"] in extensions_base:
+            entry["bases"] = extensions_base[entry["id"]]
+
+    return items
 
 
 @router.post("/items", tags=["items"])
 async def create_item(
-    request: Request, auth: Annotated[AuthUser, Depends(auth_user_required)]
-):
+    request: ApiItemNew, auth: Annotated[AuthUser, Depends(auth_user_required)]
+) -> ApiItem:
     auth.check_right("item_create")
-    body = await request.json()
-
-    # Avoid some properties
-    params = {k: v for k, v in body.items() if k in Item._meta.fields}
-    params = {k: v for k, v in params.items() if k not in ("created_at", "lastseen")}
-
-    # Checks
-    if not (0 <= int(params.get("gametime") or 1) <= 360):
-        raise HTTPException(400, "Invalid gametime")
 
     with db:
         try:
             # Assign an ID (bot taken by a bigitem)
-            params["id"] = find_next_itemid()
-
-            item = Item.create(**params)
+            item = Item.create(id=find_next_itemid(), **request.model_dump())
 
             # Add pictures
-            if pictures := params.pop("pictures", []):
+            if pictures := request.pictures:
                 item.pictures = _modif_pictures(
                     item.id, cast(list[str], item.pictures), pictures
                 )  # ty: ignore[invalid-assignment]
                 item.save()
 
             # Insert item links
-            for i in body.get("links", []):
+            for i in request.links or []:
                 ItemLink.insert(
-                    item=item, name=i["name"], ref=i["ref"], extra=i.get("extra", {})
+                    item=item, name=i.name, ref=i.ref, extra=i.extra or {}
                 ).on_conflict_replace().execute()
 
             # Insert item category
-            for i in body.get("categories", []):
+            for i in request.categories or []:
                 ItemCategory.insert(
                     item=item, category=i
                 ).on_conflict_ignore().execute()
 
             # Insert base game links (extensions)
-            if body.get("bases") is not None:
-                _replace_bases(item.id, _parse_bases(body["bases"]))
+            if request.bases is not None:
+                _replace_bases(item.id, _parse_bases(request.bases))
 
             log_event(auth, f"Jeu '{item.name}' ({item.id}) créé")
 
-            return model_to_dict(item)
+            return item.to_model(ApiItem)
         except peewee.IntegrityError as e:
-            if e.args[0] == "UNIQUE constraint failed: item.id":
-                raise HTTPException(
-                    500, f"Le numéro '{params['id']}' est déjà utilisé"
-                ) from None
-            raise HTTPException(500, str(e)) from None
+            raise HTTPException(500, str(e)) from e
 
 
 @router.get("/items", tags=["items"], response_model_exclude_none=True)
@@ -221,11 +240,11 @@ def get_items(
     )
 
     with db:
+        # List all items
         items = list(query.dicts().iterator())
-        extensions = _extension_ids()
-        for entry in items:
-            entry["is_extension"] = entry["id"] in extensions
-        return items
+
+        # Return (and add bases if needed)
+        return cast(list[Any], _add_bases(items))
 
 
 @router.get("/items/export", tags=["items"], response_class=PlainTextResponse)
@@ -289,10 +308,7 @@ def search_item(q: str | None = None, include_loaned: bool = False):
             loaned_items = Loan.select(Loan.item).where(Loan.status == "out")
             query = query.where(Item.id.not_in(loaned_items))
         items = list(query.dicts().iterator())
-        extensions = _extension_ids()
-        for entry in items:
-            entry["is_extension"] = entry["id"] in extensions
-        return items
+        return _add_bases(items)
 
 
 @router.get("/items/{item_id}", tags=["item"], response_model_exclude_none=True)
@@ -320,52 +336,43 @@ def get_item(
             raise HTTPException(404)
 
         # First item is the latest loan
-        item = items[0]
-        base = model_to_dict(item, recurse=False)
-        loans = [i.loan for i in items] if hasattr(item, "loan") else []
-        base["status"] = "in"
-        base["categories"] = [
+        item = items[0].to_model(ApiItem)
+        loans = [i.loan for i in items] if hasattr(items[0], "loan") else []
+        item.status = "in"
+        item.categories = [
             i.category_id
             for i in ItemCategory.select().where(ItemCategory.item == item_id)
         ]
 
-        base["links"] = [
+        item.links = [
             {"name": i.name, "ref": i.ref, "extra": i.extra}
             for i in ItemLink.select().where(ItemLink.item == item_id)
         ]
 
-        # Base games (this item extends them) and extensions (they extend this
-        # item). Disabled games are hidden, as if the link did not exist.
-        base["bases"] = list(
-            Item.select(Item.id, Item.name)
-            .join(ItemExtension, on=(ItemExtension.base == Item.id))
-            .where(
-                ItemExtension.extension == item_id,
-                Item.enabled == True,  # noqa: E712
-            )
-            .order_by(Item.name)
-            .dicts()
-        )
-        base["extensions"] = list(
-            Item.select(Item.id, Item.name)
-            .join(ItemExtension, on=(ItemExtension.extension == Item.id))
-            .where(
-                ItemExtension.base == item_id,
-                Item.enabled == True,  # noqa: E712
-            )
-            .order_by(Item.name)
-            .dicts()
-        )
-        base["is_extension"] = bool(base["bases"])
+        # Base games (this item extends them) and extensions
+        item.bases = [
+            i.base_id  # ty: ignore[missing-attribute]
+            for i in ItemExtension.select(ItemExtension.base)
+            .join(Item, on=(Item.id == ItemExtension.base))
+            .where(ItemExtension.extension == item_id, Item.enabled == True)  # noqa: E712
+        ] or None
+        item.extensions = [
+            i.extension_id  # ty: ignore[missing-attribute]
+            for i in ItemExtension.select(ItemExtension.extension)
+            .join(Item, on=(Item.id == ItemExtension.extension))
+            .where(ItemExtension.base == item_id, Item.enabled == True)  # noqa: E712
+        ]
 
         # Remove fields if needed
         if not auth or not auth.has_right("item_manage"):
-            del base["notes"]
-            del base["lastseen"]
-            del base["created_at"]
+            del item.notes
+            del item.lastseen
+            del item.created_at
+        if not getattr(item, "free", None):
+            del item.free
 
         # Ratings
-        ratings = [
+        if ratings := [
             i.to_model(ApiItemRating)
             for i in Rating.select(
                 Rating.source,
@@ -374,21 +381,21 @@ def get_item(
             )
             .where(Rating.item == item_id)
             .group_by(Rating.source)
-        ]
-        base["ratings"] = {
-            i.source: round(i.sum / i.total, 1) for i in ratings if i.total
-        }
+        ]:
+            item.ratings = {
+                i.source: round(i.sum / i.total, 1) for i in ratings if i.total
+            }
 
         if loans and loans[0]:
-            base["status"] = loans[0].status
+            item.status = loans[0].status
             if auth:
-                base["return"] = loans[0].stop
+                item.return_date = loans[0].stop
                 # Filter own loans
                 if not auth.has_right("item_manage"):
                     loans = [i for i in loans if i.user_id == auth.id]
-                base["loans"] = [model_to_dict(i, recurse=False) for i in loans]
+                item.loans = [model_to_dict(i, recurse=False) for i in loans]
 
-        return base
+        return item
 
 
 @router.get("/items/{item_id}/opengraph", tags=["item"], response_class=HTMLResponse)
@@ -552,6 +559,13 @@ async def modify_item(
         # Modify base game links (extensions)
         if body.get("bases") is not None:
             _replace_bases(item_id, _parse_bases(body["bases"]))
+
+            # Replace with expected format (ID + Name)
+            all_ids = body["bases"]
+            body["bases"] = [
+                ApiItemIDName(id=b.id, name=b.name)
+                for b in Item.select().where(Item.id.in_(all_ids))
+            ]
 
     log_event(auth, f"Jeu '{item.name}' ({item.id}) modifié")
 

@@ -11,6 +11,7 @@ from fastapi.middleware.gzip import GZipMiddleware
 import api.bigitems
 import api.bigloans
 import api.gsheets
+import api.info
 import api.internalconfig
 import api.items
 import api.ledger
@@ -106,12 +107,13 @@ if os.getenv("SENTRY_ENABLED") == "true":
 app = FastAPI(lifespan=lifespan)
 app.add_middleware(CORSMiddleware, allow_origins="*")
 app.add_middleware(GZipMiddleware, minimum_size=1000)
-app.include_router(api.users.router)
+app.include_router(api.bigitems.router)
+app.include_router(api.bigloans.router)
+app.include_router(api.info.router)
 app.include_router(api.internalconfig.router)
 app.include_router(api.items.router)
+app.include_router(api.ledger.router)
 app.include_router(api.loans.router)
 app.include_router(api.system.router)
-app.include_router(api.ledger.router)
+app.include_router(api.users.router)
 app.include_router(api.webcalendar.router)
-app.include_router(api.bigloans.router)
-app.include_router(api.bigitems.router)

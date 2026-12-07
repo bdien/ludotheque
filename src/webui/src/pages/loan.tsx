@@ -119,7 +119,7 @@ export function Loan() {
       age: i.age,
       name: i.name,
       price: itemPrice(i),
-      is_extension: i.is_extension,
+      is_extension: Boolean(i.bases && i.bases?.length > 0),
       simulatedPrice,
       offered:
         loanResult != null &&

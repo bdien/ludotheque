@@ -1,38 +1,5 @@
 import type { Loan } from "./generated";
 
-export interface Info {
-  nbitems: number;
-  domain: string;
-  version: string;
-  next_opening: string;
-  summer_mode: boolean;
-  pricing: {
-    regular: number;
-    regular_summer: number;
-    yearly: number;
-    card: number;
-    card_value: number;
-  };
-  pricing_big: {
-    members: number;
-    non_members: number;
-    deposit_single: number;
-    deposit_base: number;
-    deposit_per_game: number;
-  };
-  loan: {
-    maxitems: number;
-    weeks: number;
-    weeks_summer: number;
-    extend_max: number;
-  };
-  image_max: number;
-  email_minperiod: number;
-  email_minlate: number;
-  item_new: number;
-  planning_url: string;
-}
-
 export interface User {
   id: number;
   name: string;

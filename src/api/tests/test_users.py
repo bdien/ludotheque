@@ -128,6 +128,7 @@ def test_delete_user():
     )
     user_id = response.json()["id"]
     response = client.post("/items", json={"name": "obj"}, headers=AUTH_ADMIN)
+    print(response.json())
     item_id = response.json()["id"]
     response = client.post(
         "/loans",

@@ -8,7 +8,8 @@ from fastapi.testclient import TestClient
 import api
 from api.main import app
 from api.pwmodels import Item, ItemExtension, Ledger, Loan, User, db
-from api.system import auth_user, get_next_saturday
+from api.system import auth_user
+from api.tools import get_next_saturday
 
 client = TestClient(app)
 app.dependency_overrides[auth_user] = fake_auth_user

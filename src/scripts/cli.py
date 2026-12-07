@@ -154,7 +154,7 @@ class Ludotheque:
     def auth_interactive(self) -> bool:
         "Launch a browser and listen on a local port 39303 for tokens"
 
-        cfg = self._generate_oidc_config(f"https://{self.__info['domain']}")
+        cfg = self._generate_oidc_config(f"https://{self.__info['auth_domain']}")
         auth = oidc_client.login(
             cfg,
             "wWKvUo1xxIozwbIrwSv4jB17xPsRTWD4",

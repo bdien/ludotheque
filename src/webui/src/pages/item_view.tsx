@@ -29,7 +29,7 @@ import { Fragment, useEffect, useRef, useState } from "react";
 import ReactMarkdown from "react-markdown";
 import { navigate } from "wouter/use-browser-location";
 import type { Item, ItemLink, Loan } from "../api/generated";
-import { useCategories, useItem } from "../api/hooks";
+import { useCategories, useItem, useItems } from "../api/hooks";
 import EmblaCarousel from "../components/EmblaCarousel";
 import { ItemIdBox } from "../components/itemIdBox";
 import { ShortUser } from "../components/short_user";
@@ -258,6 +258,7 @@ function QuickStat({ icon, value, label }: { icon: string; value: string; label:
    ════════════════════════════════════════════════════════════ */
 export function ItemView(props: ItemProps) {
   const theme = useTheme();
+  const { items } = useItems();
   const desktop = useMediaQuery(theme.breakpoints.up("sm"));
   const { account } = useGlobalStore();
   const { item, error } = useItem(props.id);
@@ -282,6 +283,12 @@ export function ItemView(props: ItemProps) {
   const itemScore = calculateItemScore(item);
 
   window.scrollTo(0, 0);
+
+  function itemName(item_id: number) {
+    if (!items) return `Jeu #${item_id}`;
+    const item = items.get(item_id);
+    return item?.name || `Jeu #${item_id}`;
+  }
 
   const hasTags = Boolean(
     item.categories?.length || item.links?.length || bgg_link?.extra?.complexity,
@@ -486,7 +493,7 @@ export function ItemView(props: ItemProps) {
         </Stack>
 
         {/* Description */}
-        {(item.description || item.is_extension) && (
+        {(item.description || item.bases) && (
           <>
             <Divider />
             <Box
@@ -497,7 +504,7 @@ export function ItemView(props: ItemProps) {
                 position: "relative",
               }}
             >
-              {item.is_extension && (
+              {item.bases && (
                 <Alert sx={{ mb: 1 }} severity="info">
                   Ce jeu est une extension et vous aurez besoin d'un jeu de base
                   {item.bases?.length && (
@@ -505,10 +512,10 @@ export function ItemView(props: ItemProps) {
                       {" "}
                       (
                       {item.bases.map((b, idx) => (
-                        <Fragment key={b.id}>
+                        <Fragment key={b}>
                           {idx > 0 && " ou "}
-                          <Link href={`/items/${b.id}`} style={{ textDecoration: "none" }}>
-                            {b.name}
+                          <Link href={`/items/${b}`} style={{ textDecoration: "none" }}>
+                            {itemName(b)}
                           </Link>
                         </Fragment>
                       ))}
@@ -589,10 +596,10 @@ export function ItemView(props: ItemProps) {
                 </b>
                 :{" "}
                 {item.extensions.map((e, idx) => (
-                  <Fragment key={e.id}>
+                  <Fragment key={e}>
                     {idx > 0 && ", "}
-                    <Link href={`/items/${e.id}`} style={{ textDecoration: "none" }}>
-                      {e.name}
+                    <Link href={`/items/${e}`} style={{ textDecoration: "none" }}>
+                      {itemName(e)}
                     </Link>
                   </Fragment>
                 ))}

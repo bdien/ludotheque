@@ -3,6 +3,7 @@ import { arrayMove, SortableContext } from "@dnd-kit/sortable";
 import { Box, Button, Icon } from "@mui/material";
 import { type ChangeEvent, useEffect, useState } from "react";
 import Resizer from "react-image-file-resizer";
+import { useInfo } from "../api/hooks";
 import { DraggableImage } from "./DraggableImage";
 
 interface ImageChooserProps {
@@ -11,6 +12,7 @@ interface ImageChooserProps {
 }
 
 export function ImageChooser(props: ImageChooserProps) {
+  const { info } = useInfo();
   const [imgs, setImgs] = useState<string[]>(props.src ?? []);
   // @ts-expect-error https://github.com/onurzorluer/react-image-file-resizer/issues/68
   const resizer: typeof Resizer = Resizer.default || Resizer;
@@ -39,9 +41,17 @@ export function ImageChooser(props: ImageChooserProps) {
 
     // New image, resize it and let the parent knows that it is there
     if (files != null && files.length > 0) {
-      resizer.imageFileResizer(files[0], 800, 800, "WEBP", 90, 0, (uri) => {
-        if (imgs.indexOf(uri as string) === -1) setImgs((imgs) => imgs.concat(uri as string));
-      });
+      resizer.imageFileResizer(
+        files[0],
+        info?.image_max_dim ?? 800,
+        info?.image_max_dim ?? 800,
+        "WEBP",
+        90,
+        0,
+        (uri) => {
+          if (imgs.indexOf(uri as string) === -1) setImgs((imgs) => imgs.concat(uri as string));
+        },
+      );
     }
     e.target.value = "";
   }

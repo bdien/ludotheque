@@ -13,17 +13,14 @@ import peewee
 import requests
 from fastapi import APIRouter, Depends, Header, HTTPException
 from fastapi.responses import FileResponse
-from jours_feries_france import JoursFeries
 from starlette.background import BackgroundTask
-from vacances_scolaires_france import SchoolHolidayDates
 
 import api
 import api.gsheets
-from api.pwmodels import EMail, Item, Loan, Log, User, db
+from api.pwmodels import EMail, Loan, Log, User, db
 
 router = APIRouter()
 stats_cache = {}
-__shd = SchoolHolidayDates()
 
 
 @dataclasses.dataclass(frozen=True)
@@ -269,76 +266,6 @@ def stats(auth=Depends(auth_user_required)):
             date_txt = stats_day.strftime("%Y%m%d")
             ret[date_txt] = stats
         return ret
-
-
-@cachetools.func.ttl_cache(ttl=3600)
-def get_next_opening():
-    "Return next opening day (not during holidays or public holiday)"
-
-    now = datetime.datetime.now()
-
-    # If today is a saturday and it is after 12h, select the next day
-    if now.weekday() == 5 and now.hour >= 12:
-        now += datetime.timedelta(days=1)
-
-    return get_next_saturday(now.date())
-
-
-def is_holiday(date: datetime.date) -> bool:
-    # Férié
-    if JoursFeries.is_bank_holiday(date):
-        return True
-    # Fermeture de la ludo
-    if date == datetime.date(2027, 1, 2):
-        return True
-
-    # Vacances scolaires zone B (Except first and last saturday)
-    friday_before = date - datetime.timedelta(days=1)
-    monday_after = date + datetime.timedelta(days=2)
-
-    return (
-        __shd.is_holiday_for_zone(date, "B")
-        and __shd.is_holiday_for_zone(friday_before, "B")
-        and __shd.is_holiday_for_zone(monday_after, "B")
-    )
-
-
-def get_next_saturday(today: datetime.date) -> datetime.date:
-    "Return the following opened saturday (not during holidays or public holiday)"
-
-    next_sat = today + datetime.timedelta(days=(5 - today.weekday() + 7) % 7)
-    while is_holiday(next_sat):
-        next_sat += datetime.timedelta(days=7)
-
-    return next_sat
-
-
-@router.get("/info")
-def info():
-    "Return global information about the system"
-
-    with db:
-        return {
-            "nbitems": Item.select().where(Item.enabled).count(),
-            "domain": api.config.auth_domain,
-            "pricing": api.config.pricing.model_dump(),
-            "pricing_big": api.config.pricing_big.model_dump(),
-            "next_opening": get_next_opening().isoformat(),
-            "summer_mode": api.config.summer_mode,
-            "loan": {
-                "maxitems": api.config.loan_maxitems,
-                "weeks": api.config.loan_weeks,
-                "weeks_summer": api.config.loan_weeks_summer,
-                "extend_max": api.config.loan_extend_max,
-            },
-            "image_max": api.config.image_max_dim,
-            "email_minperiod": api.config.email_minperiod,
-            "email_minlate": api.config.email_minlate,
-            "item_new_days": api.config.item_new,  # TODO: Remove after Jan 1st, 2027
-            "item_new": api.config.item_new,
-            "planning_url": api.config.planning_url,
-            "version": "DEVDEV",
-        }
 
 
 def send_email(recipients: list[str], subject: str, body: str):

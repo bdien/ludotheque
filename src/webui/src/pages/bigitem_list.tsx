@@ -16,9 +16,8 @@ import { forwardRef, useState } from "react";
 import { type TableComponents, TableVirtuoso } from "react-virtuoso";
 import { Link } from "wouter";
 import { exportBigItems } from "../api/calls";
-import type { BigItem } from "../api/generated";
+import type { BigItem, Info } from "../api/generated";
 import { useBigItems } from "../api/hooks";
-import type { Info } from "../api/models";
 import { useGlobalStore } from "../hooks/global_store";
 import useSessionStorage from "../hooks/useSessionStorage";
 

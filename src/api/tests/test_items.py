@@ -329,6 +329,8 @@ def test_get_item_ratings():
         {"name": "bgg", "ref": 5678, "extra": {"rating": 6.3, "complexity": 2.1}},
     ]
     response = client.post("/items", json=item1, headers=AUTH_ADMIN)
+    print(response.json())
+    assert response.status_code == 200
     item_id = response.json()["id"]
 
     # Check in API
@@ -358,16 +360,15 @@ def test_extension_bases_crud():
     response = client.get(f"/items/{ext.id}")
     assert response.status_code == 200
     api = response.json()
-    assert api["is_extension"] is True
-    assert sorted(b["id"] for b in api["bases"]) == sorted([base1.id, base2.id])
+    assert api["bases"]
+    assert sorted(api["bases"]) == sorted([base1.id, base2.id])
 
     # Base side
     response = client.get(f"/items/{base1.id}")
     assert response.status_code == 200
     api = response.json()
-    assert api["is_extension"] is False
-    assert [e["id"] for e in api["extensions"]] == [ext.id]
-    assert api["bases"] == []
+    assert api["extensions"] == [ext.id]
+    assert not api.get("bases")
 
     # Unlink one base
     response = client.post(
@@ -375,16 +376,15 @@ def test_extension_bases_crud():
     )
     assert response.status_code == 200
     response = client.get(f"/items/{ext.id}")
-    assert [b["id"] for b in response.json()["bases"]] == [base2.id]
+    assert response.json()["bases"] == [base2.id]
     response = client.get(f"/items/{base1.id}")
-    assert response.json()["extensions"] == []
+    assert not response.json().get("extensions")
 
     # Unlink all -> no longer an extension
     response = client.post(f"/items/{ext.id}", json={"bases": []}, headers=AUTH_ADMIN)
     assert response.status_code == 200
     response = client.get(f"/items/{ext.id}")
-    assert response.json()["bases"] == []
-    assert response.json()["is_extension"] is False
+    assert not response.json().get("bases")
 
 
 def test_extension_bases_on_create():
@@ -396,8 +396,7 @@ def test_extension_bases_on_create():
     )
     assert response.status_code == 200
     response = client.get(f"/items/{response.json()['id']}")
-    assert response.json()["is_extension"] is True
-    assert [b["id"] for b in response.json()["bases"]] == [base.id]
+    assert response.json()["bases"] == [base.id]
 
 
 def test_extension_self_link_refused():
@@ -437,11 +436,11 @@ def test_extension_disabled_bases_hidden():
 
     # The disabled base is hidden from the extension fiche...
     response = client.get(f"/items/{ext.id}")
-    assert response.json()["bases"] == []
-    assert response.json()["is_extension"] is False
+    assert not response.json().get("bases")
+
     # ...but the enabled extension still shows on the base fiche
     response = client.get(f"/items/{base.id}")
-    assert [e["id"] for e in response.json()["extensions"]] == [ext.id]
+    assert response.json()["extensions"] == [ext.id]
 
 
 def test_extension_list_and_search_flags():
@@ -452,13 +451,13 @@ def test_extension_list_and_search_flags():
 
     response = client.get("/items")
     assert response.status_code == 200
-    flags = {i["name"]: i["is_extension"] for i in response.json()}
-    assert flags == {"basegame": False, "extgame": True}
+    flags = {i["name"]: i.get("bases") for i in response.json()}
+    assert flags == {"basegame": None, "extgame": [base.id]}
 
     response = client.get("/items/search?q=game")
     assert response.status_code == 200
-    flags = {i["name"]: i["is_extension"] for i in response.json()}
-    assert flags == {"basegame": False, "extgame": True}
+    flags = {i["name"]: i.get("bases") for i in response.json()}
+    assert flags == {"basegame": None, "extgame": [base.id]}
 
 
 def test_search_include_loaned():

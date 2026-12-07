@@ -35,6 +35,42 @@ export interface BigItem {
   notes?: string | null;
 }
 
+export interface Info {
+  nbitems: number;
+  auth_domain?: string;
+  pricing: Pricing;
+  pricing_big: PricingBig;
+  next_opening: string;
+  summer_mode: boolean;
+  loan: InfoLoan;
+  image_max_dim: number;
+  email_minperiod: number;
+  email_minlate: number;
+  item_new: number;
+  planning_url: string | null;
+  version: string;
+}
+export interface Pricing {
+  regular: number;
+  regular_summer: number;
+  card: number;
+  card_value: number;
+  yearly: number;
+}
+export interface PricingBig {
+  members: number;
+  non_members: number;
+  deposit_single: number;
+  deposit_base: number;
+  deposit_per_game: number;
+}
+export interface InfoLoan {
+  maxitems: number;
+  weeks: number;
+  weeks_summer: number;
+  extend_max: number;
+}
+
 export interface ItemIDName {
   id: number;
   name: string;
@@ -47,9 +83,9 @@ export interface ItemShort {
   players_min?: number | null;
   players_max?: number | null;
   age?: number;
-  status: "in" | "out";
-  is_extension?: boolean;
-  created_at?: string;
+  status?: "in" | "out";
+  bases?: number[] | null;
+  created_at: string;
   outside?: boolean;
   lastseen?: string | null;
   loanstop?: string | null;
@@ -62,9 +98,9 @@ export interface Item {
   players_min?: number | null;
   players_max?: number | null;
   age?: number;
-  status: "in" | "out";
-  is_extension?: boolean;
-  created_at?: string;
+  status?: "in" | "out";
+  bases?: number[] | null;
+  created_at: string;
   outside?: boolean;
   lastseen?: string | null;
   loanstop?: string | null;
@@ -76,12 +112,12 @@ export interface Item {
   return_date?: string | null;
   categories?: number[] | null;
   links?: ItemLink[] | null;
-  bases?: ItemIDName[] | null;
-  extensions?: ItemIDName[] | null;
+  extensions?: number[] | null;
   ratings?: {
     [k: string]: number;
   } | null;
   loans?: Loan[] | null;
+  free?: boolean | null;
 }
 export interface ItemLink {
   name: string;
@@ -89,10 +125,6 @@ export interface ItemLink {
   extra: {
     [k: string]: unknown;
   };
-}
-export interface ItemIDName {
-  id: number;
-  name: string;
 }
 /**
  * Full representation of a loan

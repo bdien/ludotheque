@@ -6,7 +6,7 @@ ENV SENTRY_AUTH_TOKEN=$SENTRY_AUTH_TOKEN
 # Build website
 RUN apk add pnpm
 ADD . /app
-RUN sed -i "s/DEVDEV/`date +%m%d%H%M`/" /app/src/api/system.py /app/src/webui/src/components/sidemenu.tsx
+RUN sed -i "s/DEVDEV/`date +%m%d%H%M`/" /app/src/api/info.py /app/src/webui/src/components/sidemenu.tsx
 RUN cd /app/src/webui && pnpm install && pnpm run build
 
 # Now build final image

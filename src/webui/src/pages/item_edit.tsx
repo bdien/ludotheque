@@ -77,20 +77,26 @@ interface FormValues {
 
 export function ItemEdit(props: ItemEditProps) {
   const { item, error, mutate } = useItem(props.id);
-  const { mutate: mutateItems } = useItems();
+  const { items, mutate: mutateItems } = useItems();
   const [editBusy, setEditBusy] = useState<boolean>(false);
   const [deleteBusy, setDeleteBusy] = useState<boolean>(false);
   const initialItemId = item?.id;
   const { categories } = useCategories();
   const [apiError, setApiError] = useState<string | null>(null);
   // Base games (null = untouched, keep server links as-is on save)
-  const [baseGames, setBaseGames] = useState<ItemIDName[] | null>(null);
+  const [baseGames, setBaseGames] = useState<number[] | null>(null);
   const { register, control, handleSubmit } = useForm<FormValues>();
   const { account } = useGlobalStore();
   const { ConfirmDialog, confirmPromise } = useConfirm(
     "Suppression du jeu",
     "Cela supprimera définitivement tout son historique d'emprunts.",
   );
+
+  function itemName(item_id: number) {
+    if (!items) return `Jeu #${item_id}`;
+    const item = items.get(item_id);
+    return item?.name || `Jeu #${item_id}`;
+  }
 
   function onSubmit(item: Item, data: FormValues) {
     setEditBusy(true);
@@ -103,7 +109,11 @@ export function ItemEdit(props: ItemEditProps) {
     item.name = data.name.trim();
     item.description = data.description.trim();
     if (Array.isArray(data.categories)) item.categories = data.categories;
-    else item.categories = (data.categories as string).split(",").map((i) => parseInt(i, 10));
+    else
+      item.categories = (data.categories as string)
+        .split(",")
+        .filter((i) => i.trim() !== "")
+        .map((i) => parseInt(i, 10));
     item.age = data.age;
     item.gametime = data.gametime;
     item.outside = data.outside;
@@ -121,7 +131,7 @@ export function ItemEdit(props: ItemEditProps) {
     if (baseGames === null) {
       delete payload.bases;
     } else {
-      payload.bases = baseGames.map((b) => b.id);
+      payload.bases = baseGames;
     }
 
     // Update or create user
@@ -164,15 +174,15 @@ export function ItemEdit(props: ItemEditProps) {
   if (error) return <div>Server error: {error.cause}</div>;
   if (!item) return;
 
-  const currentBases: ItemIDName[] = baseGames ?? item.bases ?? [];
+  const currentBases: number[] = baseGames ?? item.bases ?? [];
   const selfId: number = item.id;
   function addBaseGame(found: ItemIDName) {
     if (found.id === selfId) return;
-    if (currentBases.some((b) => b.id === found.id)) return;
-    setBaseGames([...currentBases, { id: found.id, name: found.name }]);
+    if (currentBases.some((b) => b === found.id)) return;
+    setBaseGames([...currentBases, found.id]);
   }
   function removeBaseGame(baseId: number) {
-    setBaseGames(currentBases.filter((b) => b.id !== baseId));
+    setBaseGames(currentBases.filter((b) => b !== baseId));
   }
 
   // render data
@@ -257,7 +267,7 @@ export function ItemEdit(props: ItemEditProps) {
                     slotProps={{ htmlInput: { maxLength: 128 } }}
                     defaultValue={item.name}
                     spellCheck={true}
-                    {...register("name")}
+                    {...register("name", { required: true, maxLength: 1024 })}
                   />
                 </TableCell>
               </TableRow>
@@ -273,7 +283,7 @@ export function ItemEdit(props: ItemEditProps) {
                     multiline
                     minRows={2}
                     defaultValue={item.description}
-                    {...register("description")}
+                    {...register("description", { maxLength: 10000 })}
                   />
                 </TableCell>
               </TableRow>
@@ -288,7 +298,7 @@ export function ItemEdit(props: ItemEditProps) {
                       label="Age"
                       defaultValue={item.age}
                       sx={{ minWidth: "200px" }}
-                      {...register("age")}
+                      {...register("age", { min: 0, max: 10, valueAsNumber: true })}
                     >
                       {[0, 2, 4, 6, 8, 10].map((i) => (
                         <MenuItem dense key={i} value={i}>
@@ -355,15 +365,15 @@ export function ItemEdit(props: ItemEditProps) {
                   <Box sx={{ display: "flex", flexWrap: "wrap", gap: 1, mb: 1 }}>
                     {currentBases.map((b) => (
                       <Chip
-                        key={b.id}
-                        label={`[${b.id}] ${b.name}`}
-                        onDelete={() => removeBaseGame(b.id)}
+                        key={b}
+                        label={`[${b}] ${itemName(b)}`}
+                        onDelete={() => removeBaseGame(b)}
                       />
                     ))}
                   </Box>
                   <ItemSearch
                     setItem={addBaseGame}
-                    excludesIds={[item.id, ...currentBases.map((b) => b.id)]}
+                    excludesIds={[item.id, ...currentBases]}
                     includeLoaned
                   />
                 </TableCell>
@@ -382,7 +392,7 @@ export function ItemEdit(props: ItemEditProps) {
                       htmlInput: { min: 0, max: 360 },
                       input: { endAdornment: <InputAdornment position="end">min</InputAdornment> },
                     }}
-                    {...register("gametime")}
+                    {...register("gametime", { min: 0, max: 360, valueAsNumber: true })}
                   />
                 </TableCell>
               </TableRow>
@@ -419,7 +429,7 @@ export function ItemEdit(props: ItemEditProps) {
                     spellCheck={true}
                     multiline
                     defaultValue={item.notes}
-                    {...register("notes")}
+                    {...register("notes", { maxLength: 10000 })}
                   />
                 </TableCell>
               </TableRow>
