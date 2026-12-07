@@ -1,6 +1,6 @@
 import { Table, TableCell, TableRow, Typography } from "@mui/material";
 import Box from "@mui/material/Box";
-import { differenceInDays } from "date-fns";
+import { differenceInDays, differenceInWeeks } from "date-fns";
 import type { Loan } from "../api/generated";
 import { useLoansLate } from "../api/hooks";
 import { Loading } from "../components/loading";
@@ -19,10 +19,6 @@ const categories = new Map([
 ]);
 
 const today = new Date();
-
-function nbWeeks(stop_txt: string): number {
-  return differenceInDays(today, stop_txt) / 7;
-}
 
 function col_time(nbWeeks: number) {
   if (nbWeeks >= 52) return `${Math.round(nbWeeks / 52)} ans`;
@@ -82,7 +78,7 @@ export function LateLoans() {
                 </TableCell>
 
                 <TableCell sx={{ textAlign: "left", minWidth: 80, px: 0 }}>
-                  {col_time(nbWeeks(i.stop))}
+                  {col_time(differenceInWeeks(today, i.stop))}
                 </TableCell>
               </TableRow>
             ))}

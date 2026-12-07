@@ -11,13 +11,14 @@ import TableContainer from "@mui/material/TableContainer";
 import TableRow from "@mui/material/TableRow";
 import TextField from "@mui/material/TextField";
 import Tooltip from "@mui/material/Tooltip";
-import { differenceInDays } from "date-fns";
+import { differenceInWeeks } from "date-fns";
 import { forwardRef, useState } from "react";
 import { type TableComponents, TableVirtuoso } from "react-virtuoso";
 import { Link } from "wouter";
 import { exportItems } from "../api/calls";
+import type { ItemShort } from "../api/generated";
 import { useItems } from "../api/hooks";
-import type { Info, ItemListEntry } from "../api/models";
+import type { Info } from "../api/models";
 import { AgeChip } from "../components/age_chip";
 import { useGlobalStore } from "../hooks/global_store";
 import useSessionStorage from "../hooks/useSessionStorage";
@@ -40,7 +41,7 @@ function exportCSV() {
   });
 }
 
-function nameDisplay(item: ItemListEntry, info: Info) {
+function nameDisplay(item: ItemShort, info: Info) {
   return (
     <Link href={`/items/${item.id}`} style={{ textDecoration: "none" }}>
       <Stack
@@ -65,17 +66,12 @@ function nameDisplay(item: ItemListEntry, info: Info) {
             logout
           </Icon>
         )}
-        {item.outside && (
-          <Icon aria-label="Jeu d'Extérieur" fontSize="small">
-            park
-          </Icon>
-        )}
         {!item.enabled && (
           <Icon aria-label="Indisponible" fontSize="small" color="warning">
             construction
           </Icon>
         )}
-        {differenceInDays(new Date(), item.created_at) <= info.item_new * 7 && (
+        {item.created_at && differenceInWeeks(new Date(), item.created_at) <= info.item_new && (
           <span
             style={{
               padding: "0.2em 4px",
@@ -94,7 +90,7 @@ function nameDisplay(item: ItemListEntry, info: Info) {
   );
 }
 
-function playerDisplay(item: ItemListEntry) {
+function playerDisplay(item: ItemShort) {
   const txt = item.players_min;
   if (item.players_min === item.players_max) return <>{txt}</>;
   if (item.players_max === 99) return <>{txt}+</>;
@@ -105,7 +101,7 @@ function playerDisplay(item: ItemListEntry) {
   );
 }
 
-const TableComps: TableComponents<ItemListEntry> = {
+const TableComps: TableComponents<ItemShort> = {
   Scroller: forwardRef((props, ref) => <TableContainer component={Paper} {...props} ref={ref} />),
   Table: (props) => <Table {...props} size="small" style={{ borderCollapse: "separate" }} />,
   TableRow: TableRow,

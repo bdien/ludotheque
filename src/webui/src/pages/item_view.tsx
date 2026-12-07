@@ -28,9 +28,8 @@ import { fr } from "date-fns/locale";
 import { Fragment, useEffect, useRef, useState } from "react";
 import ReactMarkdown from "react-markdown";
 import { navigate } from "wouter/use-browser-location";
-import type { Loan } from "../api/generated";
+import type { Item, ItemLink, Loan } from "../api/generated";
 import { useCategories, useItem } from "../api/hooks";
-import type { ItemLinkModel, ItemModel } from "../api/models";
 import EmblaCarousel from "../components/EmblaCarousel";
 import { ItemIdBox } from "../components/itemIdBox";
 import { ShortUser } from "../components/short_user";
@@ -80,7 +79,7 @@ function loan_time(i: Loan) {
   return differenceInDays(new Date(), i.start);
 }
 
-function nb_loans_percent(item: ItemModel, maxdays: number) {
+function nb_loans_percent(item: Item, maxdays: number) {
   if (!item.loans) return 0;
   let start_date = new Date();
   start_date.setDate(start_date.getDate() - maxdays);
@@ -95,10 +94,10 @@ function nb_loans_percent(item: ItemModel, maxdays: number) {
   return Math.round((100 * loan_times) / nbdays);
 }
 
-function calculateItemScore(item: ItemModel) {
+function calculateItemScore(item: Item) {
   const item_score = item.links?.reduce(
     (acc, link) => {
-      const r = link.extra?.rating;
+      const r: number | undefined = link.extra?.rating as number;
       if (r != null) {
         acc.sum += r;
         acc.count += 1;
@@ -139,8 +138,8 @@ function renderComplexityChip(complexity: number) {
   );
 }
 
-function renderItemLink(link: ItemLinkModel) {
-  const rating = link.extra?.rating;
+function renderItemLink(link: ItemLink) {
+  const rating: number | undefined = link.extra?.rating as number;
   const sx = { borderRadius: "20px" };
   if (link.name === "myludo")
     return (
@@ -187,7 +186,7 @@ function renderItemLink(link: ItemLinkModel) {
   return;
 }
 
-function displayPlayersText(item: ItemModel) {
+function displayPlayersText(item: Item) {
   let txt = item.players_min?.toString() ?? "";
   if (item.players_max === 99) txt += "+";
   else if (item.players_min !== item.players_max) txt += ` – ${item.players_max?.toString()}`;
@@ -195,14 +194,14 @@ function displayPlayersText(item: ItemModel) {
 }
 
 /* ── Status badge ────────────────────────────────────────────── */
-function StatusBadge({ item }: { item: ItemModel }) {
+function StatusBadge({ item }: { item: Item }) {
   const available = item?.enabled && item?.status === "in";
   const color = available ? "success.main" : "text.secondary";
   const icon = available ? "check_circle" : "cancel";
   let label = available ? "Disponible" : "Indisponible";
   if (!item?.enabled) label = "Retiré";
-  else if (item?.status === "out" && item?.return)
-    label = `Retour le ${new Date(item.return).toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" })}`;
+  else if (item?.status === "out" && item?.return_date)
+    label = `Retour le ${new Date(item.return_date).toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" })}`;
   else if (item?.status === "out") label = "Emprunté";
 
   return (
@@ -284,7 +283,9 @@ export function ItemView(props: ItemProps) {
 
   window.scrollTo(0, 0);
 
-  const hasTags = item.categories?.length || item.links?.length || bgg_link?.extra?.complexity;
+  const hasTags = Boolean(
+    item.categories?.length || item.links?.length || bgg_link?.extra?.complexity,
+  );
 
   /* ── Shared FAB style ─────────────────────────────────────── */
   const fabSx = {
@@ -613,7 +614,8 @@ export function ItemView(props: ItemProps) {
                 py: 1.5,
               }}
             >
-              {bgg_link?.extra?.complexity && renderComplexityChip(bgg_link.extra.complexity)}
+              {(bgg_link?.extra?.complexity as number) &&
+                renderComplexityChip(bgg_link?.extra.complexity as number)}
               {item.links?.map((lnk) => renderItemLink(lnk))}
               {item.categories &&
                 categories &&

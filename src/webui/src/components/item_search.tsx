@@ -6,14 +6,14 @@ import TextField from "@mui/material/TextField";
 import { debounce } from "@mui/material/utils";
 import { useEffect, useState } from "react";
 import { searchItem } from "../api/calls";
-import type { ItemModel } from "../api/models";
+import type { ItemShort } from "../api/generated";
 import { ageColors } from "./age_chip";
 
 // ItemSearch allow to search for items
 // Note: It will NOT displayed items already loaned !
 
 interface ItemSearchProps {
-  setItem: (params: ItemModel) => void;
+  setItem: (params: ItemShort) => void;
   excludesIds: number[];
   // Loaned games are hidden by default (loan cart). Set to find
   // base games when editing extension links.
@@ -21,7 +21,7 @@ interface ItemSearchProps {
 }
 
 export function ItemSearch(props: ItemSearchProps) {
-  const [itemChoices, setItemChoices] = useState<ItemModel[]>([]);
+  const [itemChoices, setItemChoices] = useState<ItemShort[]>([]);
   const [itemInput, setItemInput] = useState("");
   const [completeKey, setCompleteKey] = useState("aaa");
 
@@ -37,7 +37,7 @@ export function ItemSearch(props: ItemSearchProps) {
       key={completeKey}
       options={itemChoices}
       noOptionsText={itemInput ? "Pas d'objet trouvé" : "Entrez un nom pour chercher"}
-      getOptionLabel={(option: ItemModel) => option.name}
+      getOptionLabel={(option: ItemShort) => option.name}
       renderOption={({ key, ...optionProps }, option) => (
         <li key={key} {...optionProps}>
           <Box
@@ -80,7 +80,7 @@ export function ItemSearch(props: ItemSearchProps) {
           }}
         />
       )}
-      onChange={async (_event, newValue: ItemModel | null) => {
+      onChange={async (_event, newValue: ItemShort | null) => {
         if (newValue) {
           props.setItem(newValue);
           setCompleteKey(`${Math.random()}`);

@@ -2,7 +2,7 @@ import { Alert, Button, Card, CardContent, CardHeader, Typography } from "@mui/m
 import Box from "@mui/material/Box";
 import { useEffect, useState } from "react";
 import { emailUser } from "../api/calls";
-import type { EMail } from "../api/models";
+import type { UserMailResult } from "../api/generated";
 import { Loading } from "../components/loading";
 import { ShortUser } from "../components/short_user";
 
@@ -11,7 +11,7 @@ interface LateEmailProps {
 }
 
 export function LateEmail(props: LateEmailProps) {
-  const [email, setEmail] = useState<EMail>();
+  const [email, setEmail] = useState<UserMailResult>();
   const [error, setError] = useState<string>("");
 
   useEffect(() => {

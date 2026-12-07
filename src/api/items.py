@@ -27,7 +27,6 @@ _MAX_PICTURE_B64_LEN = 16 * 1024 * 1024
 from playhouse.shortcuts import model_to_dict
 
 import api
-from api.models import APIItem
 from api.pwmodels import (
     Category,
     Item,
@@ -41,6 +40,51 @@ from api.pwmodels import (
 from api.system import AuthUser, auth_user, auth_user_required, log_event
 
 LUDO_STORAGE = os.getenv("LUDO_STORAGE", "../../storage").removesuffix("/")
+
+
+class ApiItemLink(BaseModel):
+    name: str
+    ref: str
+    extra: dict
+
+
+class ApiItemRating(BaseModel):
+    source: str
+    sum: float = 0
+    total: int = 0
+
+
+class ApiItemIDName(BaseModel):
+    id: int
+    name: str
+
+
+class ApiItemShort(ApiItemIDName):
+    enabled: bool = True
+    players_min: int | None = None
+    players_max: int | None = None
+    age: int = 8
+    status: Literal["in", "out"]
+    is_extension: bool = False
+    created_at: datetime.date = datetime.date.today()
+    outside: bool = False
+    lastseen: datetime.date | None = None
+    loanstop: datetime.date | None = None
+
+
+class ApiItem(ApiItemShort):
+    description: str | None = None
+    gametime: int | None = None
+    content: list[str] | None = None
+    pictures: list[str] | None = None
+    notes: str | None = None
+    return_date: datetime.date | None = None
+    categories: list[int] | None = None
+    links: list[ApiItemLink] | None = None
+    bases: list[ApiItemIDName] | None = None
+    extensions: list[ApiItemIDName] | None = None
+    ratings: dict[str, float] | None = None
+    loans: list[ApiLoan] | None = None
 
 
 class ApiLastSeenItem(BaseModel):
@@ -58,36 +102,6 @@ class ApiItemCategory(BaseModel):
             examples=["Jeu de Plateau", "Jeu de Rôle"],
         ),
     ]
-
-
-class ApiItemLink(BaseModel):
-    name: str
-    ref: str
-    extra: Any = None
-
-
-class ApiItem(BaseModel):
-    id: int
-    name: str
-    enabled: bool = True
-    players_min: int
-    players_max: int
-    gametime: int
-    age: int
-    outside: bool = False
-    content: Any = None
-    pictures: list[str] | None = None
-    notes: str | None = None
-    lastseen: datetime.datetime
-    created_at: datetime.datetime
-    categories: list[int] | None = None
-    links: list[ApiItemLink] | None = None
-    bases: list[int] | None = None
-    extensions: list[int] | None = None
-    is_extension: bool = False
-    rating: float | None = None
-    return_date: datetime.datetime | None = None
-    loans: list[ApiLoan] | None = None
 
 
 router = APIRouter()
@@ -129,7 +143,7 @@ async def create_item(
 
             # Add pictures
             if pictures := params.pop("pictures", []):
-                item.pictures = modif_pictures(
+                item.pictures = _modif_pictures(
                     item.id, cast(list[str], item.pictures), pictures
                 )  # ty: ignore[invalid-assignment]
                 item.save()
@@ -161,14 +175,14 @@ async def create_item(
             raise HTTPException(500, str(e)) from None
 
 
-@router.get("/items", tags=["items"])
+@router.get("/items", tags=["items"], response_model_exclude_none=True)
 def get_items(
     auth: Annotated[AuthUser | None, Depends(auth_user)],
     nb: int = 0,
     sort: str | None = None,
     q: str | None = None,
     category: int | None = None,
-):
+) -> list[ApiItemShort]:
     # Subquery (to add the last loan and extract status)
     subquery = Loan.select(
         Loan.item_id, peewee.fn.MAX(Loan.stop).alias("loanstop"), Loan.status
@@ -222,7 +236,7 @@ def export_items(auth: Annotated[AuthUser, Depends(auth_user_required)]):
     f = io.StringIO()
     csvwriter = csv.DictWriter(
         f,
-        ["id", "name", "enabled", "big", "outside", "created_at", "status"],
+        ["id", "name", "enabled", "outside", "created_at", "status"],
         extrasaction="ignore",
         delimiter=";",
     )
@@ -259,30 +273,6 @@ def get_items_lastseen(
         )
 
 
-@router.get("/items/nbloans", tags=["items"])
-def get_items_nbloans(auth: Annotated[AuthUser, Depends(auth_user_required)]):
-    auth.check_right("item_manage")
-    with db:
-        subquery = (
-            Item.select(
-                Item.id,
-                peewee.fn.Count(Loan.id).alias("nbloans"),
-            )
-            .left_outer_join(Loan)
-            .group_by(Item.id)
-        )
-
-        query = (
-            Item.select(Item, subquery.c.nbloans)
-            .order_by(subquery.c.nbloans.asc(), Item.id.desc())
-            .left_outer_join(subquery, on=(Item.id == subquery.c.id))
-            .where(Item.enabled)
-            .limit(20)
-        )
-
-        return list(query.dicts())
-
-
 @router.get("/items/search", tags=["items"])
 def search_item(q: str | None = None, include_loaned: bool = False):
     "Return a list of max 10 items matching filter (excluding loaned ones by default)"
@@ -305,20 +295,16 @@ def search_item(q: str | None = None, include_loaned: bool = False):
         return items
 
 
-class ItemRating(BaseModel):
-    source: str
-    sum: float = 0
-    total: int = 0
-
-
-@router.get("/items/{item_id}", tags=["item"])
+@router.get("/items/{item_id}", tags=["item"], response_model_exclude_none=True)
 def get_item(
     item_id: int,
     auth: Annotated[AuthUser | None, Depends(auth_user)],
-):
+) -> ApiItem:
     # Special case: id = 0 -> new user
     if item_id == 0:
-        return APIItem(id=0, name="", age=8, enabled=True, players_min=2, players_max=4)
+        return ApiItem(
+            id=0, name="", age=8, status="in", created_at=datetime.date.today()
+        )
 
     # Retrieve item + pictures + status (Limit to the last 10 loans)
     with db:
@@ -380,7 +366,7 @@ def get_item(
 
         # Ratings
         ratings = [
-            i.to_model(ItemRating)
+            i.to_model(ApiItemRating)
             for i in Rating.select(
                 Rating.source,
                 peewee.fn.sum(Rating.weight * Rating.rating).alias("sum"),
@@ -450,7 +436,7 @@ def _replace_bases(item_id: int, bases: list[int]) -> None:
         ItemExtension.create(extension=item_id, base=base_id)
 
 
-def modif_pictures(
+def _modif_pictures(
     item_id: int, oldpictures: list[str], pictures: list[str]
 ) -> list[str]:
     """Receive pictures (might be data), create and remove files"""
@@ -534,7 +520,7 @@ async def modify_item(
 
         # Add/remove/update pictures
         if "pictures" in params and (item.pictures != params["pictures"]):
-            params["pictures"] = modif_pictures(
+            params["pictures"] = _modif_pictures(
                 item_id, cast(list[str], item.pictures), params["pictures"]
             )
 

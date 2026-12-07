@@ -16,7 +16,7 @@ import { useItems, useStats } from "../api/hooks";
 import "chartjs-adapter-date-fns";
 import Grid from "@mui/material/Grid";
 import { differenceInMonths } from "date-fns";
-import type { ItemModel } from "../api/models";
+import type { ItemShort } from "../api/generated";
 import { Loading } from "../components/loading";
 import { StatsCard } from "../components/stats_card";
 import { useGlobalStore } from "../hooks/global_store";
@@ -34,10 +34,10 @@ ChartJS.register(
   Tooltip,
 );
 
-function itemsCountLastLoan(items: ItemModel[]) {
+function itemsCountLastLoan(items: ItemShort[]) {
   // Count each element in items by the difference in months between item.LastLoan and now
   const now = new Date();
-  return items.reduce((counts: Record<number, number>, item: ItemModel) => {
+  return items.reduce((counts: Record<number, number>, item: ItemShort) => {
     if (item.enabled) {
       const nbmonths =
         6 * Math.ceil(Math.max(0.01, differenceInMonths(now, item.loanstop || "")) / 6);

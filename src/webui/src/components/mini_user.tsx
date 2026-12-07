@@ -13,7 +13,7 @@ import Modal from "@mui/material/Modal";
 import Paper from "@mui/material/Paper";
 import Tooltip from "@mui/material/Tooltip";
 import Typography from "@mui/material/Typography";
-import { differenceInDays, formatDistanceToNow, isToday } from "date-fns";
+import { differenceInDays, differenceInWeeks, formatDistanceToNow, isToday } from "date-fns";
 import { fr } from "date-fns/locale";
 import { useState } from "react";
 import { navigate } from "wouter/use-browser-location";
@@ -63,7 +63,7 @@ export function MiniUser(props: MiniUserProps) {
   const today = new Date();
   const late_loans = props.user?.loans?.filter((i) => differenceInDays(today, i.stop) > 0).length;
   const verylate_loans = props.user?.loans?.filter(
-    (i) => differenceInDays(today, i.stop) >= (info?.email_minlate ?? 2) * 7,
+    (i) => differenceInWeeks(today, i.stop) >= (info?.email_minlate ?? 2),
   ).length;
 
   return (

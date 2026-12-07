@@ -12,15 +12,28 @@ import { useEffect, useState } from "react";
 import { useSWRConfig } from "swr";
 import { useLocation } from "wouter";
 import { createLoan, fetchItem, fetchUser } from "../api/calls";
+import type { Item } from "../api/generated";
 import { useInfo } from "../api/hooks";
-import type { ItemModel, LoanCreateResult, User } from "../api/models";
+import type { LoanCreateResult, User } from "../api/models";
 import { ItemSearch } from "../components/item_search";
 import { LoanItemTable, type LoanItemTableEntry } from "../components/loan_item_table";
 import { UserSearch } from "../components/user_search";
 import { useGlobalStore } from "../hooks/global_store";
 
-const fakeItemAdhesion: ItemModel = { id: -1, name: "Adhésion" };
-const fakeItemCarte: ItemModel = { id: -2, name: "Remplissage carte" };
+const fakeItemAdhesion: Item = {
+  id: -1,
+  name: "Adhésion",
+  age: 0,
+  status: "in",
+  created_at: new Date().toISOString(),
+};
+const fakeItemCarte: Item = {
+  id: -2,
+  name: "Remplissage carte",
+  age: 0,
+  status: "in",
+  created_at: new Date().toISOString(),
+};
 
 export function Loan() {
   const queryParameters = new URLSearchParams(window.location.search);
@@ -33,7 +46,7 @@ export function Loan() {
   const [editBusy, setEditBusy] = useState<boolean>(false);
   const [apiError, setApiError] = useState<string | null>(null);
   const [user, setUser] = useState<User | null>(null);
-  const [items, setItems] = useState<ItemModel[]>([]);
+  const [items, setItems] = useState<Item[]>([]);
   const [loanResult, setLoanResult] = useState<LoanCreateResult | null>(null);
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
   const openAdd = Boolean(anchorEl);
@@ -57,7 +70,7 @@ export function Loan() {
     ).then(setLoanResult);
   }, [user, items]);
 
-  function onSubmit(user: User, items: ItemModel[]) {
+  function onSubmit(user: User, items: Item[]) {
     setApiError(null);
     setEditBusy(true);
 
@@ -80,7 +93,7 @@ export function Loan() {
       .finally(() => setEditBusy(false));
   }
 
-  function itemPrice(item: ItemModel) {
+  function itemPrice(item: Item) {
     if (!info) return 0;
 
     if (item.id === -1) return info.pricing.yearly;
@@ -89,11 +102,11 @@ export function Loan() {
     return info.pricing.regular;
   }
 
-  function addItem(item: ItemModel) {
+  function addItem(item: Item) {
     if (items.some((i) => i.id === item.id)) return;
     setItems((current) => [...current, item]);
   }
-  function removeItem(item: ItemModel) {
+  function removeItem(item: Item) {
     const idx = items.indexOf(item);
     if (idx !== -1) removeItemIndex(idx);
   }

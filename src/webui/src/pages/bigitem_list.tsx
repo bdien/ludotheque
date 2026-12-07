@@ -11,7 +11,7 @@ import TableContainer from "@mui/material/TableContainer";
 import TableRow from "@mui/material/TableRow";
 import TextField from "@mui/material/TextField";
 import Tooltip from "@mui/material/Tooltip";
-import { differenceInDays } from "date-fns";
+import { differenceInWeeks } from "date-fns";
 import { forwardRef, useState } from "react";
 import { type TableComponents, TableVirtuoso } from "react-virtuoso";
 import { Link } from "wouter";
@@ -65,7 +65,7 @@ function nameDisplay(item: BigItem, info: Info) {
             construction
           </Icon>
         )}
-        {differenceInDays(new Date(), item.created_at) <= info.item_new * 7 && (
+        {differenceInWeeks(new Date(), item.created_at) <= info.item_new && (
           <span
             style={{
               padding: "0.2em 4px",

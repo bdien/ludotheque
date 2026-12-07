@@ -2,9 +2,9 @@ import { useAuth0 } from "@auth0/auth0-react";
 import { Icon, Typography } from "@mui/material";
 import Alert from "@mui/material/Alert";
 import Box from "@mui/material/Box";
-import { differenceInDays } from "date-fns";
+import { differenceInWeeks } from "date-fns";
+import type { Item } from "../api/generated";
 import { useItems } from "../api/hooks";
-import type { ItemListEntry } from "../api/models";
 import { GameNights } from "../components/GameNights";
 import ItemImage from "../components/ItemImage";
 import { NextOpening } from "../components/NextOpening";
@@ -18,10 +18,11 @@ export function Main() {
   const isOnline = useOnlineStatus();
 
   // Filtres les jeux récents
-  let lastitems: ItemListEntry[] = [];
+  let lastitems: Item[] = [];
   if (items) {
     lastitems = Array.from(items.values()).filter(
-      (i) => differenceInDays(new Date(), i.created_at) <= info.item_new * 7 && i.enabled,
+      (i) =>
+        i.created_at && differenceInWeeks(new Date(), i.created_at) <= info.item_new && i.enabled,
     );
   }
 

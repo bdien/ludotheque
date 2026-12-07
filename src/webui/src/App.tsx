@@ -29,7 +29,6 @@ import { Inventory } from "./pages/inventory";
 import { InventoryRev } from "./pages/inventoryrev";
 import { LateEmail } from "./pages/late_email";
 import { LateLoans } from "./pages/late_loans";
-import { LessLoaned } from "./pages/lessloaned";
 import { NotFound } from "./pages/not_found";
 import { PlanningRedirect } from "./pages/planning";
 import { Stats } from "./pages/stats";
@@ -183,7 +182,6 @@ function App() {
             <Route path="/ledger" component={Ledger} />
             <Route path="/inventory" component={Inventory} />
             <Route path="/inventoryrev" component={InventoryRev} />
-            <Route path="/lessloaned" component={LessLoaned} />
             <Route path="/documents" component={Documents} />
             <Route path="/config" component={Config} />
             <Route path="/stats" component={Stats} />

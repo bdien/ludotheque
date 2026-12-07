@@ -22,8 +22,8 @@ import { useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { navigate } from "wouter/use-browser-location";
 import { createItem, deleteItem, updateItem } from "../api/calls";
+import type { Item, ItemIDName } from "../api/generated";
 import { useCategories, useItem, useItems } from "../api/hooks";
-import type { ItemBaseLink, ItemModel } from "../api/models";
 import { AgeChip } from "../components/age_chip";
 import { ImageChooser } from "../components/image_chooser";
 import { ItemSearch } from "../components/item_search";
@@ -84,7 +84,7 @@ export function ItemEdit(props: ItemEditProps) {
   const { categories } = useCategories();
   const [apiError, setApiError] = useState<string | null>(null);
   // Base games (null = untouched, keep server links as-is on save)
-  const [baseGames, setBaseGames] = useState<ItemBaseLink[] | null>(null);
+  const [baseGames, setBaseGames] = useState<ItemIDName[] | null>(null);
   const { register, control, handleSubmit } = useForm<FormValues>();
   const { account } = useGlobalStore();
   const { ConfirmDialog, confirmPromise } = useConfirm(
@@ -92,7 +92,7 @@ export function ItemEdit(props: ItemEditProps) {
     "Cela supprimera définitivement tout son historique d'emprunts.",
   );
 
-  function onSubmit(item: ItemModel, data: FormValues) {
+  function onSubmit(item: Item, data: FormValues) {
     setEditBusy(true);
     setApiError(null);
 
@@ -164,9 +164,9 @@ export function ItemEdit(props: ItemEditProps) {
   if (error) return <div>Server error: {error.cause}</div>;
   if (!item) return;
 
-  const currentBases: ItemBaseLink[] = baseGames ?? item.bases ?? [];
+  const currentBases: ItemIDName[] = baseGames ?? item.bases ?? [];
   const selfId: number = item.id;
-  function addBaseGame(found: ItemModel) {
+  function addBaseGame(found: ItemIDName) {
     if (found.id === selfId) return;
     if (currentBases.some((b) => b.id === found.id)) return;
     setBaseGames([...currentBases, { id: found.id, name: found.name }]);

@@ -7,7 +7,7 @@ import { DraggableImage } from "./DraggableImage";
 
 interface ImageChooserProps {
   onImageChange: (items: string[]) => void;
-  src: string[] | undefined;
+  src: string[] | undefined | null;
 }
 
 export function ImageChooser(props: ImageChooserProps) {

@@ -7,9 +7,8 @@ import { useEffect, useState } from "react";
 import { useSWRConfig } from "swr";
 import { navigate } from "wouter/use-browser-location";
 import { closeLoan, fetchItem } from "../api/calls";
-import type { Loan } from "../api/generated";
+import type { Item, Loan } from "../api/generated";
 import { useLoan } from "../api/hooks";
-import type { ItemModel } from "../api/models";
 import { Loading } from "../components/loading";
 
 interface LoanCloseProps {
@@ -21,7 +20,7 @@ export function LoanClose(props: LoanCloseProps) {
   const { mutate } = useSWRConfig();
   const [editBusy, setEditBusy] = useState<boolean>(false);
   const [apiError, setApiError] = useState<string | null>(null);
-  const [item, setItem] = useState<ItemModel | null>(null);
+  const [item, setItem] = useState<Item | null>(null);
   const queryParameters = new URLSearchParams(window.location.search);
   const returnPath = queryParameters.get("return");
 

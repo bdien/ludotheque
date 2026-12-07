@@ -3,13 +3,15 @@ import useSWRImmutable from "swr/immutable";
 import { fetcher, SERVER_URL } from "./calls";
 import type {
   BigItem,
+  Item,
   ItemCategory,
+  ItemShort,
   LedgerEntry,
   Loan,
   UserHistoryLoan,
   UserPreferences,
 } from "./generated";
-import type { Info, ItemListEntry, ItemModel, Stats, User } from "./models";
+import type { Info, Stats, User } from "./models";
 
 export function useInfo() {
   const { data, error, isLoading } = useSWR<Info>(`${SERVER_URL}/info`, fetcher, {
@@ -36,7 +38,7 @@ export function useStats() {
 export function useItem(id?: number | undefined) {
   const url = `${SERVER_URL}/items/${id || 0}`;
 
-  const { data, error, isLoading, mutate } = useSWR<ItemModel>(url, fetcher, {
+  const { data, error, isLoading, mutate } = useSWR<Item>(url, fetcher, {
     dedupingInterval: 30000,
   });
 
@@ -60,7 +62,7 @@ export function useItems(props?: useItemsProps) {
   if (props?.sort) qs += `sort=${props.sort}&`;
   if (props?.nb) qs += `nb=${props.nb}&`;
 
-  const { data, error, isLoading, mutate } = useSWR<ItemListEntry[]>(
+  const { data, error, isLoading, mutate } = useSWR<ItemShort[]>(
     `${SERVER_URL}/items${qs}`,
     fetcher,
     { dedupingInterval: 60000 },
@@ -90,26 +92,6 @@ export function useItemsLastseen(props?: useItemsLastseenProps) {
 
   const { data, error, isLoading, mutate } = useSWR<ItemLastseenEntry[]>(
     `${SERVER_URL}/items/lastseen${qs}`,
-    fetcher,
-    { dedupingInterval: 60000 },
-  );
-
-  return {
-    items: data,
-    isLoading,
-    error,
-    mutate,
-  };
-}
-
-interface ItemLessLoanedEntry extends ItemModel {
-  id: number;
-  lastseen: string;
-}
-
-export function useItemsLessLoaned() {
-  const { data, error, isLoading, mutate } = useSWR<ItemLessLoanedEntry[]>(
-    `${SERVER_URL}/items/nbloans`,
     fetcher,
     { dedupingInterval: 60000 },
   );

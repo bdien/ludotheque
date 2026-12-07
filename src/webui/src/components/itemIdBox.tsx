@@ -1,10 +1,9 @@
 import { Box, Typography, useTheme } from "@mui/material";
 import useMediaQuery from "@mui/material/useMediaQuery";
-import type { BigItem } from "../api/generated";
-import type { ItemModel } from "../api/models";
+import type { BigItem, Item } from "../api/generated";
 import { ageColors } from "./age_chip";
 
-export function ItemIdBox({ item }: { item: ItemModel | BigItem }) {
+export function ItemIdBox({ item }: { item: Item | BigItem }) {
   const theme = useTheme();
   const desktop = useMediaQuery(theme.breakpoints.up("sm"));
 

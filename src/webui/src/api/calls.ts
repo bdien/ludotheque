@@ -1,5 +1,5 @@
-import type { UserPreferences } from "./generated";
-import type { Account, ApiError, EMail, ItemModel, LoanCreateResult, User } from "./models";
+import type { Item, ItemShort, Loan, UserMailResult, UserPreferences } from "./generated";
+import type { Account, ApiError, LoanCreateResult, User } from "./models";
 export const SERVER_URL = "/api";
 
 let access_token: string | null = null;
@@ -39,7 +39,7 @@ export async function exportItems(): Promise<string> {
   return response.text();
 }
 
-export async function searchItem(txt: string, includeLoaned = false): Promise<ItemModel[]> {
+export async function searchItem(txt: string, includeLoaned = false): Promise<ItemShort[]> {
   if (!txt) return Promise.resolve([]);
   const response = await fetchWithToken(
     encodeURI(`${SERVER_URL}/items/search?q=${txt}${includeLoaned ? "&include_loaned=true" : ""}`),
@@ -47,12 +47,12 @@ export async function searchItem(txt: string, includeLoaned = false): Promise<It
   return response.json();
 }
 
-export async function fetchItem(itemId: number): Promise<ItemModel> {
+export async function fetchItem(itemId: number): Promise<Item> {
   const response = await fetchWithToken(`${SERVER_URL}/items/${itemId}`);
   return response.json();
 }
 
-export async function updateItem(itemId: number, obj: object): Promise<ItemModel> {
+export async function updateItem(itemId: number, obj: object): Promise<Item> {
   const response = await fetchWithToken(`${SERVER_URL}/items/${itemId}`, {
     method: "POST",
     body: JSON.stringify(obj),
@@ -60,7 +60,7 @@ export async function updateItem(itemId: number, obj: object): Promise<ItemModel
   return response.json();
 }
 
-export async function createItem(obj: object): Promise<ItemModel | ApiError> {
+export async function createItem(obj: object): Promise<Item | ApiError> {
   const response = await fetchWithToken(`${SERVER_URL}/items`, {
     method: "POST",
     body: JSON.stringify(obj),
@@ -97,14 +97,14 @@ export async function createLoan(
   return response.json();
 }
 
-export async function extendLoan(loanId: number): Promise<ItemModel> {
+export async function extendLoan(loanId: number): Promise<Loan> {
   const response = await fetchWithToken(`${SERVER_URL}/loans/${loanId}/extend`, {
     method: "POST",
   });
   return response.json();
 }
 
-export async function closeLoan(loanId: number): Promise<ItemModel> {
+export async function closeLoan(loanId: number): Promise<Loan> {
   const response = await fetchWithToken(`${SERVER_URL}/loans/${loanId}/close`, {
     method: "POST",
   });
@@ -158,7 +158,7 @@ export async function updateUser(userId: number, obj: object): Promise<User> {
   return response.json();
 }
 
-export async function emailUser(userId: number, send = false): Promise<EMail> {
+export async function emailUser(userId: number, send = false): Promise<UserMailResult> {
   const response = await fetchWithToken(
     `${SERVER_URL}/users/${userId}/email${send ? "?send=1" : ""}`,
     {

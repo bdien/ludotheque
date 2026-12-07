@@ -3,11 +3,11 @@
 import json
 from typing import override
 
-from pydantic.json_schema import GenerateJsonSchema
+from pydantic.json_schema import GenerateJsonSchema, models_json_schema
 
 from api.bigitems import ApiBigItem, ApiBigItemResponse
 from api.bigloans import BigLoanCreation, BigLoanResponse, BigLoanStartClose
-from api.items import ApiItem, ApiItemCategory, ApiItemLink
+from api.items import ApiItem, ApiItemCategory, ApiItemIDName, ApiItemLink, ApiItemShort
 from api.ledger import ApiLedgerEntry
 from api.loans import ApiLoan
 from api.users import ApiUserHistoryLoan, ApiUserMailResult, ApiUserPreferences
@@ -16,6 +16,8 @@ from api.users import ApiUserHistoryLoan, ApiUserMailResult, ApiUserPreferences
 RESPONSE_MODELS = (
     ApiBigItemResponse,
     ApiBigItem,
+    ApiItemIDName,
+    ApiItemShort,
     ApiItem,
     ApiItemCategory,
     ApiItemLink,
@@ -37,20 +39,23 @@ class TypeScriptSchemaGenerator(GenerateJsonSchema):
 
 
 def main() -> None:
+    model_refs, schema = models_json_schema(
+        [(model, "serialization") for model in RESPONSE_MODELS],
+        schema_generator=TypeScriptSchemaGenerator,
+    )
+    definitions = schema["$defs"]
+    for definition in definitions.values():
+        if isinstance(definition.get("title"), str):
+            definition["title"] = definition["title"].removeprefix("Api")
 
-    # Build types
-    alltypes = {
-        model.__name__.removeprefix("Api"): model.model_json_schema(
-            mode="serialization", schema_generator=TypeScriptSchemaGenerator
-        )
-        for model in RESPONSE_MODELS
+    schemas = {
+        model.__name__.removeprefix("Api"): {
+            **definitions[model_ref["$ref"].removeprefix("#/$defs/")],
+            "$defs": definitions,
+        }
+        for (model, _), model_ref in model_refs.items()
     }
-    # Remove prefix "Api" from model names
-    for k, v in alltypes.items():
-        v["title"] = v["title"].removeprefix("Api")
-        alltypes[k] = v
-
-    print(json.dumps(alltypes))
+    print(json.dumps(schemas))
 
 
 if __name__ == "__main__":

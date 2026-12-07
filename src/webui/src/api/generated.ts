@@ -35,42 +35,69 @@ export interface BigItem {
   notes?: string | null;
 }
 
+export interface ItemIDName {
+  id: number;
+  name: string;
+}
+
+export interface ItemShort {
+  id: number;
+  name: string;
+  enabled?: boolean;
+  players_min?: number | null;
+  players_max?: number | null;
+  age?: number;
+  status: "in" | "out";
+  is_extension?: boolean;
+  created_at?: string;
+  outside?: boolean;
+  lastseen?: string | null;
+  loanstop?: string | null;
+}
+
 export interface Item {
   id: number;
   name: string;
   enabled?: boolean;
-  players_min: number;
-  players_max: number;
-  gametime: number;
-  age: number;
+  players_min?: number | null;
+  players_max?: number | null;
+  age?: number;
+  status: "in" | "out";
+  is_extension?: boolean;
+  created_at?: string;
   outside?: boolean;
-  content?: {
-    [k: string]: unknown;
-  };
+  lastseen?: string | null;
+  loanstop?: string | null;
+  description?: string | null;
+  gametime?: number | null;
+  content?: string[] | null;
   pictures?: string[] | null;
   notes?: string | null;
-  lastseen: string;
-  created_at: string;
-  categories?: number[] | null;
-  links?: ApiItemLink[] | null;
-  bases?: number[] | null;
-  extensions?: number[] | null;
-  is_extension?: boolean;
-  rating?: number | null;
   return_date?: string | null;
-  loans?: ApiLoan[] | null;
+  categories?: number[] | null;
+  links?: ItemLink[] | null;
+  bases?: ItemIDName[] | null;
+  extensions?: ItemIDName[] | null;
+  ratings?: {
+    [k: string]: number;
+  } | null;
+  loans?: Loan[] | null;
 }
-export interface ApiItemLink {
+export interface ItemLink {
   name: string;
   ref: string;
-  extra?: {
+  extra: {
     [k: string]: unknown;
   };
+}
+export interface ItemIDName {
+  id: number;
+  name: string;
 }
 /**
  * Full representation of a loan
  */
-export interface ApiLoan {
+export interface Loan {
   id: number;
   /**
    * Emprunteur (Vide si supprimé)
@@ -97,7 +124,7 @@ export interface ItemCategory {
 export interface ItemLink {
   name: string;
   ref: string;
-  extra?: {
+  extra: {
     [k: string]: unknown;
   };
 }
