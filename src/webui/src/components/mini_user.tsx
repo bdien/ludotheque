@@ -16,7 +16,9 @@ import Typography from "@mui/material/Typography";
 import { differenceInDays, differenceInWeeks, formatDistanceToNow, isToday } from "date-fns";
 import { fr } from "date-fns/locale";
 import { useState } from "react";
+import { useSWRConfig } from "swr";
 import { navigate } from "wouter/use-browser-location";
+import { updateUser } from "../api/calls";
 import type { User } from "../api/models";
 import { useGlobalStore } from "../hooks/global_store";
 
@@ -49,6 +51,7 @@ function emailLate(user: User) {
 }
 
 export function MiniUser(props: MiniUserProps) {
+  const { mutate } = useSWRConfig();
   const [modalOpen, setModalOpen] = useState(false);
   const { info, account } = useGlobalStore();
   const [anchorEl, setAnchorEl] = useState<HTMLElement | null>(null);
@@ -65,6 +68,18 @@ export function MiniUser(props: MiniUserProps) {
   const verylate_loans = props.user?.loans?.filter(
     (i) => differenceInWeeks(today, i.stop) >= (info?.email_minlate ?? 2),
   ).length;
+
+  async function makeVolunteer(id: number) {
+    // Change the user to benevole
+    const user: User = { ...props.user, role: "benevole" };
+
+    // Send to API
+    const newuser = await updateUser(id, user);
+
+    // Mutate the URL to reflect the changes
+    await mutate(`/api/users/${id}`, newuser);
+    await mutate("/api/users");
+  }
 
   return (
     <>
@@ -190,6 +205,19 @@ export function MiniUser(props: MiniUserProps) {
                       <Icon>edit</Icon>
                     </ListItemIcon>
                     <ListItemText>Editer</ListItemText>
+                  </MenuItem>
+                )}
+                {account?.rights.includes("user_manage") && props.user.role === "user" && (
+                  <MenuItem
+                    onClick={() => {
+                      menuClose();
+                      makeVolunteer(props.user.id);
+                    }}
+                  >
+                    <ListItemIcon>
+                      <Icon>star_half</Icon>
+                    </ListItemIcon>
+                    <ListItemText>Rendre bénévole</ListItemText>
                   </MenuItem>
                 )}
                 <MenuItem
