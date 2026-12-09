@@ -1,51 +1,103 @@
-import { Button, FormControl, InputLabel, MenuItem, Select, Typography } from "@mui/material";
+import { Button, FormControl, Icon, InputLabel, MenuItem, Select, Typography } from "@mui/material";
 import Box from "@mui/material/Box";
 import { format } from "date-fns";
 import { useEffect, useId, useState } from "react";
 import { mutate as mutateSwr } from "swr";
 import { updateItem } from "../api/calls";
-import { type ItemLastseenEntry, useItemsLastseen } from "../api/hooks";
+import type { ItemLastSeenGroup } from "../api/generated";
+import { useItemsLastseen } from "../api/hooks";
 import { AgeChip } from "../components/age_chip";
 import InventoryItem from "../components/inventory_item";
-
-function randomItem(items: ItemLastseenEntry[], filterAge: number) {
-  const itemsFiltered = items?.filter((i) => filterAge === -1 || i.age === filterAge);
-  return itemsFiltered[Math.floor(Math.random() * itemsFiltered.length)].id;
-}
+import { Loading } from "../components/loading";
 
 export function InventoryRev() {
-  const [filterAge, setFilterAge] = useState<number>(-1);
-  const { items, mutate } = useItemsLastseen();
-  const [itemId, setItemId] = useState<number>(0);
-  const ageFilterForm = useId();
+  const [groupSelected, setGroupSelected] = useState<ItemLastSeenGroup | undefined>();
+  const [item, setItem] = useState<number | null>(null);
+  const { groups, mutate } = useItemsLastseen();
+  const filterForm = useId();
 
+  // Update groupSelected when groups are modified
   useEffect(() => {
-    if (!items || items.length === 0) return;
-    setItemId(randomItem(items, filterAge));
-  }, [items, filterAge]);
+    if (!groups || !groupSelected || groupSelected.name === "Tous") return;
+    const updatedGroup = groups.find((g) => g.name === groupSelected.name);
+    setGroupSelected(updatedGroup);
+  }, [groups]);
 
-  if (!items) return "Loading";
+  // When changing groups, select a new random item
+  useEffect(() => {
+    if (!groupSelected) return;
 
-  function onClick(found: boolean) {
-    if (itemId === 0) return;
-    if (!found && items) {
-      setItemId(randomItem(items, filterAge));
-      return;
+    if (!groupSelected.items.includes(item ?? 0)) {
+      const randomIdx = Math.floor(Math.random() * groupSelected.items.length);
+      setItem(groupSelected.items[randomIdx]);
     }
-    updateItem(itemId, { lastseen: format(new Date(), "yyyy-MM-dd") }).then(() => {
-      mutate();
-      mutateSwr(`/api/items/${itemId}`);
-    });
+  }, [groupSelected]);
+
+  // Chargement
+  if (!groups) return <Loading label="Chargement de l'inventaire..." />;
+
+  // Tous est trouvé
+  if (groups.length === 0) {
+    return (
+      <Box sx={{ mx: "auto", textAlign: "center" }}>
+        <Icon sx={{ opacity: 0.1, fontSize: "min(40vw, 250px)", mt: 4 }}>
+          sentiment_very_satisfied
+        </Icon>
+        <br />
+        Inventaire à jour
+        <br />
+        Tous est trouvé, merci !
+      </Box>
+    );
   }
 
-  // Build number of items per age
-  const age_items = new Map();
-  [0, 2, 4, 6, 8, 10].forEach((age) => {
-    const nb = items.filter((i) => i.age === age).length;
-    if (nb) age_items.set(age, nb);
-  });
+  // Build "Tous" group for all items
+  const groupAll: ItemLastSeenGroup = {
+    name: "Tous",
+    length: groups.reduce((sum, g) => sum + g.items.length, 0),
+    items: groups.flatMap((g) => g.items),
+  };
+  // Set as default group
+  if (!groupSelected || groupSelected.length === 0) {
+    setGroupSelected(groupAll);
+    return;
+  }
 
-  if (items.length === 0) return "Tout est trouvé, merci";
+  // Find item type (Find group name =="big" and search items)
+  const bigGroup = groups.find((g) => g.name === "big");
+  const bigitems = bigGroup?.items || [];
+  const isBig = bigitems.includes(item ?? -1);
+
+  function selectNextItem() {
+    if (!groupSelected || !item) return;
+
+    const idx = groupSelected.items.indexOf(item);
+    if (idx === -1) {
+      setGroupSelected(groupAll);
+      return;
+    }
+
+    const newidx = (idx + 1) % groupSelected.items.length;
+    setItem(groupSelected.items[newidx]);
+  }
+
+  // Declare an item as found
+  function onClick(found: boolean) {
+    if (!groupSelected || !item) return;
+
+    // Skip current item
+    if (!found) {
+      selectNextItem();
+      return;
+    }
+
+    // Update item
+    updateItem(item, { lastseen: format(new Date(), "yyyy-MM-dd") }).then(() => {
+      selectNextItem();
+      mutate();
+      mutateSwr(`/api/items/${item}`);
+    });
+  }
 
   return (
     <>
@@ -54,20 +106,27 @@ export function InventoryRev() {
       </Typography>
 
       <FormControl fullWidth>
-        <InputLabel id={ageFilterForm}>Filtrer sur l'age</InputLabel>
+        <InputLabel id={filterForm}>Sélectionner le groupe</InputLabel>
         <Select
-          labelId={ageFilterForm}
-          value={filterAge}
-          label="Filtrer sur l'age"
-          onChange={(i) => setFilterAge(i.target.value)}
+          labelId={filterForm}
+          label="Sélectionner le groupe"
+          value={groupSelected.name}
+          onChange={(i) => {
+            setItem(null);
+            setGroupSelected(groups.find((g) => g.name === i.target.value) || groupAll);
+          }}
         >
-          <MenuItem key={-1} value={-1}>
-            Tous ({items.length} Jeux)
+          <MenuItem key={groupAll.name} value={groupAll.name}>
+            Tous : {groupAll.length > 1 ? `${groupAll.length} Jeux` : "1 Jeu"}
           </MenuItem>
-          {Array.from(age_items).map(([age, nb]) => (
-            <MenuItem value={age} key={age}>
-              <AgeChip age={age} />
-              &nbsp;&nbsp;({nb} Jeux)
+          {groups.map((group) => (
+            <MenuItem key={group.name} value={group.name}>
+              {group.name !== "big" ? (
+                <AgeChip age={Number(group.name)} />
+              ) : (
+                <AgeChip label="Gds Jeux" />
+              )}
+              &nbsp;&nbsp;{group.items.length > 1 ? `${group.items.length} Jeux` : "1 Jeu"}
             </MenuItem>
           ))}
         </Select>
@@ -104,7 +163,7 @@ export function InventoryRev() {
             Passer
           </Button>
         </Box>
-        <InventoryItem id={itemId} />
+        {item !== null && <InventoryItem id={item} isBig={isBig} />}
       </Box>
     </>
   );

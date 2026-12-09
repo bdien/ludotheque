@@ -5,6 +5,7 @@ import csv
 import datetime
 import hashlib
 import io
+import itertools
 import os
 from typing import Annotated, Any, Literal, cast
 
@@ -42,6 +43,12 @@ from api.pwmodels import (
 from api.system import AuthUser, auth_user, auth_user_required, log_event
 
 LUDO_STORAGE = os.getenv("LUDO_STORAGE", "../../storage").removesuffix("/")
+
+
+class ApiItemLastSeenGroup(BaseModel):
+    name: str
+    length: int
+    items: list[int]
 
 
 class ApiItemLinkExtra(BaseModel):
@@ -114,12 +121,6 @@ class ApiItemNew(BaseModel):
     players_max: int | None = None
     age: int | None = 8
     outside: bool | None = False
-
-
-class ApiLastSeenItem(BaseModel):
-    id: Annotated[int, Field(description="ID du jeu", examples=[41, 655])]
-    group: str
-    lastseen: datetime.date
 
 
 class ApiItemCategory(BaseModel):
@@ -283,19 +284,45 @@ def export_items(auth: Annotated[AuthUser, Depends(auth_user_required)]):
 @router.get("/items/lastseen", tags=["items"])
 def get_items_lastseen(
     auth: Annotated[AuthUser, Depends(auth_user_required)], days: int = 365
-):
-    "Return a list of items sorted by lastseen and limit in time"
+) -> list[ApiItemLastSeenGroup]:
+    "Return a list of group of items (with lastseen time)"
 
     auth.check_right("item_manage")
     with db:
         start = datetime.date.today() - datetime.timedelta(days=days)
-        return list(
-            Item.select(Item.id, Item.age, Item.lastseen)
-            .where(Item.lastseen < start)
-            .where(Item.enabled)
-            .order_by(Item.lastseen.asc())
-            .dicts()
-        )
+
+        # Regular items
+        ret = []
+        for age, items_it in itertools.groupby(
+            Item.select(Item.id, Item.age)
+            .where(Item.lastseen < start, Item.enabled)
+            .order_by(Item.age),
+            key=lambda x: x.age,
+        ):
+            items = list(items_it)
+            ret.append(
+                ApiItemLastSeenGroup(
+                    name=str(age),
+                    length=len(list(items)),
+                    items=[i.id for i in items],
+                )
+            )
+
+        # Big items
+        # bigitems = (
+        #     BigItem.select(BigItem.id, BigItem.lastseen)
+        #     .where(BigItem.lastseen < start, BigItem.enabled)
+        #     .order_by(BigItem.lastseen.asc())
+        # )
+        # ret.append(
+        #     ApiItemLastSeenGroup(
+        #         name="big",
+        #         length=len(list(bigitems)),
+        #         items=[i.id for i in bigitems],
+        #     )
+        # )
+
+        return ret
 
 
 @router.get("/items/search", tags=["items"])

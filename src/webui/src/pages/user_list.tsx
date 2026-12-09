@@ -64,7 +64,7 @@ export function UserList() {
     setAnchorEl(null);
   };
 
-  if (!users) return <Loading />;
+  if (!users) return <Loading label="Chargement des utilisateurs..." />;
 
   // Filtering (According to text filter + hidden)
   let displayed = Array.from(users.values());

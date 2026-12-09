@@ -5,21 +5,16 @@ import { format } from "date-fns";
 import { createRef, useState } from "react";
 import { mutate as mutateSwr } from "swr";
 import { updateItem } from "../api/calls";
-import { useItemsLastseen } from "../api/hooks";
 import InventoryItem from "../components/inventory_item";
-import { Loading } from "../components/loading";
 
 export function Inventory() {
   const [itemId, setItemId] = useState<number | undefined>(undefined);
-  const { items, mutate } = useItemsLastseen();
-  if (!items) return <Loading />;
-
   const inputRef: React.RefObject<HTMLInputElement | null> = createRef();
 
   function onClick() {
     if (!itemId) return;
     updateItem(itemId, { lastseen: format(new Date(), "yyyy-MM-dd") }).then(() => {
-      mutate();
+      mutateSwr("/api/items");
       mutateSwr(`/api/items/${itemId}`);
       setItemId(undefined);
       if (inputRef.current) {
@@ -32,7 +27,7 @@ export function Inventory() {
   return (
     <>
       <Typography variant="h5" sx={{ py: 1 }}>
-        Entrez le numéro du jeu
+        Entrez le numéro du jeu (Ne marche pas sur les grands jeux)
       </Typography>
 
       <Box
@@ -64,7 +59,7 @@ export function Inventory() {
         )}
       </Box>
 
-      {itemId ? <InventoryItem id={itemId} /> : ""}
+      {itemId ? <InventoryItem id={itemId} isBig={false} /> : ""}
     </>
   );
 }

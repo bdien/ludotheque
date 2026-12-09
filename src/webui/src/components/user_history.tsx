@@ -21,7 +21,7 @@ export function UserHistory(props: UserHistoryProps) {
   let { history } = useUserHistory(props.id);
   const [filter, setFilter] = useState("");
 
-  if (!history) return <Loading />;
+  if (!history) return <Loading label="Chargement de l'historique..." />;
 
   if (history.length === 0)
     return (

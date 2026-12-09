@@ -4,6 +4,7 @@ import pytest
 from conftest import AUTH_ADMIN, AUTH_USER, fake_auth_user, headers_auth
 from fastapi.testclient import TestClient
 
+from api.items import get_items_lastseen
 from api.main import app
 from api.pwmodels import (
     Category,
@@ -19,6 +20,28 @@ from api.system import auth_user
 
 client = TestClient(app)
 app.dependency_overrides[auth_user] = fake_auth_user
+
+
+def test_get_items_lastseen():
+    today = datetime.date.today()
+    old_date = today - datetime.timedelta(days=31)
+    with db:
+        item = Item.create(name="Old game", age=8, lastseen=old_date)
+        Item.create(name="Recent game", age=8, lastseen=today)
+        Item.create(name="Disabled game", lastseen=old_date, enabled=False)
+        # big_item = BigItem.create(name="Old large game", lastseen=old_date)
+
+    admin = fake_auth_user(AUTH_ADMIN["Authorization"])
+    assert admin is not None
+
+    assert [group.model_dump() for group in get_items_lastseen(admin, days=30)] == [
+        {
+            "name": "8",
+            "length": 1,
+            "items": [item.id],
+        },
+        # {"name": "big", "length": 1, "items": [big_item.id]},
+    ]
 
 
 def test_create_item():

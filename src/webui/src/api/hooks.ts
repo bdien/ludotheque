@@ -6,6 +6,7 @@ import type {
   Info,
   Item,
   ItemCategory,
+  ItemLastSeenGroup,
   ItemShort,
   LedgerEntry,
   Loan,
@@ -81,24 +82,18 @@ interface useItemsLastseenProps {
   days?: number;
 }
 
-export interface ItemLastseenEntry {
-  id: number;
-  age: number;
-  lastseen: string;
-}
-
 export function useItemsLastseen(props?: useItemsLastseenProps) {
   let qs = "?";
   if (props?.days) qs += `days=${props.days}`;
 
-  const { data, error, isLoading, mutate } = useSWR<ItemLastseenEntry[]>(
+  const { data, error, isLoading, mutate } = useSWR<ItemLastSeenGroup[]>(
     `${SERVER_URL}/items/lastseen${qs}`,
     fetcher,
     { dedupingInterval: 60000 },
   );
 
   return {
-    items: data,
+    groups: data,
     isLoading,
     error,
     mutate,

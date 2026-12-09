@@ -165,6 +165,12 @@ export interface ItemLinkExtra {
   rating?: number | null;
 }
 
+export interface ItemLastSeenGroup {
+  name: string;
+  length: number;
+  items: number[];
+}
+
 /**
  * Entrée dans la Feuille de Caisse (Emprunts, Abonnements, etc...)
  */

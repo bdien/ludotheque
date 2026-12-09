@@ -2,7 +2,7 @@ import { Fade, Typography } from "@mui/material";
 import CircularProgress from "@mui/material/CircularProgress";
 import Stack from "@mui/material/Stack";
 
-export function Loading() {
+export function Loading({ label }: { label?: string }) {
   return (
     <Fade in={true} timeout={3000}>
       <Stack
@@ -15,7 +15,7 @@ export function Loading() {
       >
         <CircularProgress />
         <Typography variant="overline" sx={{ p: 2 }}>
-          Chargement
+          {label ?? "Chargement"}
         </Typography>
       </Stack>
     </Fade>

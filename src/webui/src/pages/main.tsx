@@ -137,7 +137,7 @@ export function Main() {
                 Grands jeux:
                 <ul>
                   <li>
-                    {info.pricing_big.non_members}€ / Adhérents: {info.pricing_big.members}€
+                    {info.pricing_big.non_members}€ par jeu (Adhérents: {info.pricing_big.members}€)
                   </li>
                   <li>
                     Caution (non-encaissée):

@@ -7,7 +7,7 @@ export function PlanningRedirect() {
   const info = useGlobalStore((state) => state.info);
 
   // Spec: show loading while info not ready (though App.tsx blocks before routing)
-  if (!info) return <Loading />;
+  if (!info) return <Loading label="Redirection en cours..." />;
 
   const url = info.planning_url;
 
@@ -19,5 +19,5 @@ export function PlanningRedirect() {
 
   if (!url) return <NotFound />;
 
-  return <Loading />;
+  return <Loading label="Redirection en cours..." />;
 }

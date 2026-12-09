@@ -107,6 +107,19 @@ const TableComps: TableComponents<ItemShort> = {
   TableBody: forwardRef<HTMLTableSectionElement>((props, ref) => (
     <TableBody {...props} ref={ref} />
   )),
+  EmptyPlaceholder: () => (
+    <tbody>
+      <tr>
+        <td colSpan={4}>
+          <Box sx={{ mx: "auto", textAlign: "center" }}>
+            <Icon sx={{ opacity: 0.1, fontSize: "min(30vw, 200px)", mt: 4 }}>info</Icon>
+            <br />
+            Pas de jeu trouvé, vérifiez votre recherche.
+          </Box>
+        </td>
+      </tr>
+    </tbody>
+  ),
 };
 
 interface ItemListFilters {

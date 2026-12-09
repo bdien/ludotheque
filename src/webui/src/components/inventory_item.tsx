@@ -4,11 +4,13 @@ import Link from "@mui/material/Link";
 import Typography from "@mui/material/Typography";
 import { differenceInDays, formatDistanceToNow } from "date-fns";
 import { fr } from "date-fns/locale";
-import { useItem } from "../api/hooks";
+import type { Item } from "../api/generated";
+import { useBigItem, useItem } from "../api/hooks";
 import { AgeChip } from "./age_chip";
 
 interface InventoryItemProps {
   id: number;
+  isBig: boolean;
 }
 
 function dayscolor(days: number) {
@@ -18,7 +20,7 @@ function dayscolor(days: number) {
 }
 
 export function InventoryItem(props: InventoryItemProps) {
-  const { item, error } = useItem(props.id);
+  const { item, error } = props.isBig ? useBigItem(props.id) : useItem(props.id);
 
   if (error) return <div>Jeu non trouvé</div>;
   if (!item) return;
@@ -35,7 +37,7 @@ export function InventoryItem(props: InventoryItemProps) {
           <Link sx={{ mr: 1 }} href={`/items/${item.id}`}>
             {item.name} ({item.id})
           </Link>
-          <AgeChip age={item.age} />
+          {props.isBig ? <AgeChip label="Grand jeu" /> : <AgeChip age={(item as Item).age} />}
           {!item.enabled && (
             <Icon fontSize="small" color="error" sx={{ opacity: 0.7, pt: 0.2, ml: 1 }}>
               construction
