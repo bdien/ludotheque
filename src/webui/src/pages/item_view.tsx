@@ -203,6 +203,7 @@ function StatusBadge({ item }: { item: Item }) {
   else if (item?.status === "out" && item?.return_date)
     label = `Retour le ${new Date(item.return_date).toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" })}`;
   else if (item?.status === "out") label = "Emprunté";
+  if (item?.free && available) label += " (Emprunt gratuit)";
 
   return (
     <Stack
@@ -520,6 +521,8 @@ export function ItemView(props: ItemProps) {
                         </Fragment>
                       ))}
                       )
+                      <br />
+                      Emprunt gratuit avec le jeu de base !
                     </>
                   )}
                 </Alert>

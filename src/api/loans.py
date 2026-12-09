@@ -82,8 +82,14 @@ def __calculate_loan_stop_date(summer_mode: bool = False) -> dt.date:
 
 
 def __get_item_price(item: Item) -> float:
+    "Calculate the price for a given item"
+    # Free items have no cost
+    if item.free:
+        return 0
+    # Summer mode: Slightly more expensive but for longer
     if api.config.summer_mode:
         return api.config.pricing.regular_summer
+    # Regular pricing
     return api.config.pricing.regular
 
 
@@ -316,9 +322,8 @@ def extend_loan(
 
         # Take the most recent date (today or current stop), add the extension
         # duration (in weeks) and adjust it to the next opening saturday
-        extend_weeks = api.config.loan_extend_weeks
         theorical_date = max(dt.date.today(), loan.stop) + dt.timedelta(
-            days=7 * extend_weeks
+            days=7 * api.config.loan_extend_weeks
         )
         loan.stop = get_next_saturday(theorical_date)
         loan.extended += 1

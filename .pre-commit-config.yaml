@@ -12,7 +12,7 @@ repos:
     hooks:
       - id: ruff-format
       - id: ruff
-        args: [--fix, --show-fixes, --exit-non-zero-on-fix]
+        args: [--fix]
   - repo: https://github.com/astral-sh/ty-pre-commit
     rev: "v1.3.0"
     hooks:

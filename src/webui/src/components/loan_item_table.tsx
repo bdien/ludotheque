@@ -86,7 +86,7 @@ export function LoanItemTable(props: LoanItemTableProps) {
             }}
           >
             {i.offered ? (
-              <Chip size="small" label="0€" color="success" />
+              <Chip size="small" label="Gratuit" color="success" />
             ) : (
               <span>
                 <b>{i.simulatedPrice ?? i.price}€</b>

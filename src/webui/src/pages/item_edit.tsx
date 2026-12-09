@@ -73,6 +73,7 @@ interface FormValues {
   disabled: boolean;
   content: string;
   notes: string;
+  free: boolean;
 }
 
 export function ItemEdit(props: ItemEditProps) {
@@ -117,6 +118,7 @@ export function ItemEdit(props: ItemEditProps) {
     item.age = data.age;
     item.gametime = data.gametime;
     item.outside = data.outside;
+    item.free = data.free;
     item.enabled = !data.disabled;
     item.notes = data.notes.trim();
     item.content = data.content.trim()
@@ -437,7 +439,9 @@ export function ItemEdit(props: ItemEditProps) {
               {/* Cases à cocher */}
               <TableRow>
                 <TableCell sx={{ color: "primary.main" }}>Extra</TableCell>
+
                 <TableCell>
+                  {/* Retiré de l'emprunt */}
                   <FormControlLabel
                     control={
                       <Checkbox
@@ -449,9 +453,18 @@ export function ItemEdit(props: ItemEditProps) {
                     label="Retiré de l'emprunt (Précisez la raison dans 'Notes')"
                   />
                   <br />
+
+                  {/* Jeu d'extérieur */}
                   <FormControlLabel
                     control={<Checkbox defaultChecked={item.outside} {...register("outside")} />}
                     label="Jeu d'extérieur"
+                  />
+                  <br />
+
+                  {/* Jeu gratuit */}
+                  <FormControlLabel
+                    control={<Checkbox defaultChecked={item.free ?? false} {...register("free")} />}
+                    label="Jeu gratuit (Sans coût)"
                   />
                 </TableCell>
               </TableRow>
