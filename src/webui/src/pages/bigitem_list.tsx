@@ -144,9 +144,12 @@ export function BigItemList() {
   // Filtering
   let displayed = Array.from(items.values());
   if (filter.text) {
-    const lw_filter = filter.text.toLowerCase();
+    // Remove problematic characters from the search text
+    const txt = filter.text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    // Build regexp that will match not only spaces but any characters between words
+    const txt_re = RegExp(txt.split(" ").join(".*"), "i");
     displayed = displayed.filter(
-      (i) => i.name.toLowerCase().includes(lw_filter) || i.id.toString().includes(lw_filter),
+      (i) => txt_re.test(i.name) || i.id.toString().includes(filter.text),
     );
   }
   if (filter.disabled) {
