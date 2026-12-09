@@ -122,9 +122,11 @@ export interface Item {
 export interface ItemLink {
   name: string;
   ref: string;
-  extra: {
-    [k: string]: unknown;
-  };
+  extra: ItemLinkExtra;
+}
+export interface ItemLinkExtra {
+  complexity?: number | null;
+  rating?: number | null;
 }
 /**
  * Full representation of a loan
@@ -156,9 +158,11 @@ export interface ItemCategory {
 export interface ItemLink {
   name: string;
   ref: string;
-  extra: {
-    [k: string]: unknown;
-  };
+  extra: ItemLinkExtra;
+}
+export interface ItemLinkExtra {
+  complexity?: number | null;
+  rating?: number | null;
 }
 
 /**

@@ -358,7 +358,7 @@ async def update_bigloan(
             # Simulation with new games: suggest the recalculated deposit
             result["deposit"] = _calculate_deposit(len(items))
         result["warnings"] = overlap_warnings(
-            [i["id"] for i in result["items"]],
+            result["items"],
             fresh.start,
             fresh.stop,
             exclude_id=bigloan_id,

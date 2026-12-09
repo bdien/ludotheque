@@ -106,7 +106,7 @@ async def create_loan(
 
         # List of items already borrowed by the user
         user_items_borrowed = (
-            loan.item_id
+            loan.item_id  # ty: ignore[missing-attribute]
             for loan in Loan.select(Loan.item).where(
                 Loan.user == user, Loan.status == "out"
             )
@@ -311,7 +311,7 @@ def extend_loan(
         if loan.extended >= api.config.loan_extend_max:
             raise HTTPException(400, "Maximum number of extensions reached")
         # Regular user can only handle his loans
-        if not auth.has_right("loan_manage") and loan.user_id != auth.id:
+        if not auth.has_right("loan_manage") and loan.user_id != auth.id:  # ty: ignore[missing-attribute]
             raise HTTPException(404, "Loan not found")
 
         # Take the most recent date (today or current stop), add the extension

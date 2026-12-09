@@ -49,9 +49,6 @@ max-complexity = 28
 # S101: Use of assert
 # B008: Do not perform function call `Depends` in argument defaults
 
-[tool.ty]
-baseline = "ty-baseline.json"
-
 [tool.ty.src]
 exclude = [ "src/api/tests" ]
 

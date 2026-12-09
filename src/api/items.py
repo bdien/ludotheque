@@ -43,11 +43,16 @@ from api.system import AuthUser, auth_user, auth_user_required, log_event
 LUDO_STORAGE = os.getenv("LUDO_STORAGE", "../../storage").removesuffix("/")
 
 
+class ApiItemLinkExtra(BaseModel):
+    complexity: float | None = None
+    rating: float | None = None
+
+
 class ApiItemLink(BaseModel):
     model_config = ConfigDict(coerce_numbers_to_str=True)
     name: str
     ref: str
-    extra: dict
+    extra: ApiItemLinkExtra
 
 
 class ApiItemRating(BaseModel):
@@ -174,7 +179,7 @@ async def create_item(
             # Insert item links
             for i in request.links or []:
                 ItemLink.insert(
-                    item=item, name=i.name, ref=i.ref, extra=i.extra or {}
+                    item=item, name=i.name, ref=i.ref, extra=i.extra.model_dump() or {}
                 ).on_conflict_replace().execute()
 
             # Insert item category
@@ -204,8 +209,8 @@ def get_items(
 ) -> list[ApiItemShort]:
     # Subquery (to add the last loan and extract status)
     subquery = Loan.select(
-        Loan.item_id, peewee.fn.MAX(Loan.stop).alias("loanstop"), Loan.status
-    ).group_by(Loan.item_id)
+        Loan.item, peewee.fn.MAX(Loan.stop).alias("loanstop"), Loan.status
+    ).group_by(Loan.item)
 
     columns = (
         Item.id,
@@ -262,10 +267,10 @@ def export_items(auth: Annotated[AuthUser, Depends(auth_user_required)]):
     csvwriter.writeheader()
 
     # Subquery, all item loaned
-    subquery = Loan.select(Loan.item_id, Loan.status).where(Loan.status == "out")
+    subquery = Loan.select(Loan.item, Loan.status).where(Loan.status == "out")
     # Left join with the subquery
     query = Item.select(Item, subquery.c.status).join(
-        subquery, peewee.JOIN.LEFT_OUTER, on=subquery.c.item_id == Item.id
+        subquery, peewee.JOIN.LEFT_OUTER, on=subquery.c.item == Item.id
     )
 
     with db:
@@ -336,16 +341,16 @@ def get_item(
             raise HTTPException(404)
 
         # First item is the latest loan
-        item = items[0].to_model(ApiItem)
-        loans = [i.loan for i in items] if hasattr(items[0], "loan") else []
+        item: ApiItem = items[0].to_model(ApiItem)
+        loans = [i.loan for i in items] if hasattr(items[0], "loan") else []  # ty: ignore[missing-attribute]
         item.status = "in"
         item.categories = [
-            i.category_id
+            i.category_id  # ty: ignore[missing-attribute]
             for i in ItemCategory.select().where(ItemCategory.item == item_id)
         ]
 
         item.links = [
-            {"name": i.name, "ref": i.ref, "extra": i.extra}
+            ApiItemLink(name=i.name, ref=i.ref, extra=cast(dict, i.extra))
             for i in ItemLink.select().where(ItemLink.item == item_id)
         ]
 

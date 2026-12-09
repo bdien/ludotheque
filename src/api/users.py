@@ -153,9 +153,9 @@ def get_users(
         ret = []
         for user in query.order_by(User.name):
             elem = model_to_dict(user) | {
-                "loans": user.loans / max(1, len(_uniquesplit(user.emails))),
-                "oldest_loan": user.oldest_loan,
-                "emails": _uniquesplit(user.emails),
+                "loans": user.loans / max(1, len(_uniquesplit(user.emails))),  # ty: ignore[missing-attribute]
+                "oldest_loan": user.oldest_loan,  # ty: ignore[missing-attribute]
+                "emails": _uniquesplit(user.emails),  # ty: ignore[missing-attribute]
             }
             if not auth.has_right("user_manage"):
                 del elem["emails"]
@@ -272,7 +272,7 @@ def get_user(
         if not user:
             raise HTTPException(404)
         ret = model_to_dict(user, recurse=False)
-        ret["emails"] = [i.email for i in user.email_set]
+        ret["emails"] = [i.email for i in user.email_set]  # ty: ignore[missing-attribute]
 
         # Loans
         ret["loans"] = list(
