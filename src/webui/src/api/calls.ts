@@ -84,6 +84,18 @@ export async function exportBigItems(): Promise<string> {
   return response.text();
 }
 
+export async function favItem(itemId: number) {
+  await fetchWithToken(`${SERVER_URL}/items/${itemId}/favorites`, {
+    method: "POST",
+  });
+}
+
+export async function unfavItem(itemId: number) {
+  await fetchWithToken(`${SERVER_URL}/items/${itemId}/favorites`, {
+    method: "DELETE",
+  });
+}
+
 // Loan
 // -------------------
 

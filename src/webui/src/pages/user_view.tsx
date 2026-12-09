@@ -5,6 +5,7 @@ import { useState } from "react";
 import { useUser } from "../api/hooks";
 import { Loading } from "../components/loading";
 import { MiniUser } from "../components/mini_user";
+import { UserFavorites } from "../components/user_favorites";
 import { UserHistory } from "../components/user_history";
 import { UserLoans } from "../components/user_loans";
 import { useGlobalStore } from "../hooks/global_store";
@@ -34,6 +35,7 @@ export function UserView(props: UserViewProps) {
               {(account?.id === user.id || account?.rights.includes("user_manage")) && (
                 <Tab label="Historique" value="history" />
               )}
+              {account?.id === user.id && <Tab label="Favoris" value="favorites" />}
             </TabList>
           </Box>
         )}
@@ -48,6 +50,10 @@ export function UserView(props: UserViewProps) {
 
         <TabPanel value="history" sx={{ p: 0, pt: 1 }}>
           <UserHistory id={user.id} />
+        </TabPanel>
+
+        <TabPanel value="favorites" sx={{ p: 0, pt: 2 }}>
+          <UserFavorites userId={user.id} userFavorites={user.favorites} />
         </TabPanel>
       </TabContext>
     </>

@@ -219,6 +219,40 @@ export interface Loan {
   extended: number;
 }
 
+export interface User {
+  id: number;
+  name: string;
+  enabled: boolean;
+  role: string;
+  favorites?: number[] | null;
+  emails?: string[];
+  phones?: string[];
+  credit: number;
+  notes?: string | null;
+  informations?: string | null;
+  subscription?: string | null;
+  apikey?: string | null;
+  calendar_token?: string | null;
+  created_at?: string | null;
+  last_warning?: string | null;
+  loans?: Loan[];
+}
+/**
+ * Full representation of a loan
+ */
+export interface Loan {
+  id: number;
+  /**
+   * Emprunteur (Vide si supprimé)
+   */
+  user: number | null;
+  item: number;
+  start: string;
+  stop: string;
+  status: string;
+  extended: number;
+}
+
 export interface UserHistoryLoan {
   id: number;
   item: number;

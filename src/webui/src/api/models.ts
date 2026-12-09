@@ -4,6 +4,7 @@ export interface User {
   id: number;
   name: string;
   enabled?: boolean;
+  favorites: number[];
   role: string;
   emails: string[];
   phones: string[];

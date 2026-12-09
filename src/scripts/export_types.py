@@ -11,7 +11,7 @@ from api.info import ApiInfo
 from api.items import ApiItem, ApiItemCategory, ApiItemIDName, ApiItemLink, ApiItemShort
 from api.ledger import ApiLedgerEntry
 from api.loans import ApiLoan
-from api.users import ApiUserHistoryLoan, ApiUserMailResult, ApiUserPreferences
+from api.users import ApiUser, ApiUserHistoryLoan, ApiUserMailResult, ApiUserPreferences
 
 # Add response models here as they are adopted by the WebUI.
 RESPONSE_MODELS = (
@@ -25,6 +25,7 @@ RESPONSE_MODELS = (
     ApiItemLink,
     ApiLedgerEntry,
     ApiLoan,
+    ApiUser,
     ApiUserHistoryLoan,
     ApiUserMailResult,
     ApiUserPreferences,

@@ -28,9 +28,11 @@ import { fr } from "date-fns/locale";
 import { Fragment, useEffect, useRef, useState } from "react";
 import ReactMarkdown from "react-markdown";
 import { navigate } from "wouter/use-browser-location";
+import { favItem, unfavItem } from "../api/calls";
 import type { Item, ItemLink, Loan } from "../api/generated";
-import { useCategories, useItem, useItems } from "../api/hooks";
+import { useCategories, useItem, useItems, useUser } from "../api/hooks";
 import EmblaCarousel from "../components/EmblaCarousel";
+import ItemStatusBadge from "../components/item_status_badge";
 import { ItemIdBox } from "../components/itemIdBox";
 import { ShortUser } from "../components/short_user";
 import { useGlobalStore } from "../hooks/global_store";
@@ -193,34 +195,6 @@ function displayPlayersText(item: Item) {
   return txt;
 }
 
-/* ── Status badge ────────────────────────────────────────────── */
-function StatusBadge({ item }: { item: Item }) {
-  const available = item?.enabled && item?.status === "in";
-  const color = available ? "success.main" : "text.secondary";
-  const icon = available ? "check_circle" : "cancel";
-  let label = available ? "Disponible" : "Indisponible";
-  if (!item?.enabled) label = "Retiré";
-  else if (item?.status === "out" && item?.return_date)
-    label = `Retour le ${new Date(item.return_date).toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" })}`;
-  else if (item?.status === "out") label = "Emprunté";
-  if (item?.free && available) label += " (Emprunt gratuit)";
-
-  return (
-    <Stack
-      direction="row"
-      spacing={0.5}
-      sx={{
-        alignItems: "center",
-      }}
-    >
-      <Icon sx={{ fontSize: "1rem", color }}>{icon}</Icon>
-      <Typography variant="body2" sx={{ fontWeight: 600, fontSize: "0.8rem", color }}>
-        {label}
-      </Typography>
-    </Stack>
-  );
-}
-
 /* ── Quick‑stat item for the metadata row ────────────────────── */
 function QuickStat({ icon, value, label }: { icon: string; value: string; label: string }) {
   return (
@@ -262,6 +236,7 @@ export function ItemView(props: ItemProps) {
   const { items } = useItems();
   const desktop = useMediaQuery(theme.breakpoints.up("sm"));
   const { account } = useGlobalStore();
+  const { user, mutate: mutateUser } = useUser(account.id);
   const { item, error } = useItem(props.id);
   const { categories } = useCategories();
   const [descExpanded, setDescExpanded] = useState(false);
@@ -276,6 +251,16 @@ export function ItemView(props: ItemProps) {
   if (error) return <div>Server error: {error.cause}</div>;
   if (!item) return;
 
+  function changeFav(item_id: number, isFav: boolean) {
+    let promise = favItem;
+    if (isFav) promise = unfavItem;
+
+    promise(item_id).then(() => {
+      if (mutateUser) mutateUser();
+    });
+  }
+
+  const isFav = Boolean(user?.favorites && user?.favorites.indexOf(item.id) !== -1);
   const ownLoans = item.loans ? item.loans.filter((i) => i.user === account.id) : [];
   const pictures = item.pictures?.length ? item.pictures : ["../../notavailable.webp"];
   const bgg_link = item.links?.find((i) => i.name === "bgg");
@@ -353,6 +338,15 @@ export function ItemView(props: ItemProps) {
             <Icon>edit</Icon>
           </Fab>
         )}
+
+        {/* Favorite button */}
+        {user && user.id !== 0 && (
+          <Fab size="small" sx={fabSx} onClick={() => changeFav(item.id, isFav)}>
+            <Icon>{isFav ? "favorite" : "favorite_outline"}</Icon>
+          </Fab>
+        )}
+
+        {/* Partager */}
         {navigator.share && (
           <Fab
             size="small"
@@ -430,7 +424,7 @@ export function ItemView(props: ItemProps) {
               mt: 0.5,
             }}
           >
-            <StatusBadge item={item} />
+            <ItemStatusBadge item={item} />
             {itemScore !== null && (
               <Stack
                 direction="row"

@@ -4,12 +4,14 @@ import Skeleton from "@mui/material/Skeleton";
 import Typography from "@mui/material/Typography";
 import { Link } from "wouter";
 import { useItem } from "../api/hooks";
+import ItemStatusBadge from "./item_status_badge";
 import { ItemIdBox } from "./itemIdBox";
 
 interface MiniItemProps {
   id: number;
   late?: boolean;
   subtext?: string;
+  display_status?: boolean;
   button?: React.ReactElement;
   action?: {
     text: string | React.ReactElement;
@@ -102,11 +104,12 @@ export function MiniItem(props: MiniItemProps) {
                 {props.subtext}
               </Typography>
             )}
+            {props.display_status && <ItemStatusBadge item={item} sx={{ my: "0.25em" }} />}
 
             {props.button && props.button}
 
             {props.action && (
-              <Button size="small" variant="outlined" onClick={props.action.func} sx={{ mt: 1 }}>
+              <Button size="small" variant="outlined" onClick={props.action.func}>
                 {props.action.text}
               </Button>
             )}

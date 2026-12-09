@@ -136,7 +136,7 @@ const manifestForPlugin: Partial<VitePWAOptions> = {
         url: "/account",
       },
       {
-        name: "Mes emprunts",
+        name: "Mes jeux",
         url: "/account/loans",
       },
       {

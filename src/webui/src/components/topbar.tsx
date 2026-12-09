@@ -123,7 +123,7 @@ export function TopBar(props: TopBarProps) {
                   <ListItemIcon>
                     <Icon fontSize="small">history</Icon>
                   </ListItemIcon>
-                  Mes emprunts
+                  Mes jeux
                 </MenuItem>
                 <Divider />
                 <MenuItem
