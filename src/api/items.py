@@ -26,7 +26,6 @@ Image.MAX_IMAGE_PIXELS = 40_000_000
 _ALLOWED_IMAGE_FORMATS = {"PNG", "JPEG", "WEBP", "AVIF", "GIF"}
 # Maximum size of a single base64-encoded picture payload (~12 MB of decoded bytes).
 _MAX_PICTURE_B64_LEN = 16 * 1024 * 1024
-from playhouse.shortcuts import model_to_dict
 
 import api
 from api.pwmodels import (
@@ -426,7 +425,7 @@ def get_item(
                 # Filter own loans
                 if not auth.has_right("item_manage"):
                     loans = [i for i in loans if i.user_id == auth.id]
-                item.loans = [model_to_dict(i, recurse=False) for i in loans]
+                item.loans = [i.to_model(ApiLoan) for i in loans]
 
         return item
 
