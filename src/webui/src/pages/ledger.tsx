@@ -8,6 +8,7 @@ import {
   TableCell,
   TableRow,
   Typography,
+  useMediaQuery,
 } from "@mui/material";
 import Box from "@mui/material/Box";
 import type { LedgerEntry, Loan } from "../api/generated";
@@ -31,20 +32,37 @@ function groupBy<T, K>(array: T[], keyFn: (item: T) => K) {
   return map;
 }
 
-function highlevelSummary(entries: LedgerEntry[], nbLoansOut: number, nbLoansIn: number) {
+function highlevelSummary(
+  entries: LedgerEntry[],
+  nbLoansOut: number,
+  nbLoansIn: number,
+  smallScreen: boolean,
+) {
   const summary = [];
 
   const adherentCount = entries.filter((e) => e.item_id === -1).length;
   if (adherentCount > 0) {
-    summary.push(`${adherentCount} adhésion${adherentCount > 1 ? "s" : ""}`);
+    if (smallScreen) summary.push(`${adherentCount}🧑`);
+    else summary.push(`${adherentCount} adhésion${adherentCount > 1 ? "s" : ""}`);
   }
 
   const carteCount = entries.filter((e) => e.item_id === -2).length;
-  if (carteCount) summary.push(`${carteCount} carte${carteCount > 1 ? "s" : ""}`);
+  if (carteCount) {
+    if (smallScreen) summary.push(`${carteCount}💳`);
+    else summary.push(`${carteCount} carte${carteCount > 1 ? "s" : ""}`);
+  }
 
-  if (nbLoansOut) summary.push(`${nbLoansOut} jeux`);
-  if (nbLoansIn) summary.push(`${nbLoansIn} rendus`);
+  if (nbLoansOut) {
+    if (smallScreen) summary.push(`${nbLoansOut}🎲`);
+    else summary.push(`${nbLoansOut} jeux`);
+  }
 
+  if (nbLoansIn) {
+    if (smallScreen) summary.push(`${nbLoansIn}⤵️`);
+    else summary.push(`${nbLoansIn} rendus`);
+  }
+
+  if (smallScreen) return summary.join(" ");
   return summary.join(", ");
 }
 
@@ -121,6 +139,7 @@ function localeDate(dateString: string) {
 export function Ledger() {
   const { ledger } = useLedger();
   const { loans } = useLoans();
+  const smallScreen = useMediaQuery("(max-width:500px)");
 
   if (!ledger || !loans) return <Loading />;
 
@@ -162,7 +181,7 @@ export function Ledger() {
                 {total}€
               </Typography>
               <Typography variant="subtitle1" sx={{ pl: 2.2, flex: 1 }}>
-                {highlevelSummary(ledgersDay, loansOut.length, loansIn.length)}
+                {highlevelSummary(ledgersDay, loansOut.length, loansIn.length, smallScreen)}
               </Typography>
             </AccordionSummary>
 

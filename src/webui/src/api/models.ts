@@ -17,6 +17,7 @@ export interface User {
   created_at?: string;
   last_warning?: string;
   loans?: Loan[];
+  history_nbloans?: number;
 
   oldest_loan?: string;
   nbloans?: number;

@@ -42,6 +42,7 @@ class ApiUser(BaseModel):
     calendar_token: str | None = None
     created_at: datetime.date | None = None
     last_warning: datetime.date | None = None
+    history_nbloans: int | None = None
     loans: list[ApiLoan] = []
 
 
@@ -299,7 +300,10 @@ def get_user(
             for i in Favorite.select(Favorite.item).where(Favorite.user == user)
         ]
 
-        # Loans
+        # Total loans
+        ret["history_nbloans"] = Loan.select().where(Loan.user == user).count()
+
+        # Loans in progress
         ret["loans"] = list(
             Loan.select()
             .where(Loan.user == user, Loan.status == "out")

@@ -241,6 +241,7 @@ export interface User {
   calendar_token?: string | null;
   created_at?: string | null;
   last_warning?: string | null;
+  history_nbloans?: number | null;
   loans?: Loan[];
 }
 /**

@@ -42,7 +42,11 @@ export function UserFavorites(props: UserFavoritesProps) {
           id={objid}
           display_status={true}
           action={{
-            text: <Icon>heart_broken</Icon>,
+            text: (
+              <Box sx={{ display: "flex", textAlign: "center" }}>
+                <Icon sx={{ mr: 0.5 }}>heart_broken</Icon>Enlever
+              </Box>
+            ),
             func: () => {
               unfavItem(objid).then(() => mutate(`/api/users/${props.userId}`));
             },

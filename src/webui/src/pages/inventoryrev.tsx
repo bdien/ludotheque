@@ -147,20 +147,20 @@ export function InventoryRev() {
           <Button
             sx={{ flexGrow: 1, mx: 1, p: 2 }}
             variant="contained"
-            color="success"
-            size="large"
-            onClick={() => onClick(true)}
-          >
-            Trouvé
-          </Button>
-          <Button
-            sx={{ flexGrow: 1, mx: 1, p: 2 }}
-            variant="contained"
             color="error"
             size="large"
             onClick={() => onClick(false)}
           >
             Passer
+          </Button>
+          <Button
+            sx={{ flexGrow: 1, mx: 1, p: 2 }}
+            variant="contained"
+            color="success"
+            size="large"
+            onClick={() => onClick(true)}
+          >
+            Trouvé
           </Button>
         </Box>
         {item !== null && <InventoryItem id={item} isBig={isBig} />}

@@ -108,7 +108,7 @@ export function Account() {
 
       <Paper elevation={2} sx={{ p: 2 }}>
         <Typography variant="h6" sx={{ mb: 1 }}>
-          {user.name}
+          {user.name} (#{user.id})
         </Typography>
         {user.created_at && (
           <Typography
@@ -157,9 +157,23 @@ export function Account() {
             }}
           >
             <Icon fontSize="small">savings</Icon> {user.credit}€ sur la carte, soit {nbJeux} jeu
-            {nbJeux !== 1 ? "x" : ""}.
+            {nbJeux !== 1 ? "x" : ""}
           </Typography>
         )}
+        <Typography
+          variant="body2"
+          sx={{
+            color: "text.secondary",
+            display: "flex",
+            alignItems: "center",
+            gap: 1,
+            mt: 0.5,
+          }}
+        >
+          <Icon fontSize="small">casino</Icon> {user.history_nbloans} emprunts depuis l'ouverture du
+          compte
+          {nbJeux !== 1 ? "x" : ""}.
+        </Typography>
       </Paper>
 
       <Paper elevation={2} sx={{ overflow: "hidden" }}>

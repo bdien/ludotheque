@@ -135,10 +135,10 @@ export function Loan() {
     setItems((items) => [...items.slice(0, idx), ...items.slice(idx + 1)]);
   }
 
-  // Show "Adhésion" only if subscription expires in less than 6 months
+  // Show "Adhésion" only if subscription expires in less than 8 months
   // (or is missing/invalid, or already expired)
   const showAdhesion =
-    !!user && (!user.subscription || new Date(user.subscription) <= addMonths(new Date(), 6));
+    !!user && (!user.subscription || new Date(user.subscription) <= addMonths(new Date(), 8));
 
   // Function to add/remove items when changing user
   function changeUser(user: User | null) {
