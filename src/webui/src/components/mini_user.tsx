@@ -1,7 +1,5 @@
 import Alert from "@mui/material/Alert";
 import Box from "@mui/material/Box";
-import Button from "@mui/material/Button";
-import Grid from "@mui/material/Grid";
 import Icon from "@mui/material/Icon";
 import IconButton from "@mui/material/IconButton";
 import Link from "@mui/material/Link";
@@ -9,7 +7,6 @@ import ListItemIcon from "@mui/material/ListItemIcon";
 import ListItemText from "@mui/material/ListItemText";
 import Menu from "@mui/material/Menu";
 import MenuItem from "@mui/material/MenuItem";
-import Modal from "@mui/material/Modal";
 import Paper from "@mui/material/Paper";
 import Tooltip from "@mui/material/Tooltip";
 import Typography from "@mui/material/Typography";
@@ -52,7 +49,6 @@ function emailLate(user: User) {
 
 export function MiniUser(props: MiniUserProps) {
   const { mutate } = useSWRConfig();
-  const [modalOpen, setModalOpen] = useState(false);
   const { info, account } = useGlobalStore();
   const [anchorEl, setAnchorEl] = useState<HTMLElement | null>(null);
   const menuOpened = Boolean(anchorEl);
@@ -223,13 +219,13 @@ export function MiniUser(props: MiniUserProps) {
                 <MenuItem
                   onClick={() => {
                     menuClose();
-                    setModalOpen(true);
+                    navigate(`/users/${props.user.id}/profile`);
                   }}
                 >
                   <ListItemIcon>
-                    <Icon>info</Icon>
+                    <Icon>account_circle</Icon>
                   </ListItemIcon>
-                  <ListItemText>Détails</ListItemText>
+                  <ListItemText>Profil</ListItemText>
                 </MenuItem>
               </Menu>
             </>
@@ -274,58 +270,6 @@ export function MiniUser(props: MiniUserProps) {
               })}
         </Alert>
       )}
-
-      <Modal open={modalOpen} onClose={() => setModalOpen(false)}>
-        <Paper
-          elevation={4}
-          sx={{
-            position: "absolute",
-            top: "50%",
-            left: "50%",
-            transform: "translate(-50%, -50%)",
-            p: 3,
-            minWidth: "200px",
-          }}
-        >
-          <h2>Détails</h2>
-          Identifiant interne: {props.user.id}
-          {props.user?.emails && (
-            <>
-              <h3>Emails</h3>
-              <ul>
-                {props.user?.emails?.map((i, _idx) => (
-                  <li key={i}>{i}</li>
-                ))}
-              </ul>
-            </>
-          )}
-          {props.user?.phones && (
-            <>
-              <h3>Téléphones</h3>
-              <ul>
-                {props.user?.phones?.map((i, _idx) => (
-                  <li key={i}>{i}</li>
-                ))}
-              </ul>
-            </>
-          )}
-          {props.user?.informations && (
-            <>
-              <h3>Informations</h3>
-              <Box sx={{ whiteSpace: "pre-wrap" }}>{props.user?.informations}</Box>
-            </>
-          )}
-          <Grid
-            container
-            sx={{
-              justifyContent: "flex-end",
-              mt: 3,
-            }}
-          >
-            <Button onClick={() => setModalOpen(false)}>Fermer</Button>
-          </Grid>
-        </Paper>
-      </Modal>
     </>
   );
 }

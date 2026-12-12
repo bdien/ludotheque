@@ -15,15 +15,21 @@ import { usePreferences, useUser } from "../api/hooks";
 import { Loading } from "../components/loading";
 import { useGlobalStore } from "../hooks/global_store";
 
-export function Account() {
+interface UserProfileProps {
+  id?: number | undefined;
+}
+
+export function UserProfile(props: UserProfileProps) {
   const { account, info } = useGlobalStore();
   const { isAuthenticated, loginWithRedirect, user: authUser } = useAuth0();
-  const { user, isLoading, error } = useUser(account?.id || 0);
+  const { user, isLoading, error } = useUser(props.id || account?.id || 0);
   const { preferences, mutate } = usePreferences();
   const showSnackbar = useGlobalStore((s) => s.showSnackbar);
   const [calInfoShown, setCalInfoShown] = useState(false);
   const [resetLoading, setResetLoading] = useState(false);
   const [prefSaving, setPrefSaving] = useState<string | null>(null);
+
+  console.log(props.id);
 
   useEffect(() => {
     if (!isAuthenticated) {
@@ -102,50 +108,83 @@ export function Account() {
 
   return (
     <Box sx={{ display: "flex", flexDirection: "column", gap: 2 }}>
-      <Typography variant="h5" sx={{ display: "flex", alignItems: "center", gap: 1 }}>
-        <Icon>account_circle</Icon> Mon profil
-      </Typography>
-
-      <Paper elevation={2} sx={{ p: 2 }}>
-        <Typography variant="h6" sx={{ mb: 1 }}>
-          {user.name} (#{user.id})
-        </Typography>
-        {user.created_at && (
+      <Paper elevation={2}>
+        <Box
+          sx={{
+            bgcolor: "rgba(85,108,214,0.08)",
+            borderBottom: 1,
+            borderColor: "divider",
+            px: 2,
+            py: 1.2,
+            display: "flex",
+            alignItems: "center",
+            gap: 1,
+          }}
+        >
+          <Icon fontSize="small" color="primary">
+            account_circle
+          </Icon>
           <Typography
-            variant="body2"
+            variant="subtitle1"
             sx={{
-              color: "text.secondary",
-              display: "flex",
-              alignItems: "center",
-              gap: 1,
+              fontWeight: 600,
+              color: "primary.dark",
             }}
           >
-            <Icon fontSize="small">event</Icon>
-            Compte ouvert le{" "}
-            {new Date(user.created_at).toLocaleDateString("fr-FR", {
-              year: "numeric",
-              month: "long",
-              day: "numeric",
-            })}{" "}
-            ({formatDistanceToNow(new Date(user.created_at), { locale: fr, addSuffix: true })})
+            {user.name} (#{user.id})
           </Typography>
-        )}
-        {user.subscription && (
-          <Typography
-            variant="body2"
-            color={subscriptionExpired ? "error" : "text.secondary"}
-            sx={{ display: "flex", alignItems: "center", gap: 1, mt: 0.5 }}
-          >
-            <Icon fontSize="small">card_membership</Icon>
-            Abonnement jusqu&apos;au{" "}
-            {new Date(user.subscription).toLocaleDateString("fr-FR", {
-              year: "numeric",
-              month: "long",
-              day: "numeric",
-            })}
-          </Typography>
-        )}
-        {user.credit > 0 && (
+        </Box>
+        <Box sx={{ p: 2 }}>
+          {user.created_at && (
+            <Typography
+              variant="body2"
+              sx={{
+                color: "text.secondary",
+                display: "flex",
+                alignItems: "center",
+                gap: 1,
+              }}
+            >
+              <Icon fontSize="small">event</Icon>
+              Compte ouvert le{" "}
+              {new Date(user.created_at).toLocaleDateString("fr-FR", {
+                year: "numeric",
+                month: "long",
+                day: "numeric",
+              })}{" "}
+              ({formatDistanceToNow(new Date(user.created_at), { locale: fr, addSuffix: true })})
+            </Typography>
+          )}
+          {user.subscription && (
+            <Typography
+              variant="body2"
+              color={subscriptionExpired ? "error" : "text.secondary"}
+              sx={{ display: "flex", alignItems: "center", gap: 1, mt: 0.5 }}
+            >
+              <Icon fontSize="small">card_membership</Icon>
+              Abonnement jusqu&apos;au{" "}
+              {new Date(user.subscription).toLocaleDateString("fr-FR", {
+                year: "numeric",
+                month: "long",
+                day: "numeric",
+              })}
+            </Typography>
+          )}
+          {user.credit > 0 && (
+            <Typography
+              variant="body2"
+              sx={{
+                color: "text.secondary",
+                display: "flex",
+                alignItems: "center",
+                gap: 1,
+                mt: 0.5,
+              }}
+            >
+              <Icon fontSize="small">savings</Icon> {user.credit}€ sur la carte, soit {nbJeux} jeu
+              {nbJeux !== 1 ? "x" : ""}
+            </Typography>
+          )}
           <Typography
             variant="body2"
             sx={{
@@ -156,24 +195,10 @@ export function Account() {
               mt: 0.5,
             }}
           >
-            <Icon fontSize="small">savings</Icon> {user.credit}€ sur la carte, soit {nbJeux} jeu
-            {nbJeux !== 1 ? "x" : ""}
+            <Icon fontSize="small">casino</Icon> {user.history_nbloans} emprunts depuis l'ouverture
+            du compte
           </Typography>
-        )}
-        <Typography
-          variant="body2"
-          sx={{
-            color: "text.secondary",
-            display: "flex",
-            alignItems: "center",
-            gap: 1,
-            mt: 0.5,
-          }}
-        >
-          <Icon fontSize="small">casino</Icon> {user.history_nbloans} emprunts depuis l'ouverture du
-          compte
-          {nbJeux !== 1 ? "x" : ""}.
-        </Typography>
+        </Box>
       </Paper>
 
       <Paper elevation={2} sx={{ overflow: "hidden" }}>
@@ -256,7 +281,7 @@ export function Account() {
         </Box>
       </Paper>
 
-      {calendarUrl && (
+      {!props.id && calendarUrl && (
         <Paper elevation={2} sx={{ p: 2 }}>
           <Button
             variant="contained"
@@ -296,34 +321,35 @@ export function Account() {
         </Paper>
       )}
 
-      <Paper elevation={2} sx={{ overflow: "hidden" }}>
-        <Box
-          sx={{
-            bgcolor: "rgba(85,108,214,0.08)",
-            borderBottom: 1,
-            borderColor: "divider",
-            px: 2,
-            py: 1.2,
-            display: "flex",
-            alignItems: "center",
-            gap: 1,
-          }}
-        >
-          <Icon fontSize="small" color="primary">
-            tune
-          </Icon>
-          <Typography
-            variant="subtitle1"
+      {!props.id && (
+        <Paper elevation={2} sx={{ overflow: "hidden" }}>
+          <Box
             sx={{
-              fontWeight: 600,
-              color: "primary.dark",
+              bgcolor: "rgba(85,108,214,0.08)",
+              borderBottom: 1,
+              borderColor: "divider",
+              px: 2,
+              py: 1.2,
+              display: "flex",
+              alignItems: "center",
+              gap: 1,
             }}
           >
-            Préférences
-          </Typography>
-        </Box>
-        <Box sx={{ p: 2 }}>
-          {/* <FormControlLabel
+            <Icon fontSize="small" color="primary">
+              tune
+            </Icon>
+            <Typography
+              variant="subtitle1"
+              sx={{
+                fontWeight: 600,
+                color: "primary.dark",
+              }}
+            >
+              Préférences
+            </Typography>
+          </Box>
+          <Box sx={{ p: 2 }}>
+            {/* <FormControlLabel
             control={
               <Switch
                 checked={preferences?.newsletter_optin ?? true}
@@ -336,88 +362,91 @@ export function Account() {
 
           <Divider sx={{ my: 1.5 }} /> */}
 
-          <Typography
-            variant="subtitle2"
-            sx={{ display: "flex", alignItems: "center", gap: 1, mb: 0.5 }}
-          >
-            <Icon fontSize="small">notifications</Icon> Notifications d'emprunts en retard
-          </Typography>
+            <Typography
+              variant="subtitle2"
+              sx={{ display: "flex", alignItems: "center", gap: 1, mb: 0.5 }}
+            >
+              <Icon fontSize="small">notifications</Icon> Notifications d'emprunts en retard
+            </Typography>
+            <Box
+              sx={{
+                display: "flex",
+                flexDirection: "column",
+                ml: 1,
+                borderLeft: 2,
+                borderColor: "divider",
+                pl: 1,
+              }}
+            >
+              <FormControlLabel
+                control={
+                  <Checkbox
+                    checked={preferences?.email_optin ?? true}
+                    onChange={(_, v) => handlePrefToggle("email_optin", v)}
+                    disabled={prefSaving === "email_optin" || !preferences}
+                  />
+                }
+                label="Par email"
+              />
+              <FormControlLabel
+                control={<Checkbox checked={false} disabled />}
+                label="Par notification (bientôt disponible)"
+              />
+            </Box>
+          </Box>
+        </Paper>
+      )}
+
+      {!props.id && (
+        <Paper elevation={2} sx={{ overflow: "hidden" }}>
           <Box
             sx={{
-              display: "flex",
-              flexDirection: "column",
-              ml: 1,
-              borderLeft: 2,
+              bgcolor: "rgba(85,108,214,0.08)",
+              borderBottom: 1,
               borderColor: "divider",
-              pl: 1,
+              px: 2,
+              py: 1.2,
+              display: "flex",
+              alignItems: "center",
+              gap: 1,
             }}
           >
-            <FormControlLabel
-              control={
-                <Checkbox
-                  checked={preferences?.email_optin ?? true}
-                  onChange={(_, v) => handlePrefToggle("email_optin", v)}
-                  disabled={prefSaving === "email_optin" || !preferences}
-                />
-              }
-              label="Par email"
-            />
-            <FormControlLabel
-              control={<Checkbox checked={false} disabled />}
-              label="Par notification (bientôt disponible)"
-            />
+            <Icon fontSize="small" color="primary">
+              security
+            </Icon>
+            <Typography
+              variant="subtitle1"
+              sx={{
+                fontWeight: 600,
+                color: "primary.dark",
+              }}
+            >
+              Sécurité
+            </Typography>
           </Box>
-        </Box>
-      </Paper>
-
-      <Paper elevation={2} sx={{ overflow: "hidden" }}>
-        <Box
-          sx={{
-            bgcolor: "rgba(85,108,214,0.08)",
-            borderBottom: 1,
-            borderColor: "divider",
-            px: 2,
-            py: 1.2,
-            display: "flex",
-            alignItems: "center",
-            gap: 1,
-          }}
-        >
-          <Icon fontSize="small" color="primary">
-            security
-          </Icon>
-          <Typography
-            variant="subtitle1"
-            sx={{
-              fontWeight: 600,
-              color: "primary.dark",
-            }}
-          >
-            Sécurité
-          </Typography>
-        </Box>
-        <Box sx={{ p: 2 }}>
-          <Button
-            variant="outlined"
-            onClick={handleResetPassword}
-            loading={resetLoading}
-            startIcon={<Icon>lock_reset</Icon>}
-          >
-            Changer mon mot de passe
-          </Button>
-          <Typography
-            variant="caption"
-            sx={{
-              color: "text.secondary",
-              display: "block",
-              mt: 1,
-            }}
-          >
-            Un email de réinitialisation sera envoyé à{" "}
-            {authUser?.email || user.emails?.[0] || "votre adresse"}.
-          </Typography>
-        </Box>
-      </Paper>
+          <Box sx={{ p: 2 }}>
+            <Button
+              variant="outlined"
+              onClick={handleResetPassword}
+              loading={resetLoading}
+              startIcon={<Icon>lock_reset</Icon>}
+            >
+              Changer mon mot de passe
+            </Button>
+            <Typography
+              variant="caption"
+              sx={{
+                color: "text.secondary",
+                display: "block",
+                mt: 1,
+              }}
+            >
+              Un email de réinitialisation sera envoyé à{" "}
+              {authUser?.email || user.emails?.[0] || "votre adresse"}.
+            </Typography>
+          </Box>
+        </Paper>
+      )}
     </Box>
   );
 }

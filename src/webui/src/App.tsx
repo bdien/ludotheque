@@ -21,7 +21,6 @@ import "./styles.css";
 import { ErrorBoundary } from "./components/error_boundary";
 import { Loading } from "./components/loading";
 import { useGlobalStore } from "./hooks/global_store";
-import { Account } from "./pages/account";
 import { AccountLoans } from "./pages/account_loans";
 import { Config } from "./pages/config";
 import { Documents } from "./pages/documents";
@@ -32,7 +31,7 @@ import { LateLoans } from "./pages/late_loans";
 import { NotFound } from "./pages/not_found";
 import { PlanningRedirect } from "./pages/planning";
 import { Stats } from "./pages/stats";
-import { UserMyAccount } from "./pages/user_myaccount";
+import { UserProfile } from "./pages/user_profile";
 
 declare global {
   interface Window {
@@ -136,6 +135,11 @@ function App() {
                 return <UserView id={parseInt(params.id, 10)} />;
               }}
             </Route>
+            <Route path="/users/:id/profile">
+              {(params) => {
+                return <UserProfile id={parseInt(params.id, 10)} />;
+              }}
+            </Route>
             <Route path="/users/:id/email">
               {(params) => {
                 return <LateEmail id={parseInt(params.id, 10)} />;
@@ -186,8 +190,11 @@ function App() {
             <Route path="/config" component={Config} />
             <Route path="/stats" component={Stats} />
             <Route path="/account/loans" component={AccountLoans} />
-            <Route path="/account" component={Account} />
-            <Route path="/myaccount" component={UserMyAccount} />
+            <Route path="/account">
+              {() => {
+                return <UserProfile />;
+              }}
+            </Route>
 
             <Route path="/planning" component={PlanningRedirect} />
             <Route path="/" component={Main} />
