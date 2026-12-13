@@ -56,6 +56,7 @@ def test_item_add_picture(fakestorage):
         json={"pictures": ["jeu_1.jpg", img64]},
         headers=AUTH_ADMIN,
     )
+    print(response.json())
     assert response.status_code == 200
 
     assert os.path.isfile(

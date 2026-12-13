@@ -11,6 +11,7 @@ from fastapi import APIRouter, Depends, HTTPException, Response
 from fastapi.responses import HTMLResponse
 from playhouse.shortcuts import model_to_dict
 
+from api.items_common import generate_opengraph, pictures_modif
 from api.pwmodels import (
     BigItem,
     BigLoan,
@@ -18,7 +19,6 @@ from api.pwmodels import (
     db,
 )
 from api.system import AuthUser, auth_user, auth_user_required, log_event
-from api.tools import generate_opengraph
 
 LUDO_STORAGE = os.getenv("LUDO_STORAGE", "../../storage").removesuffix("/")
 
@@ -33,13 +33,29 @@ class ApiBigItem(pydantic.BaseModel):
     players_min: int | None
     players_max: int | None
     created_at: dt.date
-    lastseen: dt.datetime | None = None
+    lastseen: dt.date | None = None
     loanstop: str | None = None
     content: list[str] | None = None
     pictures: list[str] | None = None
     status: Literal["out", "in"]
     return_date: dt.datetime | None = None
     notes: str | None = None
+
+
+class ApiBigItemNew(pydantic.BaseModel):
+    name: str | None = None
+    description: str | None = None
+    enabled: bool | None = True
+    players_min: int | None = None
+    players_max: int | None = None
+    lastseen: dt.date | None = None
+    content: list[str] | None = None
+    pictures: list[str] | None = None
+    notes: str | None = None
+
+
+class ApiBigItemNewResponse(pydantic.BaseModel):
+    id: int
 
 
 class ApiBigItemResponse(ApiBigItem):
@@ -102,6 +118,7 @@ def get_item(
                 BigItem.content,
                 BigItem.pictures,
                 BigItem.description,
+                BigItem.lastseen,
                 BigItem.notes,
             )
             .where(BigItem.id == item_id)
@@ -214,6 +231,31 @@ async def delete_item(
             with contextlib.suppress(Exception):
                 os.unlink(f"{LUDO_STORAGE}/thumb/{p}")
 
-        log_event(auth, f"Gros Jeu '{item.name}' ({item.id}) supprimé")
+        log_event(auth, f"Grand Jeu '{item.name}' ({item.id}) supprimé")
 
         return "OK"
+
+
+@router.post("/bigitems/{item_id}", tags=["item"])
+async def modify_item(
+    item_id: int,
+    request: ApiBigItemNew,
+    auth: Annotated[AuthUser, Depends(auth_user_required)],
+) -> ApiBigItemNewResponse:
+    auth.check_right("item_manage")
+
+    # Modify main object
+    with db:
+        # Previous item
+        item = BigItem.get(id=item_id)
+
+        # Add/remove/update pictures
+        if request.pictures is not None:
+            request.pictures = pictures_modif(item_id, item.pictures, request.pictures)
+
+        if towrite := request.model_dump(exclude_unset=True):
+            BigItem.update(**towrite).where(BigItem.id == item_id).execute()
+
+    log_event(auth, f"Grand jeu '{item.name}' ({item.id}) modifié")
+
+    return ApiBigItemNewResponse(id=item.id)

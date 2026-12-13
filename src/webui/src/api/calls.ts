@@ -1,4 +1,12 @@
-import type { Item, ItemShort, Loan, UserMailResult, UserPreferences } from "./generated";
+import type {
+  BigItemNewResponse,
+  Item,
+  ItemNewResponse,
+  ItemShort,
+  Loan,
+  UserMailResult,
+  UserPreferences,
+} from "./generated";
 import type { Account, ApiError, LoanCreateResult, User } from "./models";
 export const SERVER_URL = "/api";
 
@@ -52,8 +60,17 @@ export async function fetchItem(itemId: number): Promise<Item> {
   return response.json();
 }
 
-export async function updateItem(itemId: number, obj: object): Promise<Item> {
+export async function updateItem(itemId: number, obj: object): Promise<BigItemNewResponse> {
   const response = await fetchWithToken(`${SERVER_URL}/items/${itemId}`, {
+    method: "POST",
+    body: JSON.stringify(obj),
+    headers: { "Content-Type": "application/json" },
+  });
+  return response.json();
+}
+
+export async function updateBigItem(itemId: number, obj: object): Promise<ItemNewResponse> {
+  const response = await fetchWithToken(`${SERVER_URL}/bigitems/${itemId}`, {
     method: "POST",
     body: JSON.stringify(obj),
     headers: { "Content-Type": "application/json" },

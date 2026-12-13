@@ -1,34 +1,24 @@
-import base64
 import collections
 import contextlib
 import csv
 import datetime
-import hashlib
 import io
 import itertools
-import os
 from typing import Annotated, Any, Literal, cast
 
 import peewee
 from fastapi import APIRouter, Body, Depends, HTTPException, Request
 from fastapi.responses import HTMLResponse, PlainTextResponse
-from PIL import Image, UnidentifiedImageError
 from pydantic import BaseModel, ConfigDict, Field
 
+from api.items_common import (
+    find_next_itemid,
+    generate_opengraph,
+    pictures_modif,
+)
 from api.loans import ApiLoan
-from api.tools import find_next_itemid, generate_opengraph
-
-# Pillow safety limits
-# Cap decoded pixel count to mitigate decompression bombs (default Pillow warns at
-# ~89 Mpx; we set a hard error well above legitimate input but far below DoS sizes).
-Image.MAX_IMAGE_PIXELS = 40_000_000
-# Allowed input formats for uploaded pictures.
-_ALLOWED_IMAGE_FORMATS = {"PNG", "JPEG", "WEBP", "AVIF", "GIF"}
-# Maximum size of a single base64-encoded picture payload (~12 MB of decoded bytes).
-_MAX_PICTURE_B64_LEN = 16 * 1024 * 1024
-
-import api
 from api.pwmodels import (
+    BigItem,
     Category,
     Favorite,
     Item,
@@ -40,8 +30,6 @@ from api.pwmodels import (
     db,
 )
 from api.system import AuthUser, auth_user, auth_user_required, log_event
-
-LUDO_STORAGE = os.getenv("LUDO_STORAGE", "../../storage").removesuffix("/")
 
 
 class ApiItemLastSeenGroup(BaseModel):
@@ -59,7 +47,7 @@ class ApiItemLink(BaseModel):
     model_config = ConfigDict(coerce_numbers_to_str=True)
     name: str
     ref: str
-    extra: ApiItemLinkExtra
+    extra: ApiItemLinkExtra | None = None
 
 
 class ApiItemRating(BaseModel):
@@ -105,11 +93,11 @@ class ApiItemNew(BaseModel):
     "Model for creating/modifying an item"
 
     model_config = ConfigDict(str_strip_whitespace=True)
-    name: str = Field(max_length=1024)
+    name: str | None = Field(max_length=1024, default=None)
     description: str | None = Field(max_length=10000, default=None)
     gametime: int | None = None
     content: list[str] | None = None
-    pictures: list[str] | None = []
+    pictures: list[str] | None = None
     notes: str | None = Field(max_length=10000, default=None)
     categories: list[int] | None = None
     links: list[ApiItemLink] | None = None
@@ -120,6 +108,11 @@ class ApiItemNew(BaseModel):
     players_max: int | None = None
     age: int | None = 8
     outside: bool | None = False
+    lastseen: datetime.date | None = None
+
+
+class ApiItemNewResponse(BaseModel):
+    id: int
 
 
 class ApiItemCategory(BaseModel):
@@ -165,14 +158,20 @@ async def create_item(
 ) -> ApiItem:
     auth.check_right("item_create")
 
+    if not request.name:
+        raise HTTPException(400, "Name is required")
+
     with db:
         try:
             # Assign an ID (bot taken by a bigitem)
-            item = Item.create(id=find_next_itemid(), **request.model_dump())
+            item = Item.create(
+                id=find_next_itemid(),
+                **request.model_dump(exclude_unset=True, exclude={"pictures"}),
+            )
 
             # Add pictures
             if pictures := request.pictures:
-                item.pictures = _modif_pictures(
+                item.pictures = pictures_modif(
                     item.id, cast(list[str], item.pictures), pictures
                 )  # ty: ignore[invalid-assignment]
                 item.save()
@@ -180,7 +179,10 @@ async def create_item(
             # Insert item links
             for i in request.links or []:
                 ItemLink.insert(
-                    item=item, name=i.name, ref=i.ref, extra=i.extra.model_dump() or {}
+                    item=item,
+                    name=i.name,
+                    ref=i.ref,
+                    extra=i.extra.model_dump() if i.extra else {},
                 ).on_conflict_replace().execute()
 
             # Insert item category
@@ -308,18 +310,18 @@ def get_items_lastseen(
             )
 
         # Big items
-        # bigitems = (
-        #     BigItem.select(BigItem.id, BigItem.lastseen)
-        #     .where(BigItem.lastseen < start, BigItem.enabled)
-        #     .order_by(BigItem.lastseen.asc())
-        # )
-        # ret.append(
-        #     ApiItemLastSeenGroup(
-        #         name="big",
-        #         length=len(list(bigitems)),
-        #         items=[i.id for i in bigitems],
-        #     )
-        # )
+        bigitems = (
+            BigItem.select(BigItem.id, BigItem.lastseen)
+            .where(BigItem.lastseen < start, BigItem.enabled)
+            .order_by(BigItem.lastseen.asc())
+        )
+        ret.append(
+            ApiItemLastSeenGroup(
+                name="big",
+                length=len(list(bigitems)),
+                items=[i.id for i in bigitems],
+            )
+        )
 
         return ret
 
@@ -475,82 +477,13 @@ def _replace_bases(item_id: int, bases: list[int]) -> None:
         ItemExtension.create(extension=item_id, base=base_id)
 
 
-def _modif_pictures(
-    item_id: int, oldpictures: list[str], pictures: list[str]
-) -> list[str]:
-    """Receive pictures (might be data), create and remove files"""
-
-    # Build all movements
-    newpictures = []
-    for p in pictures:
-        # Already existing pictures
-        if not p.startswith("data:"):
-            if p in oldpictures:
-                newpictures.append(p)
-                oldpictures.remove(p)
-            continue
-
-        # New pictures (base64-encoded bytes). Cap input size to prevent
-        # memory/CPU exhaustion via huge payloads.
-        if len(p) > _MAX_PICTURE_B64_LEN:
-            raise HTTPException(413, "Picture too large")
-        try:
-            raw = base64.b64decode(p.split(",", 1)[1], validate=False)
-        except (ValueError, IndexError) as e:
-            raise HTTPException(400, "Invalid picture encoding") from e
-        imgdata = io.BytesIO(raw)
-
-        # Open and validate format/decompression-bomb safety.
-        try:
-            img = Image.open(imgdata)
-            if img.format not in _ALLOWED_IMAGE_FORMATS:
-                raise HTTPException(400, f"Unsupported image format: {img.format}")
-            # Force decoding now so MAX_IMAGE_PIXELS / format errors raise here
-            # rather than later in save().
-            img.load()
-        except (UnidentifiedImageError, Image.DecompressionBombError) as e:
-            raise HTTPException(400, "Invalid or oversized image") from e
-        image_max_dim = api.config.image_max_dim
-        if (img.width > image_max_dim) or (img.height > image_max_dim):
-            img.thumbnail((image_max_dim, image_max_dim))
-
-        # Filename based on hash
-        hash = hashlib.md5(img.tobytes()).hexdigest()  # noqa: S324
-        filename = f"jeu_{item_id:05d}_{hash}.webp"
-        if filename not in newpictures:
-            img.save(f"{LUDO_STORAGE}/img/{filename}")
-            img.thumbnail((api.config.thumb_dim, api.config.thumb_dim))
-            img.save(f"{LUDO_STORAGE}/thumb/{filename}")
-            newpictures.append(filename)
-
-    # Remove all non-referenced pictures
-    for p in oldpictures:
-        print(f"Removing {p}")
-        with contextlib.suppress(Exception):
-            os.unlink(f"{LUDO_STORAGE}/img/{p}")
-        with contextlib.suppress(Exception):
-            os.unlink(f"{LUDO_STORAGE}/thumb/{p}")
-
-    # Final structure for DB
-    return newpictures
-
-
 @router.post("/items/{item_id}", tags=["item"])
 async def modify_item(
     item_id: int,
-    request: Request,
+    request: ApiItemNew,
     auth: Annotated[AuthUser, Depends(auth_user_required)],
-):
+) -> ApiItemNewResponse:
     auth.check_right("item_manage")
-    body = await request.json()
-
-    # Avoid some properties
-    params = {k: v for k, v in body.items() if k in Item._meta.fields}
-    params = {k: v for k, v in params.items() if k not in ("id", "created_at")}
-
-    # Checks
-    if not (0 <= int(params.get("gametime") or 1) <= 360):
-        raise HTTPException(400, "Invalid gametime")
 
     # Modify main object
     with db:
@@ -558,50 +491,47 @@ async def modify_item(
         item = Item.get(id=item_id)
 
         # Add/remove/update pictures
-        if "pictures" in params and (item.pictures != params["pictures"]):
-            params["pictures"] = _modif_pictures(
-                item_id, cast(list[str], item.pictures), params["pictures"]
-            )
+        if request.pictures is not None:
+            request.pictures = pictures_modif(item_id, item.pictures, request.pictures)
 
-        # Date format
-        if "lastseen" in params:
-            params["lastseen"] = datetime.date.fromisoformat(params["lastseen"])
-
-        if params:
-            Item.update(**params).where(Item.id == item_id).execute()
+        # Update main fields
+        if towrite := request.model_dump(
+            exclude_unset=True, exclude={"links", "categories", "bases"}
+        ):
+            Item.update(**towrite).where(Item.id == item_id).execute()
 
         # Modify item links
-        for i in body.get("links", []):
-            names = [i["name"] for i in body["links"]]
+        if request.links is not None:
+            names = [i.name for i in request.links]
             ItemLink.delete().where(
                 ItemLink.item == item_id, ItemLink.name.not_in(names)
             ).execute()
-            ItemLink.insert(
-                item=item_id, name=i["name"], ref=i["ref"], extra=i.get("extra", {})
-            ).on_conflict_replace().execute()
+            for i in request.links:
+                ItemLink.insert(
+                    item=item_id,
+                    name=i.name,
+                    ref=i.ref,
+                    extra=i.extra.model_dump() if i.extra else {},
+                ).on_conflict_replace().execute()
 
         # Modify item categories
-        for i in body.get("categories", []):
+        if request.categories is not None:
             ItemCategory.delete().where(
                 ItemCategory.item == item_id,
-                ItemCategory.category.not_in(body["categories"]),
+                ItemCategory.category.not_in(request.categories),
             ).execute()
-            ItemCategory.insert(item=item_id, category=i).on_conflict_ignore().execute()
+            for i in request.categories:
+                ItemCategory.insert(
+                    item=item_id, category=i
+                ).on_conflict_ignore().execute()
 
         # Modify base game links (extensions)
-        if body.get("bases") is not None:
-            _replace_bases(item_id, _parse_bases(body["bases"]))
-
-            # Replace with expected format (ID + Name)
-            all_ids = body["bases"]
-            body["bases"] = [
-                ApiItemIDName(id=b.id, name=b.name)
-                for b in Item.select().where(Item.id.in_(all_ids))
-            ]
+        if request.bases is not None:
+            _replace_bases(item_id, _parse_bases(request.bases))
 
     log_event(auth, f"Jeu '{item.name}' ({item.id}) modifié")
 
-    return {"id": item.id}
+    return ApiItemNewResponse(id=item.id)
 
 
 @router.post("/items/{item_id}/rating", tags=["item"])
@@ -671,11 +601,7 @@ async def delete_item(
         item.delete_instance(recursive=True)
 
         # Now remove every picture
-        for p in item.pictures:
-            with contextlib.suppress(Exception):
-                os.unlink(f"{LUDO_STORAGE}/img/{p}")
-            with contextlib.suppress(Exception):
-                os.unlink(f"{LUDO_STORAGE}/thumb/{p}")
+        pictures_modif(item.id, item.pictures, [])
 
         log_event(auth, f"Jeu '{item.name}' ({item.id}) supprimé")
 

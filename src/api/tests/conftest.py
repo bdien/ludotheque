@@ -7,7 +7,7 @@ import pytest
 from fastapi import Header
 from peewee import SqliteDatabase
 
-import api.items
+import api.items_common
 import api.pwmodels
 import api.system
 from api.system import _compute_rights
@@ -55,7 +55,7 @@ def fakestorage(monkeypatch):
     tmpdir = tempfile.TemporaryDirectory()
     os.makedirs(f"{tmpdir.name}/img")
     os.makedirs(f"{tmpdir.name}/thumb")
-    monkeypatch.setattr(api.items, "LUDO_STORAGE", tmpdir.name)
+    monkeypatch.setattr(api.items_common, "LUDO_STORAGE", tmpdir.name)
     yield tmpdir.name
     tmpdir.cleanup()
 

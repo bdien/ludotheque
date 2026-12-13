@@ -7,6 +7,7 @@ from fastapi.testclient import TestClient
 from api.items import get_items_lastseen
 from api.main import app
 from api.pwmodels import (
+    BigItem,
     Category,
     Item,
     ItemCategory,
@@ -29,7 +30,7 @@ def test_get_items_lastseen():
         item = Item.create(name="Old game", age=8, lastseen=old_date)
         Item.create(name="Recent game", age=8, lastseen=today)
         Item.create(name="Disabled game", lastseen=old_date, enabled=False)
-        # big_item = BigItem.create(name="Old large game", lastseen=old_date)
+        big_item = BigItem.create(name="Old large game", lastseen=old_date)
 
     admin = fake_auth_user(AUTH_ADMIN["Authorization"])
     assert admin is not None
@@ -40,7 +41,7 @@ def test_get_items_lastseen():
             "length": 1,
             "items": [item.id],
         },
-        # {"name": "big", "length": 1, "items": [big_item.id]},
+        {"name": "big", "length": 1, "items": [big_item.id]},
     ]
 
 
@@ -278,6 +279,7 @@ def test_modif_links():
         json={"links": [{"name": "1", "ref": 1}]},
         headers=AUTH_ADMIN,
     )
+    print(response.json())
     assert response.status_code == 200
     with db:
         links = [i.name for i in ItemLink.select().where(ItemLink.item == item)]

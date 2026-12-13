@@ -5,7 +5,12 @@ from typing import override
 
 from pydantic.json_schema import GenerateJsonSchema, models_json_schema
 
-from api.bigitems import ApiBigItem, ApiBigItemResponse
+from api.bigitems import (
+    ApiBigItem,
+    ApiBigItemNew,
+    ApiBigItemNewResponse,
+    ApiBigItemResponse,
+)
 from api.bigloans import BigLoanCreation, BigLoanResponse, BigLoanStartClose
 from api.info import ApiInfo
 from api.items import (
@@ -14,6 +19,8 @@ from api.items import (
     ApiItemIDName,
     ApiItemLastSeenGroup,
     ApiItemLink,
+    ApiItemNew,
+    ApiItemNewResponse,
     ApiItemShort,
 )
 from api.ledger import ApiLedgerEntry
@@ -24,10 +31,14 @@ from api.users import ApiUser, ApiUserHistoryLoan, ApiUserMailResult, ApiUserPre
 RESPONSE_MODELS = (
     ApiBigItemResponse,
     ApiBigItem,
+    ApiBigItemNew,
+    ApiBigItemNewResponse,
     ApiInfo,
     ApiItemIDName,
     ApiItemShort,
     ApiItem,
+    ApiItemNew,
+    ApiItemNewResponse,
     ApiItemCategory,
     ApiItemLink,
     ApiItemLastSeenGroup,

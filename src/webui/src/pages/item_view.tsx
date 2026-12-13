@@ -618,7 +618,8 @@ export function ItemView(props: ItemProps) {
                 py: 1.5,
               }}
             >
-              {(bgg_link?.extra?.complexity as number) &&
+              {bgg_link?.extra &&
+                (bgg_link?.extra?.complexity as number) &&
                 renderComplexityChip(bgg_link?.extra.complexity as number)}
               {item.links?.map((lnk) => renderItemLink(lnk))}
               {item.categories &&

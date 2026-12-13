@@ -400,7 +400,7 @@ export function Config() {
             </Grid>
             <Grid size={{ xs: 6, md: 4 }}>
               <TextField
-                label="Gros jeu"
+                label="Grand jeu"
                 type="number"
                 size="small"
                 slotProps={{
@@ -414,7 +414,7 @@ export function Config() {
             </Grid>
             <Grid size={{ xs: 6, md: 4 }}>
               <TextField
-                label="Gros jeu (Non adhérent)"
+                label="Grand jeu (Non adhérent)"
                 type="number"
                 size="small"
                 slotProps={{

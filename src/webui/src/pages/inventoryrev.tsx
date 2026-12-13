@@ -3,7 +3,7 @@ import Box from "@mui/material/Box";
 import { format } from "date-fns";
 import { useEffect, useId, useState } from "react";
 import { mutate as mutateSwr } from "swr";
-import { updateItem } from "../api/calls";
+import { updateBigItem, updateItem } from "../api/calls";
 import type { ItemLastSeenGroup } from "../api/generated";
 import { useItemsLastseen } from "../api/hooks";
 import { AgeChip } from "../components/age_chip";
@@ -92,11 +92,18 @@ export function InventoryRev() {
     }
 
     // Update item
-    updateItem(item, { lastseen: format(new Date(), "yyyy-MM-dd") }).then(() => {
-      selectNextItem();
-      mutate();
-      mutateSwr(`/api/items/${item}`);
-    });
+    if (isBig)
+      updateBigItem(item, { lastseen: format(new Date(), "yyyy-MM-dd") }).then(() => {
+        selectNextItem();
+        mutate();
+        mutateSwr(`/api/bigitems/${item}`);
+      });
+    else
+      updateItem(item, { lastseen: format(new Date(), "yyyy-MM-dd") }).then(() => {
+        selectNextItem();
+        mutate();
+        mutateSwr(`/api/items/${item}`);
+      });
   }
 
   return (

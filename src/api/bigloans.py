@@ -156,7 +156,7 @@ def overlap_warnings(
         fmt = lambda d: datetime.date.fromisoformat(d).strftime("%d/%m/%Y")  # noqa: E731
         warnings.append(
             f"{item_name} (n°{item_id}) est déjà réservé sur un autre "
-            f"gros emprunt (du {fmt(other_start)} au {fmt(other_stop)})"
+            f"emprunt (du {fmt(other_start)} au {fmt(other_stop)})"
         )
     return warnings
 

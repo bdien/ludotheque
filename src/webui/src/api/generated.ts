@@ -35,6 +35,22 @@ export interface BigItem {
   notes?: string | null;
 }
 
+export interface BigItemNew {
+  name?: string | null;
+  description?: string | null;
+  enabled?: boolean | null;
+  players_min?: number | null;
+  players_max?: number | null;
+  lastseen?: string | null;
+  content?: string[] | null;
+  pictures?: string[] | null;
+  notes?: string | null;
+}
+
+export interface BigItemNewResponse {
+  id: number;
+}
+
 export interface Info {
   nbitems: number;
   auth_domain?: string;
@@ -122,7 +138,7 @@ export interface Item {
 export interface ItemLink {
   name: string;
   ref: string;
-  extra: ItemLinkExtra;
+  extra?: ItemLinkExtra | null;
 }
 export interface ItemLinkExtra {
   complexity?: number | null;
@@ -144,6 +160,41 @@ export interface Loan {
   extended: number;
 }
 
+/**
+ * Model for creating/modifying an item
+ */
+export interface ItemNew {
+  name?: string | null;
+  description?: string | null;
+  gametime?: number | null;
+  content?: string[] | null;
+  pictures?: string[] | null;
+  notes?: string | null;
+  categories?: number[] | null;
+  links?: ItemLink[] | null;
+  bases?: number[] | null;
+  free?: boolean | null;
+  enabled?: boolean;
+  players_min?: number | null;
+  players_max?: number | null;
+  age?: number | null;
+  outside?: boolean | null;
+  lastseen?: string | null;
+}
+export interface ItemLink {
+  name: string;
+  ref: string;
+  extra?: ItemLinkExtra | null;
+}
+export interface ItemLinkExtra {
+  complexity?: number | null;
+  rating?: number | null;
+}
+
+export interface ItemNewResponse {
+  id: number;
+}
+
 export interface ItemCategory {
   /**
    * ID de la catégorie
@@ -158,7 +209,7 @@ export interface ItemCategory {
 export interface ItemLink {
   name: string;
   ref: string;
-  extra: ItemLinkExtra;
+  extra?: ItemLinkExtra | null;
 }
 export interface ItemLinkExtra {
   complexity?: number | null;
