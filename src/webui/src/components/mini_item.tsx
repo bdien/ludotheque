@@ -27,6 +27,12 @@ export function MiniItem(props: MiniItemProps) {
 
   const picture = item?.pictures?.length ? item.pictures[0] : "../../notavailable.webp";
 
+  // Drop shadow
+  var dropShadow = "drop-shadow(6px 6px 8px rgba(0,0,0,0.3))";
+  if (props.late) dropShadow = "drop-shadow(0px 0px 8px rgba(255,0,0,0.7))";
+  if (props.display_status && item?.status === "in")
+    dropShadow = "drop-shadow(0px 0px 14px rgba(42, 148, 33, 0.84))";
+
   // render data
   return (
     <Box
@@ -55,9 +61,7 @@ export function MiniItem(props: MiniItemProps) {
                 width: "100%",
                 borderRadius: "10px",
                 objectFit: "contain",
-                filter: props.late
-                  ? "drop-shadow(0px 0px 8px rgba(255,0,0,0.7))"
-                  : "drop-shadow(6px 6px 8px rgba(0,0,0,0.3))",
+                filter: dropShadow,
               }}
               src={`/storage/thumb/${picture}`}
               alt={`Aperçu du jeu ${item.name}`}
