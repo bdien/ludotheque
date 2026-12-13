@@ -276,10 +276,6 @@ def get_user(
     if user_id != auth.id:
         auth.check_right("user_list")
 
-    # Special case: id = 0 -> new user
-    if user_id == 0:
-        return ApiUser(id=0, name="", enabled=True, credit=0, role="user")
-
     logging.info("== Fetching user %s", user_id)
     with db:
         user = (

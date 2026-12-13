@@ -30,6 +30,18 @@ import { ItemSearch } from "../components/item_search";
 import { useGlobalStore } from "../hooks/global_store";
 import { useConfirm } from "../hooks/useConfirm";
 
+/**
+ * Valeurs par défaut d'un nouveau jeu, pas encore persisté.
+ * Reprend les défauts renvoyés par `GET /items/0` côté API.
+ */
+const NEW_ITEM: Item = {
+  id: 0,
+  name: "",
+  age: 8,
+  status: "in",
+  created_at: new Date().toISOString().slice(0, 10),
+};
+
 interface ItemEditProps {
   id?: number;
 }
@@ -77,7 +89,9 @@ interface FormValues {
 }
 
 export function ItemEdit(props: ItemEditProps) {
-  const { item, error, mutate } = useItem(props.id);
+  const { item: fetchedItem, error, mutate } = useItem(props.id);
+  // Pas d'id => nouveau jeu : pas de requête, on part des valeurs par défaut.
+  const item = fetchedItem ?? (props.id ? undefined : NEW_ITEM);
   const { items, mutate: mutateItems } = useItems();
   const [editBusy, setEditBusy] = useState<boolean>(false);
   const [deleteBusy, setDeleteBusy] = useState<boolean>(false);

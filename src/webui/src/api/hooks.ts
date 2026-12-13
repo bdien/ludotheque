@@ -38,11 +38,12 @@ export function useStats() {
 }
 
 export function useItem(id?: number | undefined) {
-  const url = `${SERVER_URL}/items/${id || 0}`;
-
-  const { data, error, isLoading, mutate } = useSWR<Item>(url, fetcher, {
-    dedupingInterval: 30000,
-  });
+  // No id means a new item: skip the request entirely (SWR key = null).
+  const { data, error, isLoading, mutate } = useSWR<Item>(
+    id ? `${SERVER_URL}/items/${id}` : null,
+    fetcher,
+    { dedupingInterval: 30000 },
+  );
 
   return {
     item: data,
@@ -103,11 +104,12 @@ export function useItemsLastseen(props?: useItemsLastseenProps) {
 // Big Item
 
 export function useBigItem(id?: number | undefined) {
-  const url = `${SERVER_URL}/bigitems/${id || 0}`;
-
-  const { data, error, isLoading, mutate } = useSWR<BigItem>(url, fetcher, {
-    dedupingInterval: 30000,
-  });
+  // No id: skip the request entirely (SWR key = null).
+  const { data, error, isLoading, mutate } = useSWR<BigItem>(
+    id ? `${SERVER_URL}/bigitems/${id}` : null,
+    fetcher,
+    { dedupingInterval: 30000 },
+  );
 
   return {
     item: data,
@@ -155,12 +157,15 @@ export function useCategories() {
 }
 
 export function useUser(id?: number) {
-  const url = `${SERVER_URL}/users/${id || 0}`;
-
-  const { data, error, isLoading, mutate } = useSWR<User>(url, fetcher, {
-    revalidateOnFocus: false,
-    dedupingInterval: 60000,
-  });
+  // No id means a new user: skip the request entirely (SWR key = null).
+  const { data, error, isLoading, mutate } = useSWR<User>(
+    id ? `${SERVER_URL}/users/${id}` : null,
+    fetcher,
+    {
+      revalidateOnFocus: false,
+      dedupingInterval: 60000,
+    },
+  );
 
   return {
     user: data,

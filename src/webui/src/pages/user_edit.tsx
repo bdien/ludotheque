@@ -37,6 +37,17 @@ interface FormValues {
   disabled: boolean;
 }
 
+const NEW_USER: User = {
+  id: 0,
+  name: "",
+  enabled: true,
+  credit: 0,
+  role: "user",
+  favorites: [],
+  emails: [],
+  phones: [],
+};
+
 function generateDefaultValues(user?: User): FormValues | undefined {
   if (!user) return user;
   return {
@@ -62,7 +73,9 @@ function generateDefaultValues(user?: User): FormValues | undefined {
 }
 
 export function UserEdit(props: UserEditProps) {
-  const { user, error, mutate } = useUser(props.id);
+  const { user: fetchedUser, error, mutate } = useUser(props.id);
+  // Pas d'id => nouvel adhérent : pas de requête, on part des valeurs par défaut.
+  const user = fetchedUser ?? (props.id ? undefined : NEW_USER);
   const { mutate: mutateUsers } = useUsers();
 
   const initialUserId = user?.id;

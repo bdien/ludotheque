@@ -350,12 +350,6 @@ def get_item(
     item_id: int,
     auth: Annotated[AuthUser | None, Depends(auth_user)],
 ) -> ApiItem:
-    # Special case: id = 0 -> new user
-    if item_id == 0:
-        return ApiItem(
-            id=0, name="", age=8, status="in", created_at=datetime.date.today()
-        )
-
     # Retrieve item + pictures + status (Limit to the last 10 loans)
     with db:
         items = (
