@@ -4,7 +4,7 @@
 #
 
 app = "ludotheque"
-primary_region = "cdg"
+primary_region = "fra"
 
 [[mounts]]
   source = "ludotheque_storage"
