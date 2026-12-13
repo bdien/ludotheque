@@ -15,6 +15,7 @@ import { differenceInWeeks } from "date-fns";
 import { forwardRef, useState } from "react";
 import { type TableComponents, TableVirtuoso } from "react-virtuoso";
 import { Link } from "wouter";
+import { navigate } from "wouter/use-browser-location";
 import { exportBigItems } from "../api/calls";
 import type { BigItem, Info } from "../api/generated";
 import { useBigItems } from "../api/hooks";
@@ -155,7 +156,7 @@ export function BigItemList() {
   if (filter.disabled) {
     displayed = displayed.filter((i) => i.enabled);
   }
-  displayed.sort((a, b) => (b.id > a.id ? 1 : -1));
+  displayed.sort((a, b) => (b.created_at > a.created_at ? 1 : -1));
 
   return (
     <>
@@ -184,6 +185,15 @@ export function BigItemList() {
 
         {/* Push to the right */}
         <Box sx={{ flexGrow: 1, display: { xs: "none", sm: "block" } }} />
+
+        {/* Nouveau grand jeu */}
+        {account?.rights.includes("item_create") && (
+          <Tooltip title="Nouveau grand jeu">
+            <IconButton color="primary" onClick={() => navigate("/bigitems/new")}>
+              <Icon>add</Icon>
+            </IconButton>
+          </Tooltip>
+        )}
 
         {/* Filter Menu */}
         <IconButton color="primary" onClick={filterMenuOpen}>

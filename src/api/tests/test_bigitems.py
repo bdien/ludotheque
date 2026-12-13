@@ -3,7 +3,7 @@ import io
 import logging
 
 import pytest
-from conftest import AUTH_ADMIN, fake_auth_user
+from conftest import AUTH_ADMIN, AUTH_USER, fake_auth_user
 from fastapi.testclient import TestClient
 
 from api.main import app
@@ -203,6 +203,34 @@ def test_bigitems_export(bigitems):
         "created_at": str(bigitems["big2"].created_at),
         "status": "in",
     }
+
+
+def test_create():
+    response = client.post(
+        "/bigitems",
+        json={"name": "NewBig", "players_min": 2, "players_max": 6},
+        headers=AUTH_ADMIN,
+    )
+    assert response.status_code == 200
+    data = response.json()
+
+    with db:
+        item = BigItem.get(id=data["id"])
+        assert item.name == "NewBig"
+        assert item.players_min == 2
+        assert item.players_max == 6
+        assert item.enabled is True
+        assert item.pictures == []
+
+
+def test_create_requires_name():
+    response = client.post("/bigitems", json={}, headers=AUTH_ADMIN)
+    assert response.status_code == 400
+
+
+def test_create_forbidden():
+    response = client.post("/bigitems", json={"name": "NewBig"}, headers=AUTH_USER)
+    assert response.status_code == 403
 
 
 def test_delete(bigitems):

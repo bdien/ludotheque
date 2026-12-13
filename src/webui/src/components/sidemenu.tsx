@@ -57,7 +57,7 @@ export function SideMenu(props: SideMenuProps) {
           sx={{ ...styleUrl("/items") }}
         >
           <ListItemIcon sx={{ color: "inherit" }}>
-            <Icon>list</Icon>
+            <Icon>casino</Icon>
           </ListItemIcon>
           <ListItemText primary="Liste des jeux" />
         </ListItem>

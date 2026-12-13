@@ -30,10 +30,6 @@ import { ItemSearch } from "../components/item_search";
 import { useGlobalStore } from "../hooks/global_store";
 import { useConfirm } from "../hooks/useConfirm";
 
-/**
- * Valeurs par défaut d'un nouveau jeu, pas encore persisté.
- * Reprend les défauts renvoyés par `GET /items/0` côté API.
- */
 const NEW_ITEM: Item = {
   id: 0,
   name: "",

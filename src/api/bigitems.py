@@ -11,7 +11,7 @@ from fastapi import APIRouter, Depends, HTTPException, Response
 from fastapi.responses import HTMLResponse
 from playhouse.shortcuts import model_to_dict
 
-from api.items_common import generate_opengraph, pictures_modif
+from api.items_common import find_next_itemid, generate_opengraph, pictures_modif
 from api.pwmodels import (
     BigItem,
     BigLoan,
@@ -97,6 +97,40 @@ def export_items(auth: Annotated[AuthUser, Depends(auth_user_required)]):
         for u in query.dicts().iterator():
             csvwriter.writerow(u)
         return Response(f.getvalue(), media_type="text/csv")
+
+
+@router.post("/bigitems", tags=["bigitems"])
+async def create_item(
+    request: ApiBigItemNew,
+    auth: Annotated[AuthUser, Depends(auth_user_required)],
+) -> ApiBigItemNewResponse:
+    "Create a big item"
+
+    auth.check_right("item_create")
+
+    if not request.name:
+        raise HTTPException(400, "Name is required")
+
+    with db:
+        try:
+            # Assign an ID (not taken by an item or another big item)
+            item = BigItem.create(
+                id=find_next_itemid(),
+                **request.model_dump(exclude_unset=True, exclude={"pictures"}),
+            )
+
+            # Add pictures
+            if pictures := request.pictures:
+                item.pictures = pictures_modif(  # ty: ignore[invalid-assignment]
+                    item.id, [], pictures
+                )
+                item.save()
+
+            log_event(auth, f"Grand jeu '{item.name}' ({item.id}) créé")
+
+            return ApiBigItemNewResponse(id=item.id)
+        except peewee.IntegrityError as e:
+            raise HTTPException(500, str(e)) from e
 
 
 @router.get("/bigitems/{item_id}", tags=["bigitems"], response_model_exclude_none=True)
@@ -190,9 +224,6 @@ def get_items(
         query = query.limit(nb)
     if q:
         query = query.where((BigItem.name ** f"%{q}%") | (BigItem.id ** f"%{q}%"))
-
-    # Default sort
-    query = query.order_by(BigItem.id.asc())
 
     with db:
         return [ApiBigItem(**item) for item in query.dicts().iterator()]

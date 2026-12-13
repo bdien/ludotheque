@@ -5,6 +5,7 @@ import { Route, Switch } from "wouter";
 import { getAccount, setToken } from "./api/calls";
 import { useInfo } from "./api/hooks";
 import { TopBar } from "./components/topbar";
+import { BigItemEdit } from "./pages/bigitem_edit";
 import { BigItemList } from "./pages/bigitem_list";
 import { BigItemView } from "./pages/bigitem_view";
 import { ItemEdit } from "./pages/item_edit";
@@ -169,9 +170,19 @@ function App() {
             </Route>
 
             <Route path="/bigitems" component={BigItemList} />
+            <Route path="/bigitems/new">
+              {() => {
+                return <BigItemEdit />;
+              }}
+            </Route>
             <Route path="/bigitems/:id">
               {(params) => {
                 return <BigItemView id={parseInt(params.id, 10)} />;
+              }}
+            </Route>
+            <Route path="/bigitems/:id/edit">
+              {(params) => {
+                return <BigItemEdit id={parseInt(params.id, 10)} />;
               }}
             </Route>
 

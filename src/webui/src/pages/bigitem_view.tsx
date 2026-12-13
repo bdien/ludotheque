@@ -7,10 +7,12 @@ import Typography from "@mui/material/Typography";
 import useMediaQuery from "@mui/material/useMediaQuery";
 import { useRef } from "react";
 import ReactMarkdown from "react-markdown";
+import { navigate } from "wouter/use-browser-location";
 import type { BigItem } from "../api/generated";
 import { useBigItem } from "../api/hooks";
 import EmblaCarousel from "../components/EmblaCarousel";
 import { ItemIdBox } from "../components/itemIdBox";
+import { useGlobalStore } from "../hooks/global_store";
 
 interface ItemProps {
   id: number;
@@ -87,6 +89,7 @@ export function BigItemView(props: ItemProps) {
   const theme = useTheme();
   const desktop = useMediaQuery(theme.breakpoints.up("sm"));
   const { item, error } = useBigItem(props.id);
+  const { account } = useGlobalStore();
   const descRef = useRef<HTMLDivElement>(null);
 
   if (error) return <div>Server error: {error.cause}</div>;
@@ -113,19 +116,19 @@ export function BigItemView(props: ItemProps) {
         spacing={1}
         sx={{ position: "absolute", top: 8, right: 8, zIndex: 10 }}
       >
-        {/* {account?.rights.includes("item_manage") && (
+        {account?.rights.includes("item_manage") && (
           <Fab
             size="small"
             title="Editer"
             sx={fabSx}
             onClick={() => {
-              window.umami?.track("FicheJeu: Editer");
-              navigate(`/items/${item.id}/edit`);
+              window.umami?.track("FicheGrandJeu: Editer");
+              navigate(`/bigitems/${item.id}/edit`);
             }}
           >
             <Icon>edit</Icon>
           </Fab>
-        )} */}
+        )}
         {navigator.share && (
           <Fab
             size="small"

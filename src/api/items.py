@@ -206,7 +206,6 @@ async def create_item(
 def get_items(
     auth: Annotated[AuthUser | None, Depends(auth_user)],
     nb: int = 0,
-    sort: str | None = None,
     q: str | None = None,
     category: int | None = None,
 ) -> list[ApiItemShort]:
@@ -236,11 +235,6 @@ def get_items(
         query = query.where((Item.name ** f"%{q}%") | (Item.id ** f"%{q}%"))
     if category:
         query = query.join(ItemCategory).where(ItemCategory.category == category)
-
-    if sort == "created_at":
-        query = query.order_by(Item.created_at.desc(), Item.id.desc())
-    else:
-        query = query.order_by(Item.id.asc())
 
     # Left join with the subquery
     query = query.join(

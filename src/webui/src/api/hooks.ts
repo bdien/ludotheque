@@ -55,14 +55,12 @@ export function useItem(id?: number | undefined) {
 
 interface useItemsProps {
   q?: string;
-  sort?: string;
   nb?: number;
 }
 
 export function useItems(props?: useItemsProps) {
   let qs = "?";
   if (props?.q) qs += `q=${props.q}&`;
-  if (props?.sort) qs += `sort=${props.sort}&`;
   if (props?.nb) qs += `nb=${props.nb}&`;
 
   const { data, error, isLoading, mutate } = useSWR<ItemShort[]>(

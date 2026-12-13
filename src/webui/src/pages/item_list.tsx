@@ -15,6 +15,7 @@ import { differenceInWeeks } from "date-fns";
 import { forwardRef, useState } from "react";
 import { type TableComponents, TableVirtuoso } from "react-virtuoso";
 import { Link } from "wouter";
+import { navigate } from "wouter/use-browser-location";
 import { exportItems } from "../api/calls";
 import type { Info, ItemShort } from "../api/generated";
 import { useItems } from "../api/hooks";
@@ -200,6 +201,15 @@ export function ItemList() {
 
         {/* Push to the right */}
         <Box sx={{ flexGrow: 1, display: { xs: "none", sm: "block" } }} />
+
+        {/* Nouveau jeu */}
+        {account?.rights.includes("item_create") && (
+          <Tooltip title="Nouveau jeu">
+            <IconButton color="primary" onClick={() => navigate("/items/new")}>
+              <Icon>add</Icon>
+            </IconButton>
+          </Tooltip>
+        )}
 
         {/* Filter Menu */}
         <IconButton color="primary" onClick={filterMenuOpen}>

@@ -101,6 +101,21 @@ export async function exportBigItems(): Promise<string> {
   return response.text();
 }
 
+export async function createBigItem(obj: object): Promise<BigItemNewResponse> {
+  const response = await fetchWithToken(`${SERVER_URL}/bigitems`, {
+    method: "POST",
+    body: JSON.stringify(obj),
+    headers: { "Content-Type": "application/json" },
+  });
+  return response.json();
+}
+
+export async function deleteBigItem(itemId: number) {
+  await fetchWithToken(`${SERVER_URL}/bigitems/${itemId}`, {
+    method: "DELETE",
+  });
+}
+
 export async function favItem(itemId: number) {
   await fetchWithToken(`${SERVER_URL}/items/${itemId}/favorites`, {
     method: "POST",

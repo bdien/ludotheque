@@ -14,16 +14,19 @@ import { useOnlineStatus } from "../hooks/useOnlineStatus";
 export function Main() {
   const { info, account } = useGlobalStore();
   const { isAuthenticated, user } = useAuth0();
-  const { items } = useItems({ sort: "created_at", nb: 8 });
+  const { items } = useItems();
   const isOnline = useOnlineStatus();
 
   // Filtres les jeux récents
   let lastitems: Item[] = [];
   if (items) {
-    lastitems = Array.from(items.values()).filter(
-      (i) =>
-        i.created_at && differenceInWeeks(new Date(), i.created_at) <= info.item_new && i.enabled,
-    );
+    lastitems = Array.from(items.values())
+      .sort((a, b) => (a.created_at < b.created_at ? 0 : -1))
+      .filter(
+        (i) =>
+          i.created_at && differenceInWeeks(new Date(), i.created_at) <= info.item_new && i.enabled,
+      )
+      .slice(0, 8);
   }
 
   return (
