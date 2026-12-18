@@ -35,6 +35,7 @@ const NEW_ITEM: Item = {
   name: "",
   age: 8,
   status: "in",
+  enabled: false,
   created_at: new Date().toISOString().slice(0, 10),
 };
 
@@ -235,6 +236,13 @@ export function ItemEdit(props: ItemEditProps) {
           </>
         )}
       </Box>
+
+      {!item.id && (
+        <Alert severity="warning" variant="filled" sx={{ mb: 2 }}>
+          Lors de sa création, un jeu est marqué "Retiré de l'emprunt" (le temps pour vous de
+          numéroter tranquillement). N'oubliez pas de le réactiver lors de sa mise en rayon.
+        </Alert>
+      )}
 
       <FormControl sx={{ width: "100%", py: 2 }}>
         <Box>
