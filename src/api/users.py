@@ -288,7 +288,7 @@ def get_user(
         if not user:
             raise HTTPException(404)
         ret = model_to_dict(user, recurse=False)
-        ret["emails"] = [i.email for i in user.email_set]  # ty: ignore[missing-attribute]
+        ret["emails"] = [i.email for i in user.emails]  # ty: ignore[missing-attribute]
 
         # Favorites
         ret["favorites"] = [

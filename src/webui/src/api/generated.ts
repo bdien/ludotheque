@@ -51,6 +51,42 @@ export interface BigItemNewResponse {
   id: number;
 }
 
+export interface BigLoan {
+  id: number;
+  user_id?: number | null;
+  name: string;
+  phone?: string | null;
+  items?: number[];
+  start: string;
+  stop?: string | null;
+  start_admin?: number | null;
+  stop_admin?: number | null;
+  deposit: number;
+  cost: number;
+  comments?: string | null;
+  status: "request" | "out" | "in";
+}
+
+/**
+ * Incoming request to create/update a big loan
+ */
+export interface BigLoanNew {
+  simulation?: boolean;
+  user_id?: number | null;
+  name?: string | null;
+  phone?: string | null;
+  items?: number[] | null;
+  start?: string | null;
+  stop?: string | null;
+  start_admin?: number | null;
+  stop_admin?: number | null;
+  comments?: string | null;
+}
+
+export interface BigLoanStartClose {
+  comments?: string | null;
+}
+
 export interface Info {
   nbitems: number;
   auth_domain?: string;
@@ -330,38 +366,4 @@ export interface UserMailResult {
 export interface UserPreferences {
   newsletter_optin: boolean;
   email_optin: boolean;
-}
-
-export interface BigLoanResponse {
-  id: number;
-  user_id?: number | null;
-  name: string;
-  phone?: string | null;
-  items: number[];
-  start: string;
-  stop?: string | null;
-  start_admin?: number | null;
-  stop_admin?: number | null;
-  deposit: number;
-  cost: number;
-  subscription_cost?: number;
-  comments?: string | null;
-  status: "request" | "out" | "in";
-}
-
-export interface BigLoanCreation {
-  simulation?: boolean;
-  user_id?: number | null;
-  user_name?: string | null;
-  user_phone?: string | null;
-  items: number[];
-  start?: string | null;
-  stop?: string | null;
-  start_admin?: number | null;
-  stop_admin?: number | null;
-  comments?: string | null;
-}
-
-export interface BigLoanStartClose {
-  comments?: string | null;
 }

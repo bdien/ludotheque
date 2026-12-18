@@ -11,7 +11,7 @@ from api.bigitems import (
     ApiBigItemNewResponse,
     ApiBigItemResponse,
 )
-from api.bigloans import BigLoanCreation, BigLoanResponse, BigLoanStartClose
+from api.bigloans import ApiBigLoan, ApiBigLoanNew, ApiBigLoanStartClose
 from api.info import ApiInfo
 from api.items import (
     ApiItem,
@@ -33,6 +33,9 @@ RESPONSE_MODELS = (
     ApiBigItem,
     ApiBigItemNew,
     ApiBigItemNewResponse,
+    ApiBigLoan,
+    ApiBigLoanNew,
+    ApiBigLoanStartClose,
     ApiInfo,
     ApiItemIDName,
     ApiItemShort,
@@ -48,9 +51,6 @@ RESPONSE_MODELS = (
     ApiUserHistoryLoan,
     ApiUserMailResult,
     ApiUserPreferences,
-    BigLoanResponse,
-    BigLoanCreation,
-    BigLoanStartClose,
 )
 
 

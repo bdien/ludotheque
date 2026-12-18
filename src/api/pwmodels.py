@@ -103,7 +103,7 @@ class User(BaseModel):
 class EMail(BaseModel):
     id = peewee.AutoField()
     email = peewee.CharField(unique=True)
-    user = peewee.ForeignKeyField(model=User)
+    user = peewee.ForeignKeyField(model=User, backref="emails")
 
 
 class Item(BaseModel):
@@ -139,7 +139,7 @@ class BigItem(BaseModel):
 
 
 class Favorite(BaseModel):
-    user = peewee.ForeignKeyField(model=User)
+    user = peewee.ForeignKeyField(model=User, backref="favorites")
     item = peewee.ForeignKeyField(model=Item)
 
     class Meta:
@@ -152,15 +152,15 @@ class Category(BaseModel):
 
 
 class ItemCategory(BaseModel):
-    item = peewee.ForeignKeyField(model=Item)
-    category = peewee.ForeignKeyField(model=Category)
+    item = peewee.ForeignKeyField(model=Item, backref="categories")
+    category = peewee.ForeignKeyField(model=Category, backref="items")
 
     class Meta:
         primary_key = peewee.CompositeKey("item", "category")
 
 
 class ItemLink(BaseModel):
-    item = peewee.ForeignKeyField(model=Item)
+    item = peewee.ForeignKeyField(model=Item, backref="links")
     name = peewee.CharField()
     ref = peewee.CharField()
     extra = JSONField(default={})
@@ -173,8 +173,8 @@ class ItemLink(BaseModel):
 class ItemExtension(BaseModel):
     """Link from an extension game to one of its base games (DB only)."""
 
-    extension = peewee.ForeignKeyField(model=Item, column_name="extension_id")
-    base = peewee.ForeignKeyField(model=Item, column_name="base_id")
+    extension = peewee.ForeignKeyField(model=Item, backref="bases")
+    base = peewee.ForeignKeyField(model=Item, backref="extensions")
 
     class Meta:
         primary_key = peewee.CompositeKey("extension", "base")
@@ -183,7 +183,7 @@ class ItemExtension(BaseModel):
 class Loan(BaseModel):
     id = peewee.AutoField()
     user = peewee.ForeignKeyField(model=User, null=True)  # null = deleted user
-    item = peewee.ForeignKeyField(model=Item)
+    item = peewee.ForeignKeyField(model=Item, backref="loans")
     start = peewee.DateField(default=date.today)
     stop = peewee.DateField(default=today_plus_loantime, index=True)
     status = peewee.CharField(default="out", index=True)
@@ -193,7 +193,7 @@ class Loan(BaseModel):
 class BigLoan(BaseModel):
     id = peewee.AutoField()
     user = peewee.ForeignKeyField(model=User, null=True)  # null = anonymous borrower
-    name = peewee.CharField()  # Borrower name (free text if not a member)
+    name = peewee.CharField(null=True)  # Borrower name (free text if not a member)
     phone = peewee.CharField(null=True)
     start = peewee.DateTimeField(default=datetime.now)  # Pickup date
     stop = peewee.DateTimeField(null=True)  # Planned return date
@@ -206,8 +206,8 @@ class BigLoan(BaseModel):
 
 
 class BigLoanItem(BaseModel):
-    loan = peewee.ForeignKeyField(model=BigLoan)
-    item = peewee.ForeignKeyField(model=BigItem)
+    loan = peewee.ForeignKeyField(model=BigLoan, backref="loans")
+    item = peewee.ForeignKeyField(model=BigItem, backref="items")
 
     class Meta:
         primary_key = peewee.CompositeKey("loan", "item")
@@ -227,7 +227,7 @@ class Ledger(BaseModel):
 
 class Rating(BaseModel):
     id = peewee.AutoField()
-    item = peewee.ForeignKeyField(model=Item)
+    item = peewee.ForeignKeyField(model=Item, backref="ratings")
     user = peewee.ForeignKeyField(model=User, null=True)
     source = peewee.CharField(default="website")
     weight = peewee.IntegerField(default=1)

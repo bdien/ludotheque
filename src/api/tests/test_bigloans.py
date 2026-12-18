@@ -34,7 +34,7 @@ def loan_payload(user_id: int, items: list[int]):
         "items": items,
         "start": "2044-06-01T10:00:00",
         "stop": "2044-06-10T10:00:00",
-        "user_phone": "1234567890",
+        "phone": "1234567890",
     }
 
 
@@ -67,8 +67,8 @@ def test_bigloan_create_member(bigitems):
         json=loan_payload(bigitems["user"].id, [bigitems["big1"].id]),
         headers=AUTH_ADMIN,
     )
+    print(response.json())
     assert response.status_code == 200
-
     result = response.json()
     print(result)
     assert result["id"]
@@ -116,7 +116,7 @@ def test_bigloan_delete(bigitems):
     response = client.delete(f"/bigloans/{bigloan_id}", headers=AUTH_ADMIN)
     assert response.status_code == 200
     result = response.json()
-    assert result["status"] == "OK"
+    assert result == "OK"
 
     # Check DB
     with db:
