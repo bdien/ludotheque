@@ -101,12 +101,77 @@ export function ItemEdit(props: ItemEditProps) {
   const [pictures, setPictures] = useState<string[] | null>(null);
   // Base games (null = untouched, keep server links as-is on save)
   const [baseGames, setBaseGames] = useState<number[] | null>(null);
-  const { register, control, handleSubmit } = useForm<FormValues>();
+  const { register, control, handleSubmit, watch } = useForm<FormValues>();
   const { account } = useGlobalStore();
   const { ConfirmDialog, confirmPromise } = useConfirm(
     "Suppression du jeu",
     "Cela supprimera définitivement tout son historique d'emprunts.",
   );
+
+  function searchSimilarItemName(name: string): ItemIDName[] {
+    if (!items) return [];
+
+    const normalize = (value: string) =>
+      value
+        .normalize("NFD")
+        .replace(/\p{Diacritic}/gu, "")
+        .toLowerCase()
+        .replace(/[^\p{L}\p{N}]+/gu, " ")
+        .replace(/\s+/g, " ")
+        .trim();
+
+    // Edit distance between two strings, using two rows to stay memory-light.
+    const levenshtein = (a: string, b: string) => {
+      if (a === b) return 0;
+      if (!a.length) return b.length;
+      if (!b.length) return a.length;
+
+      let previous = Array.from({ length: b.length + 1 }, (_, i) => i);
+      for (let i = 1; i <= a.length; i++) {
+        const current = [i];
+        for (let j = 1; j <= b.length; j++) {
+          const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+          current[j] = Math.min(current[j - 1] + 1, previous[j] + 1, previous[j - 1] + cost);
+        }
+        previous = current;
+      }
+      return previous[b.length];
+    };
+
+    const query = normalize(name);
+    if (!query) return [];
+
+    const matches: { item: ItemIDName; score: number }[] = [];
+    for (const candidate of items.values()) {
+      if (item?.id && candidate.id === item.id) continue;
+
+      const normalizedCandidate = normalize(candidate.name);
+      if (!normalizedCandidate) continue;
+
+      let score: number;
+      if (query === normalizedCandidate) {
+        score = 1;
+      } else if (
+        query.length >= 3 &&
+        normalizedCandidate.length >= 3 &&
+        (query.includes(normalizedCandidate) || normalizedCandidate.includes(query))
+      ) {
+        score = 0.9;
+      } else {
+        const distance = levenshtein(query, normalizedCandidate);
+        score = 1 - distance / Math.max(query.length, normalizedCandidate.length);
+      }
+
+      if (score >= 0.72) matches.push({ item: candidate, score });
+    }
+
+    // Too many matches = keyword too popular, ignore
+    if (matches.length > 3) return [];
+
+    return matches
+      .sort((a, b) => b.score - a.score || a.item.name.localeCompare(b.item.name, "fr"))
+      .map(({ item }) => item);
+  }
 
   function itemName(item_id: number) {
     if (!items) return `Jeu #${item_id}`;
@@ -195,6 +260,9 @@ export function ItemEdit(props: ItemEditProps) {
   if (error) return <div>Server error: {error.cause}</div>;
   if (!item) return;
 
+  const watchedName = watch("name");
+  const similarItems = searchSimilarItemName(watchedName ?? item.name);
+
   const currentBases: number[] = baseGames ?? item.bases ?? [];
   const currentPictures = pictures ?? item.pictures ?? [];
   const selfId: number = item.id;
@@ -247,7 +315,7 @@ export function ItemEdit(props: ItemEditProps) {
       </Box>
 
       {!item.id && (
-        <Alert severity="warning" variant="filled" sx={{ mb: 2 }}>
+        <Alert severity="info" variant="filled" sx={{ mb: 2 }}>
           Lors de sa création, un jeu est marqué "Retiré de l'emprunt" (le temps pour vous de
           numéroter tranquillement). N'oubliez pas de le réactiver lors de sa mise en rayon.
         </Alert>
@@ -293,6 +361,23 @@ export function ItemEdit(props: ItemEditProps) {
                     spellCheck={true}
                     {...register("name", { required: true, maxLength: 1024 })}
                   />
+
+                  {/* Pour les nouveaux jeux, essaye de trouver des noms similaires */}
+                  {!item.id && similarItems.length > 0 && (
+                    <Alert severity="warning" sx={{ mt: 1 }}>
+                      Jeu{similarItems.length > 1 && "x"} existant{similarItems.length > 1 && "s"}{" "}
+                      au nom similaire :
+                      <Box sx={{ display: "flex", flexWrap: "wrap", gap: 1, mt: 1 }}>
+                        {similarItems.slice(0, 3).map((similar) => (
+                          <Chip
+                            key={similar.id}
+                            label={`[${similar.id}] ${similar.name}`}
+                            onClick={() => navigate(`/items/${similar.id}`)}
+                          />
+                        ))}
+                      </Box>
+                    </Alert>
+                  )}
                 </TableCell>
               </TableRow>
 
