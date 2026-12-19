@@ -354,7 +354,7 @@ async def modify_user(
     body = await request.json()
 
     # Lowercase emails
-    emails = [i.lower() for i in body.get("emails", [])]
+    emails = {i.lower().strip() for i in body.get("emails", [])}
 
     # Keep only model properties (And remove some internals)
     params = {k: v for k, v in body.items() if k in User._meta.fields}
@@ -366,17 +366,31 @@ async def modify_user(
     if not (0 <= float(params.get("credit", 0)) <= 100):
         raise HTTPException(400, "Invalid credit")
 
-    with db:
-        User.update(**params).where(User.id == user_id).execute()
+    try:
+        with db:
+            User.update(**params).where(User.id == user_id).execute()
 
-        # Update emails
-        EMail.delete().where(
-            EMail.user == user_id, EMail.email.not_in(emails)
-        ).execute()
-        for email in emails:
-            EMail.insert(email=email, user=user_id).on_conflict_ignore().execute()
+            previous_emails = {
+                i.email for i in EMail.select(EMail.email).where(EMail.user == user_id)
+            }
 
-        log_event(auth, f"Adhérent '{params['name']}' ({user_id}) modifié")
+            # Update emails
+            if emails_to_remove := previous_emails - emails:
+                EMail.delete().where(
+                    EMail.user == user_id, EMail.email.in_(emails_to_remove)
+                ).execute()
+            for email in emails - previous_emails:
+                EMail.insert(email=email, user=user_id).execute()
+
+            log_event(auth, f"Adhérent '{params['name']}' ({user_id}) modifié")
+    except peewee.IntegrityError as e:
+        if e.args[0] == "UNIQUE constraint failed: email.email":
+            raise HTTPException(
+                400,
+                "L'email est déjà utilisé dans un autre compte (Potentiellement désactivé)",
+            ) from None
+        logging.exception("Modify user")
+        raise HTTPException(500, str(e)) from None
 
     return {"id": user_id}
 
