@@ -38,11 +38,16 @@ def test_auth_apikey():
 
 
 def test_auth_apikey_userdisabled():
+    "A disabled user should be reenabled on login"
     with db:
-        User.create(name="A", enabled=False, apikey="akldABC")
+        user = User.create(name="A", enabled=False, apikey="akldABC")
 
     result = auth_user("Bearer akldABC")
-    assert not result
+    assert result
+
+    with db:
+        user = User.get(User.id == user.id)
+        assert user.enabled
 
 
 def test_auth_token(monkeypatch):
@@ -64,6 +69,7 @@ def test_auth_token(monkeypatch):
 
 
 def test_auth_token_userdisabled(monkeypatch):
+    "Disabled user should be reenabled"
     monkeypatch.setattr(api.system, "__validate_token", lambda e: e.split(" ", 1)[1])
 
     with db:
@@ -71,7 +77,11 @@ def test_auth_token_userdisabled(monkeypatch):
         EMail.create(user_id=user.id, email="valid@email")
 
     result = auth_user("Bearer valid@email")
-    assert not result
+    assert result
+
+    with db:
+        user = User.get(User.id == user.id)
+        assert user.enabled
 
 
 @pytest.mark.parametrize(

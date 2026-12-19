@@ -96,41 +96,46 @@ def auth_user(
     if (not authorization) or (not authorization.lower().startswith("bearer")):
         return None
 
-    # API-Key ?
-    user = None
-    if f" {api.config.apikey_prefix}" in authorization.lower():
-        with db:
+    with db:
+        # API-Key ?
+        user = None
+        if f" {api.config.apikey_prefix}" in authorization.lower():
             # Remove Bearer
             apikey = authorization.split(" ", 1)[1]
             try:
                 user = (
-                    User.select(User.id, User.role)
-                    .where(User.apikey == apikey, User.enabled)
+                    User.select(User.id, User.role, User.enabled)
+                    .where(User.apikey == apikey)
                     .get()
                 )
             except peewee.DoesNotExist:
                 logging.warning("Cannot find user in DB with APIKey")
                 return None
 
-    # Validate token and extract email
-    if not user:
-        email = __validate_token(authorization)
-        if not email:
-            logging.warning("Invalid token")
-            return None
+        # Validate token and extract email
+        if not user:
+            email = __validate_token(authorization)
+            if not email:
+                logging.warning("Invalid token")
+                return None
 
-        # Look into DB
-        with db:
+            # Look into DB
             try:
                 user = (
-                    User.select(User.id, User.role)
+                    User.select(User.id, User.role, User.enabled)
                     .join(EMail)
-                    .where(EMail.email == email, User.enabled)
+                    .where(EMail.email == email)
                     .get()
                 )
             except peewee.DoesNotExist:
                 logging.warning("Cannot find email '%s' in DB", email)
                 return None
+
+        # Disabled user -> Reenable him
+        if not user.enabled:
+            user.enabled = True
+            user.lastseen = datetime.date.today()
+            user.save()
 
     # Role benevole is only valid on saturdays 10h->13h
     if os.getenv("LUDO_ENV") == "production":
