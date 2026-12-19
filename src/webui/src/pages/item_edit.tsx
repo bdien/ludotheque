@@ -30,14 +30,16 @@ import { ItemSearch } from "../components/item_search";
 import { useGlobalStore } from "../hooks/global_store";
 import { useConfirm } from "../hooks/useConfirm";
 
-const NEW_ITEM: Item = {
-  id: 0,
-  name: "",
-  age: 8,
-  status: "in",
-  enabled: false,
-  created_at: new Date().toISOString().slice(0, 10),
-};
+function newItem(): Item {
+  return {
+    id: 0,
+    name: "",
+    age: 8,
+    status: "in",
+    enabled: false,
+    created_at: new Date().toISOString().slice(0, 10),
+  };
+}
 
 interface ItemEditProps {
   id?: number;
@@ -88,13 +90,15 @@ interface FormValues {
 export function ItemEdit(props: ItemEditProps) {
   const { item: fetchedItem, error, mutate } = useItem(props.id);
   // Pas d'id => nouveau jeu : pas de requête, on part des valeurs par défaut.
-  const item = fetchedItem ?? (props.id ? undefined : NEW_ITEM);
+  const item = fetchedItem ?? (props.id ? undefined : newItem());
   const { items, mutate: mutateItems } = useItems();
   const [editBusy, setEditBusy] = useState<boolean>(false);
   const [deleteBusy, setDeleteBusy] = useState<boolean>(false);
   const initialItemId = item?.id;
   const { categories } = useCategories();
   const [apiError, setApiError] = useState<string | null>(null);
+  // Pictures as edited in the chooser (null = untouched, use server values)
+  const [pictures, setPictures] = useState<string[] | null>(null);
   // Base games (null = untouched, keep server links as-is on save)
   const [baseGames, setBaseGames] = useState<number[] | null>(null);
   const { register, control, handleSubmit } = useForm<FormValues>();
@@ -114,41 +118,45 @@ export function ItemEdit(props: ItemEditProps) {
     setEditBusy(true);
     setApiError(null);
 
-    // Prepare data
-    item.id ||= data.id;
-    item.players_min = data.players[0];
-    item.players_max = data.players[1];
-    item.name = data.name.trim();
-    item.description = data.description.trim();
-    if (Array.isArray(data.categories)) item.categories = data.categories;
+    // Prepare data (on a copy, never mutate NEW_ITEM or the SWR cache)
+    const updatedItem: Item = { ...item };
+    updatedItem.id ||= data.id;
+    updatedItem.players_min = data.players[0];
+    updatedItem.players_max = data.players[1];
+    updatedItem.name = data.name.trim();
+    updatedItem.description = data.description.trim();
+    if (Array.isArray(data.categories)) updatedItem.categories = data.categories;
     else
-      item.categories = (data.categories as string)
+      updatedItem.categories = (data.categories as string)
         .split(",")
         .filter((i) => i.trim() !== "")
         .map((i) => parseInt(i, 10));
-    item.age = data.age;
-    item.gametime = data.gametime;
-    item.outside = data.outside;
-    item.free = data.free;
-    item.enabled = !data.disabled;
-    item.notes = data.notes.trim();
-    item.content = data.content.trim()
+    updatedItem.age = data.age;
+    updatedItem.gametime = data.gametime;
+    updatedItem.outside = data.outside;
+    updatedItem.free = data.free;
+    updatedItem.enabled = !data.disabled;
+    updatedItem.notes = data.notes.trim();
+    updatedItem.content = data.content.trim()
       ? data.content
           .trim()
           .split("\n")
           .map((i) => i.trim())
       : [];
 
+    // Pictures: only send when edited (null = untouched)
+    const payload: Record<string, unknown> = { ...updatedItem };
+    if (pictures !== null) payload.pictures = pictures;
+
     // Base game links: only send when edited (null = untouched)
-    const payload: Record<string, unknown> = { ...item };
     if (baseGames === null) {
       delete payload.bases;
     } else {
       payload.bases = baseGames;
     }
 
-    // Update or create user
-    const promise = initialItemId ? updateItem(item.id ?? 0, payload) : createItem(payload);
+    // Update or create item
+    const promise = initialItemId ? updateItem(updatedItem.id ?? 0, payload) : createItem(payload);
     promise
       .then((result) => {
         // Error
@@ -188,6 +196,7 @@ export function ItemEdit(props: ItemEditProps) {
   if (!item) return;
 
   const currentBases: number[] = baseGames ?? item.bases ?? [];
+  const currentPictures = pictures ?? item.pictures ?? [];
   const selfId: number = item.id;
   function addBaseGame(found: ItemIDName) {
     if (found.id === selfId) return;
@@ -246,12 +255,7 @@ export function ItemEdit(props: ItemEditProps) {
 
       <FormControl sx={{ width: "100%", py: 2 }}>
         <Box>
-          <ImageChooser
-            onImageChange={(imgs) => {
-              item.pictures = imgs;
-            }}
-            src={item.pictures}
-          />
+          <ImageChooser onImageChange={setPictures} src={currentPictures} />
         </Box>
 
         {apiError && (

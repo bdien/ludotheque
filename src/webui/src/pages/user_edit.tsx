@@ -105,22 +105,25 @@ export function UserEdit(props: UserEditProps) {
     setApiError(null);
     setEditBusy(true);
 
-    // Prepare data
-    user.id ||= data.id;
-    user.name = data.name;
-    user.emails = data.emails.map((i) => i.email);
-    user.phones = data.phones.map((i) => i.phone);
-    user.credit = data.credit;
-    user.role = data.role;
-    user.notes = data.notes;
-    user.informations = data.informations;
-    user.subscription = formatISO(data.subscription || Date(), {
+    // Prepare data (on a copy, never mutate NEW_USER or the SWR cache)
+    const updatedUser: User = { ...user };
+    updatedUser.id ||= data.id;
+    updatedUser.name = data.name;
+    updatedUser.emails = data.emails.map((i) => i.email);
+    updatedUser.phones = data.phones.map((i) => i.phone);
+    updatedUser.credit = data.credit;
+    updatedUser.role = data.role;
+    updatedUser.notes = data.notes;
+    updatedUser.informations = data.informations;
+    updatedUser.subscription = formatISO(data.subscription || Date(), {
       representation: "date",
     });
-    user.enabled = !data.disabled;
+    updatedUser.enabled = !data.disabled;
 
     // Update or create user
-    const promise = initialUserId ? updateUser(user.id, user) : createUser(user);
+    const promise = initialUserId
+      ? updateUser(updatedUser.id, updatedUser)
+      : createUser(updatedUser);
     promise
       .then((result) => {
         // Error

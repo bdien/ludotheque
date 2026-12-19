@@ -148,7 +148,7 @@ function App() {
             </Route>
             <Route path="/users/:id/edit">
               {(params) => {
-                return <UserEdit id={parseInt(params.id, 10)} />;
+                return <UserEdit key={params.id} id={parseInt(params.id, 10)} />;
               }}
             </Route>
 
@@ -165,7 +165,7 @@ function App() {
             </Route>
             <Route path="/items/:id/edit">
               {(params) => {
-                return <ItemEdit id={parseInt(params.id, 10)} />;
+                return <ItemEdit key={params.id} id={parseInt(params.id, 10)} />;
               }}
             </Route>
 
@@ -182,7 +182,7 @@ function App() {
             </Route>
             <Route path="/bigitems/:id/edit">
               {(params) => {
-                return <BigItemEdit id={parseInt(params.id, 10)} />;
+                return <BigItemEdit key={params.id} id={parseInt(params.id, 10)} />;
               }}
             </Route>
 
